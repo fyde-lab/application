@@ -91,6 +91,15 @@ object AppDimensions {
     /** A bottom sheet shown as a centred panel (Medium, Expanded, desktop) — DO4b's dialog. */
     val sheetPanelMaxWidth: Dp = 500.dp
 
+    /** The import panel's width above Compact (design proposal 001); at Compact it spans the window less its margins. */
+    val importPanelWidth: Dp = 400.dp
+
+    /** How tall the import panel's list of files grows before it scrolls: about four rows. */
+    val importPanelListMaxHeight: Dp = 272.dp
+
+    /** The reduced import panel's round button. */
+    val importButton: Dp = 56.dp
+
     /** D4's source detail panel, flush to the window's right edge beside the table. */
     val sourceDetailPanelWidth: Dp = 380.dp
 

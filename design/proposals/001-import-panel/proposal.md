@@ -1,6 +1,6 @@
 # 001 · Import panel
 
-**Status:** Draft
+**Status:** Implemented (PR #…). Built as drawn except: duplicates have no Open (fyde-sdk keeps the existing document's id private, see below); files dropped onto the window aren't imported (the app has no external drop yet); at Compact the content gets no extra bottom padding for the reduced button.
 
 ## Why
 

@@ -221,6 +221,8 @@ Glyphs (default tint, stroke if not 1.6dp):
 | `ChevronLeftGlyph` | text | 1.6 | Back |
 | `StarGlyph` | textMuted | 1.5 | Favourite |
 | `DownloadGlyph` | textMuted | 1.6 | Download |
+| `UploadGlyph` | primary | 1.6 | Importing (the reduced import panel) |
+| `MinimizeGlyph` | textMuted | 1.6 | Reduce a floating panel |
 | `MoreGlyph` | textMuted | dots r 1.6 | More actions |
 | `PlayGlyph` | textMuted | filled | Run |
 | `StopGlyph` | textMuted | 1.6 | Stop / stopped |
@@ -238,6 +240,7 @@ Glyphs (default tint, stroke if not 1.6dp):
 | `PhoneGlyph` | textMuted | 1.6 | A phone session; also a folder icon |
 | `LaptopGlyph` | textMuted | 1.6 | A computer session |
 | `InfoGlyph` | textMuted | 1.6 | Info note |
+| `AlertCircleGlyph` | error | 1.6 | A file that failed to import |
 | `PagesGlyph` | textMuted | 1.6 | Stacked pages |
 | `ShieldGlyph` | success | 1.6 | Sealed vault |
 | `SlidersGlyph` | textMuted | 1.6 | Plan limits |
@@ -353,6 +356,8 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 | `AppSegmentedMeter` | N equal 4dp bars, the first `lit` coloured | `segments`, `lit`, `color` | `border` for unlit, radius `xs`, `space2` gaps |
 | `AppPlanQuota` | One row: plan label, one 16×6dp segment per allowed source (3dp apart, up to 10), "n / max" | At the limit: `tintOf(warning)` fill without border, label SemiBold, segments and count in `warning` | `surface` + 1dp `border`, radius 16dp, `space5`×`space4`; label `body`, count `data` Medium |
 | `AppSnackbarHost` | M3 snackbar | none | `surfaceElevated`, `text`, `primary` action, a muted close button on every snackbar, `AppShapes.dialog` (10dp) |
+| `ImportPanel` | The import panel (proposal 001): title ("3 remaining · 5 of 8 processed", a polite live region), the counts "Added 3 · Duplicates 1 · Errors 1" (label and figure never split), an `AppProgressBar`, then the files needing a look in a `surface` group that scrolls past `importPanelListMaxHeight` (272dp, about four rows): a 20dp mark (spinner in progress, `AlertTriangleGlyph` for a duplicate, `AlertCircleGlyph` for a failure), name (one line, ellipsis), line, optional Retry (`RepeatGlyph`) and Dismiss (`CloseGlyph`) icon buttons. Header: an optional text action (Stop / Resume), Reduce (`MinimizeGlyph`), optional Close | `ImportPanelCount` tones `Success` / `Warning` / `Error`; `ImportPanelRowKind` `InProgress` / `Duplicate` / `Failed` (its line in `error`) | `surfaceElevated`, `AppShapes.dialog` (10dp), 6dp shadow, `space5` padding; title `bodyEmphasis`, counts `caption` `textMuted` with SemiBold figures in `success` / `warning` / `error`; rows `rowHeightCompact` min, `space4` gaps; the caller sizes it (`importPanelWidth`, 400dp) |
+| `ImportButton` | The import panel reduced: a 56dp (`importButton`) circle with `UploadGlyph` (24dp, `primary`), a 3dp ring filling at its progress, and a count disc on its top-left; one button for screen readers | `progress` (`null`: no ring), `isError` (the disc in `error` / `onError`, else `primary` / `onPrimary`) | `surfaceElevated`, 6dp shadow; ring `primary` on `border`; disc min 22dp, `micro` SemiBold, ringed 2dp in `background` |
 | `RunStepper` | A vertical list of run stages: 44dp rows, a 22dp disc in a 28dp column, label, detail; optional progress bar under the current step | Disc states: `Done` (`success` + `onSuccess` check), `Current` (2dp `warning` ring), `Failed` (`error` + `onError` alert), `Stopped` (`surfaceElevated` + 1.5dp `borderStrong` ring + muted stop), `ToDo` (1.5dp `border` ring, label `textMuted`) | Label `bodyEmphasis`, detail `data` (`error` when failed), 12dp glyphs |
 | `SourceStatus` | A 12dp glyph and a one-line status, both in the state's colour | `Running` (spinner, `primary`), `Waiting` (clock, `warning`), `Failed` (alert, `error`), `UpToDate` (check, `success`), `Stopped` (stop, `textMuted`), `Queued` (clock, `textMuted`) | `caption` Medium, `space2` gap |
 
@@ -730,6 +735,7 @@ The English words the UI uses today, per `strings.xml`:
 | A document's place | folder › subfolder ("Housing › Energy") | "What the server sees" still says "categories" |
 | The plan | plan (Free, Basic, Administrator) | onboarding's limit note points to "Me › Plan and usage"; the tab is named Settings |
 | Adding a file by hand | Add to vault (phone circle), Import (button) | |
+| A file already in the vault (`DuplicateDocument`) | Duplicate ("Duplicate: already in your vault") | similar document |
 | A source's question | "“Ameli” needs your input"; status "Waiting for your code" | |
 | A run's steps | Preparing · Signing in · Looking for documents · Downloading · Storing in the vault | |
 | Ending this device's session | Log out of this device / computer | |
@@ -810,8 +816,22 @@ How the app states what's protected, as built:
 
 - **Notes** (`AppNote`: Info, Ok, Warning, Error; wash fill, icon, text) explain a condition next
   to what it concerns: the vault's offline note ("Offline: the server can't be reached. Uploading
-  is paused until it's back."), a failed upload or save, a page that couldn't load (with
+  is paused until it's back."), a failed save, a page that couldn't load (with
   **Retry**), sign-in errors, the connect form's notes, the recovery kit's notes.
+- **The import panel** (`ImportPanelHost.kt`, `ImportQueue.kt`; proposal 001) shows imports
+  while they run, in `TopLevelScaffold`'s floating action slot over every signed-in destination
+  (above the bottom bar at Compact, full width less 16dp margins; 400dp, 32dp from the content's
+  corner at Expanded and 24dp at Medium), so the snackbar stacks above it. Files picked through
+  Import go to `App`'s `ImportQueue` (`LocalImportQueue`), uploaded one at a time; files picked
+  meanwhile join the same batch. The title counts what's left and what's processed, the counts
+  line what was added, duplicates (`DuplicateDocument`: never an error, never retried) and errors
+  (the SDK's wording; Retry unless the file is refused as such, `UnsupportedDocumentExtension` or
+  `DocumentTooLarge`). Rows: the file in progress, then each duplicate and failure until it's
+  dismissed. Stop holds the files not started (the one in progress finishes), Resume goes on;
+  Close is offered once nothing is in progress. Reduce (or the system back gesture) turns it into
+  `ImportButton`: the files remaining while it runs, then, in `error`, those needing a look. All
+  added: it closes itself and the snackbar confirms. Logging out or an expired session drops it.
+  Duplicates have no Open: the bindings can't give the existing document's id.
 - **Snackbars** (one host above every screen, so they outlive the screen that raised them)
   confirm what finished: uploads, saves, moves, deletions, folder changes, runs ending (with
   Run again after a stop), a device disconnected, the password changed. Each closes on its own
@@ -823,10 +843,11 @@ How the app states what's protected, as built:
   with Clear filters.
 - **Connection failures** fill the destination with "Can't reach the server", the SDK's reason
   and Retry (`AppErrorState`), inside the shell.
-- Files: `components/feedback/`, `VaultScreen.kt` (`VaultNotes`).
+- Files: `components/feedback/`, `VaultScreen.kt` (`VaultNotes`), `ImportPanelHost.kt`, `ImportQueue.kt`.
 - Fixtures: `vault-loading`, `vault-folder-loading`, `vault-similar-loading`,
   `sources-tab-loading`, `settings-loading`, `settings-plan-loading`, `settings-plan-failed`,
-  `vault-failed`, `onboarding-sources-loading`.
+  `vault-failed`, `onboarding-sources-loading`, `vault-import`, `vault-import-reduced`,
+  `vault-import-done`, `vault-import-done-reduced`.
 
 ### Search and filters
 
@@ -1004,6 +1025,10 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 
 | Screen | Design ID | What it shows | Code |
 |---|---|---|---|
+| `vault-import` | proposal 001 | The import panel over the home, importing 8 files: "3 remaining · 5 of 8 processed", "Added 3 · Duplicates 1 · Errors 1", the bar at 5/8, Stop; rows Lease_scan_p2.pdf "Encrypting and filing…", IMG_4087.jpg (the SDK's unsupported-type wording, Dismiss), EDF_bill_March_2026.pdf "Duplicate: already in your vault" | `ImportPanelHost`, `ImportPanel` (`ImportPanelHost.kt`) |
+| `vault-import-reduced` | proposal 001 | The same import reduced: `ImportButton` with its ring at 5/8 and "3" in `primary` | `ImportPanelHost`, `ImportButton` |
+| `vault-import-done` | proposal 001 | Finished: "Done · 8 of 8 processed", "Added 4 · Duplicates 2 · Errors 2", Close; rows IMG_4087.jpg, Payslip_February.pdf (can't reach the server, with Retry), two duplicates | `ImportPanelHost`, `ImportPanel` |
+| `vault-import-done-reduced` | proposal 001 | The finished import reduced: no ring, "4" in `error` (the rows left) | `ImportPanelHost`, `ImportButton` |
 | `vault-failed` | — | The vault inside the shell when the SDK can't connect: "Can't reach the server", "The server can't be reached.", Retry | `VaultScreen`, `AppErrorState` (`VaultScreen.kt`) |
 | `already-running` | — | In place of every screen: "Fyde is already open", "Fyde is already open on this device.", Retry; no shell | `AlreadyRunningScreen` (`AlreadyRunningScreen.kt`) |
 
@@ -1070,7 +1095,10 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
 
 - `vault-home`: a folder card → `vault-folder`; a latest arrival → its document (V6, or D2 in
   the home's place at Expanded); search → `vault-search`; "+ New folder" → `vault-folder-new`;
-  Import (or "Add to vault") → the platform's file picker, uploads confirmed by a snackbar.
+  Import (or "Add to vault") → the platform's file picker, then the import panel
+  (`vault-import`, over every destination until it's closed; Reduce → `vault-import-reduced`,
+  the button → back to the panel; finished with rows left → `vault-import-done`), or, when every
+  file was added, a snackbar.
 - `vault-folder`: back → the parent folder's page, or home from the top level and Unfiled; a
   breadcrumb part → that folder; a subfolder → its page; a document → V6 below Expanded, D2
   beside the folder's list at Expanded (`vault-document`); "…" → `vault-folder-actions`, whose

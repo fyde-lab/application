@@ -238,7 +238,6 @@ sealed interface VaultUiState {
         val similar: VaultSimilarContents? = null,
         val serverReachable: Boolean = true,
         val deviceCount: Int? = null,
-        val isUploading: Boolean = false,
         val notice: String? = null,
         val loadError: String? = null,
         val deletion: DocumentDeletion? = null,
@@ -366,7 +365,7 @@ internal class Vault(
     val onDeletionChange: (DocumentDeletion?) -> Unit,
     val folderCallbacks: FolderCallbacks = FolderCallbacks(),
 ) {
-    val canUpload: Boolean get() = state.serverReachable && !state.isUploading
+    val canUpload: Boolean get() = state.serverReachable
 
     fun openPage(page: VaultPage) = onFocusChange(VaultFocus(page = page))
 
@@ -690,7 +689,6 @@ internal fun ImportAction(vault: Vault) {
             text = stringResource(Res.string.vault_import),
             onClick = vault.onUpload,
             enabled = vault.state.serverReachable,
-            loading = vault.state.isUploading,
             leadingIcon = { PlusGlyph(modifier = Modifier.size(AppIconSize.sm), tint = AppColors.onPrimary) },
         )
     }

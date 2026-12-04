@@ -279,8 +279,24 @@
     <string name="no_documents_match_filters">No documents match the current filters.</string>
     <string name="no_matches_title">No matches</string>
     <string name="clear_filters">Clear filters</string>
-    <string name="upload_failed">Upload failed: %1$s</string>
-    <string name="uploads_failed">%1$d of %2$d uploads failed</string>
+    <string name="import_progress">%1$d remaining · %2$d of %3$d processed</string>
+    <string name="import_stopped">Stopped · %1$d of %2$d processed</string>
+    <string name="import_done">Done · %1$d of %2$d processed</string>
+    <string name="import_added">Added</string>
+    <string name="import_duplicates">Duplicates</string>
+    <string name="import_errors">Errors</string>
+    <string name="import_in_progress">Encrypting and filing…</string>
+    <string name="import_duplicate">Duplicate: already in your vault</string>
+    <string name="import_stop">Stop</string>
+    <string name="import_resume">Resume</string>
+    <string name="import_reduce">Reduce</string>
+    <string name="import_close">Close</string>
+    <string name="import_dismiss">Dismiss</string>
+    <string name="import_button_running">Importing: %1$d remaining, %2$d of %3$d processed</string>
+    <plurals name="import_button_done">
+        <item quantity="one">Import finished: %1$d file needs a look</item>
+        <item quantity="other">Import finished: %1$d files need a look</item>
+    </plurals>
     <plurals name="uploads_succeeded">
         <item quantity="one">Uploaded %1$d document</item>
         <item quantity="other">Uploaded %1$d documents</item>

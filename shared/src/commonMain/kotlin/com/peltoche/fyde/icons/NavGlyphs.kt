@@ -224,6 +224,46 @@ fun DownloadGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMut
     }
 }
 
+/**
+ * A cloud with an arrow going up into it — the reduced import panel's
+ * button (design proposal 001). On the sprite's 24-unit grid: the cloud's
+ * two arcs (r 7 and r 4.5), then the arrow.
+ */
+@Composable
+fun UploadGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.primary, strokeWidth: Dp = 1.6.dp) {
+    Canvas(modifier = modifier) {
+        val unit = size.minDimension / 24f
+        fun circle(cx: Float, cy: Float, r: Float) = Rect(Offset(cx * unit, cy * unit), r * unit)
+        val path = Path().apply {
+            moveTo(4f * unit, 14.9f * unit)
+            arcTo(circle(8.99f, 9.98f, 7f), startAngleDegrees = 135.4f, sweepAngleDegrees = 208.2f, forceMoveTo = false)
+            lineTo(17.5f * unit, 8f * unit)
+            arcTo(circle(17.44f, 12.5f, 4.5f), startAngleDegrees = -89.2f, sweepAngleDegrees = 144.5f, forceMoveTo = false)
+            moveTo(12f * unit, 13f * unit)
+            lineTo(12f * unit, 21f * unit)
+            moveTo(8f * unit, 17f * unit)
+            lineTo(12f * unit, 13f * unit)
+            lineTo(16f * unit, 17f * unit)
+        }
+        drawPath(path, color = tint, style = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** A short horizontal dash — "reduce" a floating panel to its button (the import panel). */
+@Composable
+fun MinimizeGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) {
+    Canvas(modifier = modifier) {
+        val y = size.height / 2f
+        drawLine(
+            color = tint,
+            start = Offset(size.width * 0.25f, y),
+            end = Offset(size.width * 0.75f, y),
+            strokeWidth = strokeWidth.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
 /** Three horizontal dots — a row/card's "more actions" overflow menu trigger. */
 @Composable
 fun MoreGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, dotRadius: Dp = 1.6.dp) {
@@ -532,6 +572,18 @@ fun InfoGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, 
         drawCircle(color = tint, radius = 8.5f * unit, center = Offset(12f * unit, 12f * unit), style = stroke)
         drawLine(tint, Offset(12f * unit, 11f * unit), Offset(12f * unit, 16.5f * unit), stroke.width, StrokeCap.Round)
         drawLine(tint, Offset(12f * unit, 7.7f * unit), Offset(12f * unit, 7.9f * unit), stroke.width, StrokeCap.Round)
+    }
+}
+
+/** An exclamation mark in a circle — a failed import's mark (the import panel). [InfoGlyph] upside down. */
+@Composable
+fun AlertCircleGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.error, strokeWidth: Dp = 1.6.dp) {
+    Canvas(modifier = modifier) {
+        val unit = size.minDimension / 24f
+        val stroke = Stroke(width = strokeWidth.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round)
+        drawCircle(color = tint, radius = 8.5f * unit, center = Offset(12f * unit, 12f * unit), style = stroke)
+        drawLine(tint, Offset(12f * unit, 7.5f * unit), Offset(12f * unit, 13f * unit), stroke.width, StrokeCap.Round)
+        drawLine(tint, Offset(12f * unit, 16.1f * unit), Offset(12f * unit, 16.3f * unit), stroke.width, StrokeCap.Round)
     }
 }
 

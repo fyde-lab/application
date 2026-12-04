@@ -22,13 +22,19 @@ import org.jetbrains.compose.resources.getString
  * the app already uses the same local data, which [App] shows in place of
  * every screen. [isRunStopped] tells `FfiException.ScraperRunStopped` apart:
  * a [FydeSdk.runInstalledScript] run ended by [FydeSdk.stopScriptRun], which
- * isn't a failure of its source.
+ * isn't a failure of its source. For [FydeSdk.uploadDocument],
+ * [isDuplicateDocument] tells `DuplicateDocument` apart (the vault already
+ * holds the same file: not an error), and [isFileRefused] a file fyde-sdk
+ * refuses as such (`UnsupportedDocumentExtension`, `DocumentTooLarge`), which
+ * retrying doesn't change.
  */
 class FydeSdkException(
     val userMessage: String?,
     cause: Throwable,
     val isClientAlreadyRunning: Boolean = false,
     val isRunStopped: Boolean = false,
+    val isDuplicateDocument: Boolean = false,
+    val isFileRefused: Boolean = false,
 ) : Exception(userMessage, cause)
 
 /**
