@@ -42,6 +42,7 @@ import uniffi.fyde_sdk.FfiSearchOrder
 import uniffi.fyde_sdk.FfiAttribute
 import uniffi.fyde_sdk.FfiStorage
 import uniffi.fyde_sdk.FfiSyncProgress
+import uniffi.fyde_sdk.FfiMcpServer
 import uniffi.fyde_sdk.FfiUsage
 import uniffi.fyde_sdk.FydeClient
 import uniffi.fyde_sdk.LogListener
@@ -120,6 +121,7 @@ private inline fun <T> sdkCall(operation: String, block: () -> T): Result<T> = t
             isRunStopped = e is FfiException.ScraperRunStopped,
             isDuplicateDocument = e is FfiException.DuplicateDocument,
             isFileRefused = e is FfiException.UnsupportedDocumentExtension || e is FfiException.DocumentTooLarge,
+            isPortUnavailable = e is FfiException.McpServerPortUnavailable,
         ),
     )
 } catch (e: Throwable) {
@@ -241,6 +243,20 @@ actual object FydeSdk {
 
     actual suspend fun syncProgress(): Result<FydeSyncProgress> = withClient("syncProgress") { client ->
         client.syncProgress().toFydeSyncProgress()
+    }
+
+    actual val defaultMcpServerPort: Int get() = uniffi.fyde_sdk.defaultMcpServerPort().toInt()
+
+    actual suspend fun mcpServerStatus(): Result<FydeMcpServer?> = withClient("mcpServerStatus") { client ->
+        client.mcpServerStatus()?.toFydeMcpServer()
+    }
+
+    actual suspend fun enableMcpServer(port: Int): Result<FydeMcpServer> = withClient("enableMcpServer") { client ->
+        client.enableMcpServer(port.toUShort()).toFydeMcpServer()
+    }
+
+    actual suspend fun disableMcpServer(): Result<Unit> = withClient("disableMcpServer") { client ->
+        client.disableMcpServer()
     }
 
     actual suspend fun analyzePassword(password: String): Result<FydePasswordAnalysis> =
@@ -596,6 +612,8 @@ private fun FfiUsage.toFydePlanUsage() = FydePlanUsage(
     openSessions = openSessions.toInt(),
     totalSize = totalSize.toLong(),
 )
+
+private fun FfiMcpServer.toFydeMcpServer() = FydeMcpServer(url = url, port = port.toInt(), token = token, running = running)
 
 private fun FfiSyncProgress.toFydeSyncProgress() = FydeSyncProgress(
     consumed = consumed.toLong(),

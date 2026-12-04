@@ -26,7 +26,9 @@ import org.jetbrains.compose.resources.getString
  * [isDuplicateDocument] tells `DuplicateDocument` apart (the vault already
  * holds the same file: not an error), and [isFileRefused] a file fyde-sdk
  * refuses as such (`UnsupportedDocumentExtension`, `DocumentTooLarge`), which
- * retrying doesn't change.
+ * retrying doesn't change. For [FydeSdk.enableMcpServer], [isPortUnavailable]
+ * tells `McpServerPortUnavailable` apart: another app holds the port, so
+ * another one is worth offering.
  */
 class FydeSdkException(
     val userMessage: String?,
@@ -35,6 +37,7 @@ class FydeSdkException(
     val isRunStopped: Boolean = false,
     val isDuplicateDocument: Boolean = false,
     val isFileRefused: Boolean = false,
+    val isPortUnavailable: Boolean = false,
 ) : Exception(userMessage, cause)
 
 /**

@@ -54,6 +54,15 @@ actual object FydeSdk {
 
     actual suspend fun syncProgress(): Result<FydeSyncProgress> = unsupported()
 
+    // fyde-sdk's DEFAULT_MCP_SERVER_PORT; unused here, where there's no SDK.
+    actual val defaultMcpServerPort: Int = 40052
+
+    actual suspend fun mcpServerStatus(): Result<FydeMcpServer?> = unsupported()
+
+    actual suspend fun enableMcpServer(port: Int): Result<FydeMcpServer> = unsupported()
+
+    actual suspend fun disableMcpServer(): Result<Unit> = unsupported()
+
     actual suspend fun analyzePassword(password: String): Result<FydePasswordAnalysis> = unsupported()
 
     actual suspend fun listDocuments(offset: Long, limit: Long): Result<List<FydeDocument>> = unsupported()

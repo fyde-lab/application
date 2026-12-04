@@ -120,6 +120,7 @@ import com.peltoche.fyde.resources.settings_appearance
 import com.peltoche.fyde.resources.settings_export_sources
 import com.peltoche.fyde.resources.settings_log_out_computer
 import com.peltoche.fyde.resources.settings_log_out_device
+import com.peltoche.fyde.resources.settings_mcp
 import com.peltoche.fyde.resources.settings_plan
 import com.peltoche.fyde.resources.settings_seal_subtitle
 import com.peltoche.fyde.resources.settings_seal_title
@@ -160,7 +161,7 @@ private enum class AppLanguage(val code: String, val displayName: String) {
 
 /**
  * The pages Settings opens onto: M1's rows ([Security], [Devices], [Plan],
- * [Appearance], [ExportSources]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
+ * [Appearance], [Mcp] on desktop, [ExportSources]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
  * [ChangePassword] (M11), reached from inside [Security].
  */
 enum class SettingsSection(val title: StringResource) {
@@ -171,6 +172,7 @@ enum class SettingsSection(val title: StringResource) {
     Devices(Res.string.sessions_section_title),
     Plan(Res.string.settings_plan),
     Appearance(Res.string.settings_appearance),
+    Mcp(Res.string.settings_mcp),
     ExportSources(Res.string.settings_export_sources),
     ;
 
@@ -223,6 +225,10 @@ enum class SettingsSection(val title: StringResource) {
  * Export my sources ([ExportSourcesPage]) lists [exportSourcesState]'s
  * accounts (its menu row hides without any), has [exportSources] write the
  * file and reports a saved one through [onSourcesExported].
+ *
+ * AI assistants ([McpServerPage], proposal 002) is desktop only: its row
+ * shows [mcpServer]'s state, and the page changes it through [mcpCallbacks],
+ * its switch enabling the server on [mcpDefaultPort].
  */
 @Composable
 fun SettingsScreen(
@@ -254,6 +260,9 @@ fun SettingsScreen(
     exportSourcesState: ExportSourcesUiState = ExportSourcesUiState.Loading,
     exportSources: suspend (List<String>, Boolean, String) -> Result<ByteArray> = { _, _, _ -> Result.failure(UnsupportedOperationException()) },
     onSourcesExported: (accounts: Int) -> Unit = {},
+    mcpServer: McpServerUiState = McpServerUiState.Loading,
+    mcpDefaultPort: Int = 0,
+    mcpCallbacks: McpServerCallbacks = McpServerCallbacks(),
     modifier: Modifier = Modifier,
 ) {
     var confirmingLogout by remember { mutableStateOf(false) }
@@ -280,6 +289,9 @@ fun SettingsScreen(
         exportSourcesState = exportSourcesState,
         exportSources = exportSources,
         onSourcesExported = onSourcesExported,
+        mcpServer = mcpServer,
+        mcpDefaultPort = mcpDefaultPort,
+        mcpCallbacks = mcpCallbacks,
         isLoggingOut = isLoggingOut,
         logoutError = logoutError,
         onLogOut = { confirmingLogout = true },
@@ -351,6 +363,9 @@ private class SettingsUi(
     val exportSourcesState: ExportSourcesUiState,
     val exportSources: suspend (List<String>, Boolean, String) -> Result<ByteArray>,
     val onSourcesExported: (Int) -> Unit,
+    val mcpServer: McpServerUiState,
+    val mcpDefaultPort: Int,
+    val mcpCallbacks: McpServerCallbacks,
     val isLoggingOut: Boolean,
     val logoutError: String?,
     val onLogOut: () -> Unit,
@@ -484,6 +499,7 @@ private fun ColumnScope.SettingsPage(ui: SettingsUi, section: SettingsSection) {
         SettingsSection.Plan -> PlanUsageSection(ui.planUsage)
         SettingsSection.Appearance -> AppearancePage(ui)
         SettingsSection.ExportSources -> ExportSourcesPage(ui, pinnedButton = false)
+        SettingsSection.Mcp -> McpServerPage(ui.mcpServer, ui.mcpDefaultPort, ui.mcpCallbacks)
     }
 }
 
@@ -519,7 +535,8 @@ private fun DrillDownBar(parentTitle: String, onBack: () -> Unit) {
 /**
  * M1's content: the seal card, the four page rows (with the figure each
  * page leads with, once known) and, in a group of its own, logging out.
- * [selected] marks the open page in the wide layouts' list column.
+ * AI assistants joins the page rows on desktop. [selected] marks the open
+ * page in the wide layouts' list column.
  */
 @Composable
 private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
@@ -557,6 +574,19 @@ private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
             value = stringResource(ui.appearance.label),
             selected = selected?.let { it == SettingsSection.Appearance },
         )
+        // The local MCP server serves AI apps on this computer: desktop only (proposal 002).
+        if (getPlatform().isDesktop) {
+            AppDivider()
+            val mcpValue = ui.mcpServer.menuValue()
+            SettingsLinkRow(
+                label = stringResource(Res.string.settings_mcp),
+                icon = { ServerGlyph(modifier = it) },
+                onClick = { ui.onOpen(SettingsSection.Mcp) },
+                value = mcpValue?.first,
+                valueColor = mcpValue?.second ?: AppColors.textMuted,
+                selected = selected?.let { it == SettingsSection.Mcp },
+            )
+        }
     }
     // About the user's data rather than a preference: a group of its own, only once there's a source to export.
     ui.exportSourcesState.accountCount?.let { count ->
@@ -632,6 +662,7 @@ private fun SettingsLinkRow(
     icon: @Composable (Modifier) -> Unit,
     onClick: () -> Unit,
     value: String? = null,
+    valueColor: Color = AppColors.textMuted,
     supporting: String? = null,
     selected: Boolean? = null,
     labelColor: Color = AppColors.text,
@@ -655,7 +686,7 @@ private fun SettingsLinkRow(
             )
             supporting?.let { Text(text = it, style = AppTypography.caption, color = AppColors.textMuted) }
         }
-        value?.let { Text(text = it, style = AppTypography.caption, color = AppColors.textMuted, maxLines = 1) }
+        value?.let { Text(text = it, style = AppTypography.caption, color = valueColor, maxLines = 1) }
         if (showChevron) ChevronRightGlyph(modifier = Modifier.size(AppIconSize.xs))
     }
 }

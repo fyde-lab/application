@@ -364,6 +364,20 @@ internal object ScreenshotFixtures {
             settings(SettingsSection.RecoveryKit, recoveryKit = RecoveryKitUiState.Ready(List(24) { "word${it + 1}" }))
         },
         shot("settings-plan-failed") { settings(SettingsSection.Plan, planUsage = PlanUsageUiState.Failed("Couldn't load the plan.", onRetry = {})) },
+        shot("settings-mcp-running") { settings(SettingsSection.Mcp, mcpServer = McpServerUiState.Loaded(mcpServer)) },
+        shot("settings-mcp-stopped") { settings(SettingsSection.Mcp, mcpServer = McpServerUiState.Loaded(mcpServer.copy(running = false))) },
+        shot("settings-mcp-port-taken") {
+            settings(
+                SettingsSection.Mcp,
+                mcpServer = McpServerUiState.Loaded(
+                    server = null,
+                    error = McpServerError(
+                        "The local MCP server couldn't start: another application is already using its port. Choose another port.",
+                        portUnavailable = true,
+                    ),
+                ),
+            )
+        },
     ) + SettingsSection.entries.map { section -> shot("settings-${section.name.lowercase()}") { settings(section) } } +
         listOf(
             shot("design-system") { DesignSystemScreen(onBack = {}) },
@@ -576,6 +590,7 @@ internal object ScreenshotFixtures {
         recoveryKeyStatus: RecoveryKeyStatus = RecoveryKeyStatus.Created(T0),
         recoveryKit: RecoveryKitUiState = RecoveryKitUiState.Idle,
         exportSources: ExportSourcesUiState = ExportSourcesUiState.Loaded(exportAccounts, folders),
+        mcpServer: McpServerUiState = McpServerUiState.Loaded(null),
     ) {
         SettingsScreen(
             openSection = section,
@@ -588,8 +603,18 @@ internal object ScreenshotFixtures {
             recoveryKeyStatus = recoveryKeyStatus,
             recoveryKit = recoveryKit,
             exportSourcesState = exportSources,
+            mcpServer = mcpServer,
+            mcpDefaultPort = 40052,
         )
     }
+
+    // The local MCP server running on its default port.
+    private val mcpServer = FydeMcpServer(
+        url = "http://127.0.0.1:40052/mcp",
+        port = 40052,
+        token = "3f9a1c7e5b2d4086a1e9c3b7d5f20e48c6a4b2d0e8f61a3c5e7b9d1f3a5c7e9b",
+        running = true,
+    )
 
     // Export my sources' accounts: two of Ameli, one of EDF and of Free.
     private val exportAccounts = listOf(
