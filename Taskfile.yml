@@ -9,6 +9,10 @@ tasks:
     desc: Run the desktop app
     cmd: ./gradlew :desktopApp:run
 
+  desktop-prod:
+    desc: Run the desktop app against the production server (https://doc.halium.fr)
+    cmd: ./gradlew :desktopApp:run -Pfyde.serverUrl=https://doc.halium.fr
+
   desktop-hot:
     desc: Run the desktop app with hot reload
     cmd: ./gradlew :desktopApp:hotRun --auto
