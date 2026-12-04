@@ -707,6 +707,10 @@ private fun AppContent(
     val importQuota = (sources as? SourcesUiState.Loaded)?.quota
     // Sources connected earlier in this onboarding: already counted by the plan, so their accounts take no slot.
     val importEnabledScriptIds = onboardingAccounts.keys
+    // The folders the connect form for an imported account shows; those created from it are kept
+    // until sync brings them back, as onboarding's are.
+    var importFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
+    var importCreatedFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
 
     // Out of the import, into the vault (the onboarding's last step).
     fun finishImport() {
@@ -850,9 +854,6 @@ private fun AppContent(
     }
 
     // The folders the connect form for an imported account shows, as it opens and on each changelog event.
-    // Those created from that form are kept until sync brings them back, as onboarding's are.
-    var importFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
-    var importCreatedFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
     LaunchedEffect(importConnect != null, documentChanges) {
         if (importConnect == null) return@LaunchedEffect
         val synced = FydeSdk.listFolders().getOrNull() ?: return@LaunchedEffect
