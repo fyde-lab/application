@@ -16,10 +16,10 @@ use uuid::Uuid;
 use fyde_sdk::{
     Attribute, AttributeDefinition, AttributeType, ChangelogEvent, Client, ClientConfig,
     CreateFolderRequest, DEFAULT_SIMILAR_MIN_CONFIDENCE, Document, DocumentType, Error, ErrorCode,
-    ErrorContext as _, EventType, FacetCount, Folder, FolderAppearance, FolderColor,
-    ExportSourcesRequest, FolderContents, FolderFilter, FolderIcon, ImportAccount,
-    ImportAccountStatus, ImportFolder, ImportOutcome, InstallScriptRequest, InstalledScript,
-    LogLevel, LoginOutcome, Metadata, OpenSession, PasswordAnalysis, PasswordStrength, ProgressEvent,
+    ErrorContext as _, EventType, ExportSourcesRequest, FacetCount, Folder, FolderAppearance,
+    FolderColor, FolderContents, FolderFilter, FolderIcon, ImportAccount, ImportAccountStatus,
+    ImportFolder, ImportOutcome, InstallScriptRequest, InstalledScript, LogLevel, LoginOutcome,
+    McpServer, Metadata, OpenSession, PasswordAnalysis, PasswordStrength, ProgressEvent,
     ProgressStep, ScraperRun, ScraperRunOutcome, Script, ScriptMetadata, ScriptParameter,
     ScriptParameterChoice, ScriptParameterType, ScriptType, SearchFacets, SearchFilters,
     SearchOrder, SearchQuery, SetAttributeRequest, SimilarDocument, Storage, SyncProgress,
@@ -749,6 +749,51 @@ impl From<Usage> for FfiUsage {
             total_size: usage.total_size(),
         }
     }
+}
+
+/// How to reach the local MCP server, mirroring [`McpServer`] across the
+/// FFI boundary: what the user pastes into their MCP client's configuration.
+#[derive(Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FfiMcpServer {
+    /// `http://127.0.0.1:<port>/mcp`.
+    pub url: String,
+    pub port: u16,
+    /// The bearer token every request must carry (`Authorization: Bearer
+    /// <token>`). A secret: show it only to the user setting up their MCP
+    /// client.
+    pub token: String,
+    /// `false` when it's enabled but couldn't start again at `init` (its
+    /// port taken meanwhile): enable it again, on another port if need be.
+    pub running: bool,
+}
+
+impl std::fmt::Debug for FfiMcpServer {
+    // Never the token.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FfiMcpServer")
+            .field("url", &self.url)
+            .field("port", &self.port)
+            .field("running", &self.running)
+            .finish_non_exhaustive()
+    }
+}
+
+impl From<McpServer> for FfiMcpServer {
+    fn from(server: McpServer) -> Self {
+        Self {
+            url: server.url(),
+            port: server.port(),
+            token: server.token().to_string(),
+            running: server.running(),
+        }
+    }
+}
+
+/// The port to enable the local MCP server on when the user didn't pick
+/// one. Mirrors [`fyde_sdk::DEFAULT_MCP_SERVER_PORT`].
+#[uniffi::export]
+pub fn default_mcp_server_port() -> u16 {
+    fyde_sdk::DEFAULT_MCP_SERVER_PORT
 }
 
 /// How far sync has got through the account's changelog since it started
@@ -1872,6 +1917,31 @@ impl FydeClient {
             .await
     }
 
+    /// Enables the local MCP server on `127.0.0.1:port` (`0` for any free
+    /// port) and starts it, so AI assistants on this device can search,
+    /// read, organize and upload the vault's documents; it starts again
+    /// with every `init` until disabled, and logout disables it. Mirrors
+    /// [`fyde_sdk::McpService::enable`]: `NotSignedIn` without a session,
+    /// `McpServerPortUnavailable` when `port` is taken.
+    pub async fn enable_mcp_server(&self, port: u16) -> Result<FfiMcpServer, FfiError> {
+        self.localized(async { Ok(self.inner.mcp().enable(port).await?.into()) })
+            .await
+    }
+
+    /// Stops and disables the local MCP server, forgetting its token (a new
+    /// one is issued when it's enabled again). Mirrors
+    /// [`fyde_sdk::McpService::disable`].
+    pub async fn disable_mcp_server(&self) -> Result<(), FfiError> {
+        self.localized(self.inner.mcp().disable()).await
+    }
+
+    /// How to reach the local MCP server and whether it's running, `null`
+    /// when it isn't enabled. Mirrors [`fyde_sdk::McpService::status`].
+    pub async fn mcp_server_status(&self) -> Result<Option<FfiMcpServer>, FfiError> {
+        self.localized(async { Ok(self.inner.mcp().status().await?.map(Into::into)) })
+            .await
+    }
+
     /// Starts the changelog sync job, for a client whose
     /// [`FfiBackgroundJobs::sync`] is off (otherwise `login`/`create_user`
     /// start it). Mirrors [`fyde_sdk::DocumentsService::start_sync`].
@@ -2479,8 +2549,26 @@ impl FydeClient {
 mod tests {
     use super::*;
     use fyde_sdk::testing::{
-        FakeChangelogEvent, FakeDocument, FakeFolder, FakeMetadata, FakeOpenSession, FakeScript,
+        FakeChangelogEvent, FakeDocument, FakeFolder, FakeMcpServer, FakeMetadata, FakeOpenSession,
+        FakeScript,
     };
+
+    #[test]
+    fn mcp_server_conversion_keeps_its_token_out_of_debug() {
+        let ffi = FfiMcpServer::from(
+            FakeMcpServer::new()
+                .with_port(40052)
+                .with_token("0123abcd")
+                .with_running(false)
+                .build(),
+        );
+
+        assert_eq!(ffi.url, "http://127.0.0.1:40052/mcp");
+        assert_eq!(ffi.port, 40052);
+        assert_eq!(ffi.token, "0123abcd");
+        assert!(!ffi.running);
+        assert!(!format!("{ffi:?}").contains("0123abcd"));
+    }
 
     #[test]
     fn import_account_roundtrips_through_its_mirror() {
