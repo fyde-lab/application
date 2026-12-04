@@ -162,8 +162,9 @@ fun SourcesScreen(
     onConnect: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
+    onImportFile: ((ImportFile) -> Unit)? = null,
 ) {
-    val content = SourcesContent(state, selected, onToggle, query, onQueryChange)
+    val content = SourcesContent(state, selected, onToggle, query, onQueryChange, onImportFile)
     when (LocalAppWindowSizeClass.current) {
         AppWindowSizeClass.Compact -> CompactSources(content, onConnect, onSkip, modifier)
         AppWindowSizeClass.Medium, AppWindowSizeClass.Expanded -> VaultCreationSplitLayout(
@@ -182,6 +183,8 @@ private class SourcesContent(
     val onToggle: (FydeScript) -> Unit,
     val query: String,
     val onQueryChange: (String) -> Unit,
+    /** Importing a sources file instead (proposal 001); `null` leaves the row out. */
+    val onImportFile: ((ImportFile) -> Unit)?,
 ) {
     val quota: SourceQuota? = (state as? SourcesUiState.Loaded)?.quota
 
@@ -227,6 +230,14 @@ private fun CompactSources(
                         Spacer(Modifier.height(AppSpacing.space4))
                         SourcesHeading()
                         Spacer(Modifier.height(AppSpacing.space6))
+                    }
+                }
+                content.onImportFile?.let { onImportFile ->
+                    item(key = "import") {
+                        ImportSourcesFileRow(
+                            onPicked = onImportFile,
+                            modifier = Modifier.padding(horizontal = AppSpacing.space6).padding(bottom = AppSpacing.space4),
+                        )
                     }
                 }
                 val quota = content.quota
@@ -377,6 +388,10 @@ private fun WideSourcesPane(
             ) {
                 SourcesHeading()
                 Spacer(Modifier.height(AppSpacing.space6))
+                content.onImportFile?.let { onImportFile ->
+                    ImportSourcesFileRow(onPicked = onImportFile)
+                    Spacer(Modifier.height(AppSpacing.space5))
+                }
                 content.quota?.let { quota ->
                     SourcesQuota(quota, content.selected.size, wide = true)
                     Spacer(Modifier.height(AppSpacing.space4))

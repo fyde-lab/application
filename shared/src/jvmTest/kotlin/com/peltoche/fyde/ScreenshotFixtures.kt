@@ -233,8 +233,18 @@ internal object ScreenshotFixtures {
                 onQueryChange = {},
                 onConnect = {},
                 onSkip = {},
+                onImportFile = {},
             )
         },
+        shot("onboarding-import-unlock") { sourcesImport(SourcesImportStep.Unlock(importFile)) },
+        shot("onboarding-import-unlock-error") {
+            sourcesImport(SourcesImportStep.Unlock(importFile, error = "This password doesn’t open this file. Check it, or ask whoever exported it.", failures = 1))
+        },
+        shot("onboarding-import-review") {
+            sourcesImport(SourcesImportStep.Review(importFile, importAccounts, initialImportTicks(importAccounts, SourceQuota("free", 0, 3))))
+        },
+        shot("onboarding-import-done") { sourcesImport(SourcesImportStep.Done(importedRows, createdFolders = 5)) },
+        shot("onboarding-import-fetching") { sourcesImport(SourcesImportStep.Fetching(importedRows)) },
         shot("onboarding-sources-loading") {
             SourcesScreen(state = SourcesUiState.Loading, selected = emptySet(), onToggle = {}, query = "", onQueryChange = {}, onConnect = {}, onSkip = {})
         },
@@ -501,6 +511,61 @@ internal object ScreenshotFixtures {
                 createFolder = { _, _ -> FolderCreation.Refused("") },
             )
         }
+    }
+
+    private val importFile = ImportFile("/tmp/fyde-sources-2026-03-14.fydesources", "fyde-sources-2026-03-14.fydesources")
+    private val healthLook = FydeFolderAppearance(FydeFolderColor.ROSE, FydeFolderIcon.HEART)
+    private val housingLook = FydeFolderAppearance(FydeFolderColor.SAND, FydeFolderIcon.HOME)
+
+    // A file exported from another vault: past the Free plan's three sources, Impôts dims; Pajemploi is gone.
+    private val importAccounts = listOf(
+        importAccount(ameli, "Marie", "marie.durand@example.com", FydeImportFolder(listOf("Health", "Marie"), healthLook, 0)),
+        importAccount(ameli, "Pierre", "pierre.durand@example.com", FydeImportFolder(listOf("Health", "Pierre"), healthLook, 0)),
+        importAccount(edf, "Pierre", "pierre.durand@example.com", FydeImportFolder(listOf("Housing", "Energy"), housingLook, 0)),
+        importAccount(free, "0612345678", "0612345678", null),
+        importAccount(impots, "123 45 678 901 234", "123 45 678 901 234", FydeImportFolder(listOf("Taxes"), FydeFolderAppearance(FydeFolderColor.BRICK, FydeFolderIcon.LANDMARK), 0)),
+        FydeImportAccount("pajemploi", "Pajemploi", null, "Pajemploi", null, emptyMap(), null, FydeImportAccountStatus.NO_LONGER_OFFERED),
+    )
+
+    private val importedRows = importAccounts.take(4).mapIndexed { index, account ->
+        ImportedAccount(account, FydeImportOutcome.Installed("imported-$index"))
+    }
+
+    private fun importAccount(script: FydeScript, label: String, username: String, folder: FydeImportFolder?) = FydeImportAccount(
+        scriptId = script.id,
+        scriptName = script.name,
+        iconId = null,
+        label = label,
+        identifier = username,
+        parameters = mapOf("username" to FydeScriptParameterValue.Text(username), "password" to FydeScriptParameterValue.Text("secret")),
+        folder = folder,
+        status = FydeImportAccountStatus.READY,
+    )
+
+    @Composable
+    private fun sourcesImport(step: SourcesImportStep) {
+        SourcesImportScreen(
+            step = step,
+            scripts = scripts.associateBy { it.id },
+            quota = SourceQuota("free", 0, 3),
+            fetchStatus = { id ->
+                when (id) {
+                    "imported-0" -> SourceFetchStatus.Running(FydeScraperStep.DOWNLOADING_DOCUMENTS, FydeScraperProgress.Update(3, 10), 10)
+                    "imported-1" -> SourceFetchStatus.Running(FydeScraperStep.WAITING_FOR_VERIFICATION_CODE, null, null)
+                    "imported-2" -> SourceFetchStatus.Succeeded(12)
+                    else -> SourceFetchStatus.Running(FydeScraperStep.LOGGING_IN, null, null)
+                }
+            },
+            onOpen = {},
+            onChangeFile = {},
+            onToggle = {},
+            onTickAll = {},
+            onImport = {},
+            onRetry = {},
+            onFetchNow = {},
+            onLater = {},
+            onBack = {},
+        )
     }
 
     @Composable

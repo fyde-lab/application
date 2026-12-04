@@ -20,6 +20,7 @@ import com.peltoche.fyde.resources.documents_moved
 import com.peltoche.fyde.resources.error_unknown
 import com.peltoche.fyde.resources.export_sources_load_failed
 import com.peltoche.fyde.resources.export_sources_saved
+import com.peltoche.fyde.resources.import_review_failed
 import com.peltoche.fyde.resources.folder_created
 import com.peltoche.fyde.resources.folder_deleted
 import com.peltoche.fyde.resources.folder_moved
@@ -173,6 +174,14 @@ private sealed interface Screen {
     data object ConnectSource : Screen
 
     /**
+     * Or, instead of ticking sources, importing a sources file exported from
+     * another vault (proposal 001): [SourcesImportScreen] through its steps,
+     * and [ConnectSourceScreen] for each account the file lacks a password
+     * for.
+     */
+    data object ImportSources : Screen
+
+    /**
      * Once a source is connected, [SourceFetchingScreen] follows its first
      * run (DO7c) until the user moves on to the next one.
      */
@@ -309,6 +318,10 @@ private fun AppContent(
     // its documents, and those created there that sync hasn't brought back yet.
     var onboardingFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
     var onboardingCreatedFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
+    // The sources file being imported instead, its step, and the accounts it
+    // lacks a password for being connected one by one (indices into Done's rows).
+    var sourcesImport by remember { mutableStateOf<SourcesImportStep?>(null) }
+    var importConnect by remember { mutableStateOf<ImportConnect?>(null) }
     // "Wait here" on SourceFetchingScreen: move on by itself once the run succeeds.
     var isWaitingForFetch by remember { mutableStateOf(false) }
     // How far sync has got replaying the account's history, while
@@ -670,8 +683,11 @@ private fun AppContent(
     // Listed as the sources step opens (and on retry): the public scrapers
     // (parsers never show in the UI), then the plan's limit. During
     // onboarding nothing is ticked yet, so a fresh visit starts empty.
-    LaunchedEffect(screen, sourcesAttempt) {
-        if (screen != Screen.Sources) {
+    // Kept while a sources file is imported from there: its pages show the
+    // scrapers' icons and count against the same plan.
+    val onSourcesStep = screen == Screen.Sources || screen == Screen.ImportSources
+    LaunchedEffect(onSourcesStep, sourcesAttempt) {
+        if (!onSourcesStep) {
             sources = SourcesUiState.Loading
             return@LaunchedEffect
         }
@@ -689,6 +705,164 @@ private fun AppContent(
             val latest = sources as? SourcesUiState.Loaded ?: return@fetchScriptIcons
             sources = latest.copy(sources = latest.sources.map { if (it.id == scriptId) it.copy(icon = icon) else it })
         }
+    }
+
+    val importScripts = (sources as? SourcesUiState.Loaded)?.sources.orEmpty().associateBy { it.id }
+    val importQuota = (sources as? SourcesUiState.Loaded)?.quota
+    // Sources connected earlier in this onboarding: already counted by the plan, so their accounts take no slot.
+    val importEnabledScriptIds = onboardingAccounts.keys
+    // The folders the connect form for an imported account shows; those created from it are kept
+    // until sync brings them back, as onboarding's are.
+    var importFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
+    var importCreatedFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
+
+    // Out of the import, into the vault (the onboarding's last step).
+    fun finishImport() {
+        sourcesImport = null
+        importConnect = null
+        sourceSelection = emptySet()
+        sourcesQuery = ""
+        screen = Screen.Vault
+    }
+
+    fun startImport(file: ImportFile) {
+        sourcesImport = SourcesImportStep.Unlock(file)
+        importConnect = null
+        screen = Screen.ImportSources
+    }
+
+    // A wrong password empties the field (a new failure count) under the SDK's wording.
+    fun openSourcesFile(password: String) {
+        val step = sourcesImport as? SourcesImportStep.Unlock ?: return
+        sourcesImport = step.copy(isOpening = true, error = null)
+        scope.launch {
+            val opened = FydeSdk.openSourcesFile(step.file.path, password)
+            if (sourcesImport !is SourcesImportStep.Unlock) return@launch
+            sourcesImport = opened.fold(
+                onSuccess = { accounts ->
+                    SourcesImportStep.Review(step.file, accounts, initialImportTicks(accounts, importQuota, importEnabledScriptIds))
+                },
+                onFailure = { step.copy(isOpening = false, error = it.userMessage(), failures = step.failures + 1) },
+            )
+        }
+    }
+
+    // Imports the ticked accounts; those the file has no password for are
+    // then connected one by one, the others go straight to the run question.
+    fun importSources() {
+        val step = sourcesImport as? SourcesImportStep.Review ?: return
+        val chosen = step.ticked.sorted().map { step.accounts[it] }
+        sourcesImport = step.copy(isImporting = true, error = null)
+        scope.launch {
+            FydeSdk.importSources(chosen)
+                .onSuccess { outcomes ->
+                    val rows = chosen.zip(outcomes) { account, outcome -> ImportedAccount(account, outcome) }
+                    // Only the folders of accounts the SDK went on with: a failed one's may not exist.
+                    val filed = rows.indices.filter { rows[it].outcome is FydeImportOutcome.Installed || rows[it].outcome is FydeImportOutcome.MissingParameters }
+                    sourcesImport = SourcesImportStep.Done(rows, createdFolders = foldersToCreate(chosen, filed.toSet()).size)
+                    val queue = rows.indices.filter { rows[it].outcome is FydeImportOutcome.MissingParameters && rows[it].account.scriptId in importScripts }
+                    importConnect = queue.takeIf { it.isNotEmpty() }?.let { ImportConnect(it, position = 0) }
+                    accountChanged++
+                }
+                .onFailure {
+                    sourcesImport = step.copy(isImporting = false, error = getString(Res.string.import_review_failed, it.userMessage()))
+                }
+        }
+    }
+
+    fun updateImportedRow(index: Int, update: (ImportedAccount) -> ImportedAccount) {
+        val done = sourcesImport as? SourcesImportStep.Done ?: return
+        sourcesImport = done.copy(rows = done.rows.mapIndexed { i, row -> if (i == index) update(row) else row })
+    }
+
+    fun retryImport(index: Int) {
+        val row = (sourcesImport as? SourcesImportStep.Done)?.rows?.getOrNull(index) ?: return
+        updateImportedRow(index) { it.copy(isRetrying = true) }
+        scope.launch {
+            val outcome = FydeSdk.importSources(listOf(row.account)).fold(
+                onSuccess = { it.firstOrNull() ?: FydeImportOutcome.Skipped },
+                onFailure = { FydeImportOutcome.Failed(it.userMessage()) },
+            )
+            updateImportedRow(index) { it.copy(outcome = outcome, isRetrying = false) }
+            if (outcome is FydeImportOutcome.Installed) accountChanged++
+            // Now only its password is missing: straight to its connect form.
+            if (outcome is FydeImportOutcome.MissingParameters && row.account.scriptId in importScripts && importConnect == null) {
+                importConnect = ImportConnect(listOf(index), position = 0)
+            }
+        }
+    }
+
+    // The next account the file has no password for, or the run question.
+    fun nextImportConnect() {
+        val connect = importConnect ?: return
+        importConnect = if (connect.position + 1 < connect.queue.size) {
+            ImportConnect(connect.queue, connect.position + 1)
+        } else {
+            null
+        }
+    }
+
+    // As connectSource, but always as one more installation, labelled as in
+    // the file, into the folder the import made for it.
+    fun connectImported(index: Int, script: FydeScript, parameters: Map<String, FydeScriptParameterValue>, folderId: String?) {
+        val connect = importConnect ?: return
+        val row = (sourcesImport as? SourcesImportStep.Done)?.rows?.getOrNull(index) ?: return
+        importConnect = connect.copy(isSubmitting = true, error = null)
+        scope.launch {
+            if (folderId != null) awaitFolderSynced(folderId)
+            // Back to an account already connected here: replace that installation, never add a second.
+            val result = FydeSdk.enableScript(script.id)
+                .mapCatching { FydeSdk.installScript(row.installationId, script.id, row.account.label, parameters, folderId).getOrThrow() }
+            if (importConnect?.queue != connect.queue) return@launch
+            result
+                .onSuccess { id ->
+                    val folders = VaultFolders(importFolders + importCreatedFolders)
+                    val path = folders.path(folderId)
+                    val folder = folderId?.let { _ ->
+                        folders.appearanceOf(folderId)?.let { FydeImportFolder(path.map { it.name }, it, existingLevels = path.size) }
+                    }
+                    updateImportedRow(index) {
+                        it.copy(
+                            account = it.account.copy(parameters = parameters, folder = folder),
+                            outcome = FydeImportOutcome.Installed(id),
+                            connectedFolderId = folderId,
+                        )
+                    }
+                    accountChanged++
+                    nextImportConnect()
+                }
+                .onFailure {
+                    importConnect = connect.copy(isSubmitting = false, error = getString(Res.string.connect_source_failed, script.name, it.userMessage()))
+                }
+        }
+    }
+
+    // Every imported account's first run at once, each once its installation has synced here.
+    fun fetchImported() {
+        val done = sourcesImport as? SourcesImportStep.Done ?: return
+        val started = done.rows.filter { row ->
+            val id = row.installationId ?: return@filter false
+            val script = importScripts[row.account.scriptId] ?: return@filter false
+            scraperRuns.runOnceInstalled(
+                SourceAccount(
+                    installationId = id,
+                    script = script,
+                    label = row.account.label,
+                    parameters = row.account.parameters,
+                    shared = done.rows.map { it.account }.sharesSource(row.account),
+                ),
+            )
+            true
+        }
+        sourcesImport = SourcesImportStep.Fetching(started)
+    }
+
+    // The folders the connect form for an imported account shows, as it opens and on each changelog event.
+    LaunchedEffect(importConnect != null, documentChanges) {
+        if (importConnect == null) return@LaunchedEffect
+        val synced = FydeSdk.listFolders().getOrNull() ?: return@LaunchedEffect
+        importFolders = synced
+        importCreatedFolders = importCreatedFolders.filter { created -> synced.none { it.id == created.id } }
     }
 
     // On to the next ticked source, or, after the last, into the vault
@@ -886,7 +1060,85 @@ private fun AppContent(
                     sourcesQuery = ""
                     screen = Screen.Vault
                 },
+                // Only once the scrapers are listed: the import's pages and runs need them, and the plan.
+                onImportFile = if (sources is SourcesUiState.Loaded) ::startImport else null,
             )
+            Screen.ImportSources -> {
+                val step = sourcesImport
+                val connect = importConnect
+                val done = step as? SourcesImportStep.Done
+                val connectRow = connect?.let { done?.rows?.getOrNull(it.queue[it.position]) }
+                val connectScript = connectRow?.let { importScripts[it.account.scriptId] }
+                when {
+                    connect != null && connectRow != null && connectScript != null -> {
+                        val index = connect.queue[connect.position]
+                        ConnectSourceScreen(
+                            script = connectScript,
+                            position = connect.position + 1,
+                            count = connect.queue.size,
+                            sources = emptyList(),
+                            folders = VaultFolders(importFolders + importCreatedFolders),
+                            initialFolderId = connectRow.connectedFolderId
+                                ?: (connectRow.outcome as? FydeImportOutcome.MissingParameters)?.folderId,
+                            initialValues = formValues(connectRow.account.parameters),
+                            formKey = index,
+                            errorMessage = connect.error,
+                            isSubmitting = connect.isSubmitting,
+                            onConnect = { parameters, folderId -> connectImported(index, connectScript, parameters, folderId) },
+                            createFolder = { parentId, form ->
+                                FydeSdk.createFolder(parentId, form.name, form.appearance).fold(
+                                    onSuccess = { folder ->
+                                        importCreatedFolders = importCreatedFolders + folder
+                                        FolderCreation.Created(folder)
+                                    },
+                                    onFailure = { FolderCreation.Refused(it.userMessage()) },
+                                )
+                            },
+                            onSkip = ::nextImportConnect,
+                            onBack = {
+                                importConnect = if (connect.position > 0) ImportConnect(connect.queue, connect.position - 1) else null
+                            },
+                        )
+                    }
+                    step != null -> SourcesImportScreen(
+                        step = step,
+                        scripts = importScripts,
+                        quota = importQuota,
+                        fetchStatus = { sourceFetchStatusOf(it, scraperRuns) },
+                        onOpen = ::openSourcesFile,
+                        onChangeFile = { file -> sourcesImport = SourcesImportStep.Unlock(file) },
+                        onToggle = { index ->
+                            val review = sourcesImport as? SourcesImportStep.Review
+                            if (review != null && canTickImport(review.accounts, review.ticked, index, importQuota, importEnabledScriptIds)) {
+                                sourcesImport = review.copy(
+                                    ticked = if (index in review.ticked) review.ticked - index else review.ticked + index,
+                                )
+                            }
+                        },
+                        onTickAll = { all ->
+                            val review = sourcesImport as? SourcesImportStep.Review
+                            if (review != null) {
+                                sourcesImport = review.copy(ticked = if (all) initialImportTicks(review.accounts, importQuota, importEnabledScriptIds) else emptySet())
+                            }
+                        },
+                        onImport = ::importSources,
+                        onRetry = ::retryImport,
+                        onFetchNow = ::fetchImported,
+                        onLater = ::finishImport,
+                        enabledScriptIds = importEnabledScriptIds,
+                        onBack = {
+                            when (step) {
+                                is SourcesImportStep.Review -> sourcesImport = SourcesImportStep.Unlock(step.file)
+                                else -> {
+                                    sourcesImport = null
+                                    screen = Screen.Sources
+                                }
+                            }
+                        },
+                    )
+                    else -> LaunchedEffect(Unit) { screen = Screen.Sources }
+                }
+            }
             Screen.ConnectSource -> connectQueue.getOrNull(connectIndex)?.let { script ->
                 ConnectSourceScreen(
                     script = script,
