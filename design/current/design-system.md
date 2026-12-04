@@ -928,7 +928,12 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `opening` | O9 · DO9 | "Opening your vault": the ring at "66%" over "142 of 214 items", the line naming this computer, "You can already browse…", "Browse the vault" | `OpeningScreen` (`OpeningScreen.kt`) |
 | `opening-uncounted` | O9 · DO9 | Before the server has counted: a turning arc, "12" and "items received" | `OpeningScreen` (`OpeningScreen.kt`) |
 | `opening-done` | O9 · DO9 | Caught up: 100%, "Everything has arrived: your vault is up to date here." | `OpeningScreen` (`OpeningScreen.kt`) |
-| `onboarding-sources` | O7 · DO7 | "Where do your documents come from?", the plan counter at 1 / 3, search, four public sources with EDF ticked, "Connect 1 source", Skip; wider, 2-column cards in a fixed-height box | `SourcesScreen` (`SourcesScreen.kt`) |
+| `onboarding-sources` | O7 · DO7 | "Where do your documents come from?", the Import a sources file row outlined in `primary`, the plan counter at 1 / 3, search, four public sources with EDF ticked, "Connect 1 source", Skip; wider, 2-column cards in a fixed-height box | `SourcesScreen` (`SourcesScreen.kt`) |
+| `onboarding-import-unlock` | 001 | "Open your sources file": the file with Change, the File password field and its help, the ok note that nothing leaves the device, "Open the file"; back to the sources step | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
+| `onboarding-import-unlock-error` | 001 | The same after a wrong password: the error note above the emptied field | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
+| `onboarding-import-review` | 001 | "Review the import": the plan counter at 3 / 3, six accounts (Ameli · Marie and · Pierre, EDF, Free ticked; Impôts dimmed past the plan; Pajemploi "No longer offered by Fyde"), New folder tags, the folders-to-create note, "Import 4 accounts" (Cancel beside it wider) | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
+| `onboarding-import-done` | 001 | "4 accounts imported", each Imported with its folder, the card "Fetch their documents now?", "Fetch from all 4 now" and Later | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
+| `onboarding-import-fetching` | 001 | "Fetching your documents": one status row per account (downloading 3 / 10, waiting for a code, up to date, signing in), the note on codes, "Continue to the vault" | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
 | `onboarding-sources-loading` | O7 · DO7 | The sources step while the scrapers load: skeletons, no counter, "Pick a source" disabled | `SourcesScreen` (`SourcesScreen.kt`) |
 | `connect-source` | S3 · DO7b | "SOURCE 2 OF 3", Ameli's tile and what it fetches, the allowed-sites note, Username and Password, File into "Automatic filing" with Change, the encryption note, "Connect Ameli"; back and "Skip this source"; wider, the brand panel lists EDF connected, Ameli at credentials, Impôts next | `ConnectSourceScreen` (`ConnectSourceScreen.kt`) |
 | `connect-source-empty-vault` | S3c · DO7b | The same in a vault with no folder: File into "Unfiled" with "Create a folder" and the empty-vault help line | `ConnectSourceScreen` (`ConnectSourceScreen.kt`) |
@@ -1043,6 +1048,11 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
   `login`; the same keychain step as login; success → `onboarding-sources`.
 - `onboarding-sources` (no back: the account exists): "Skip" → Vault; "Connect n sources" →
   `connect-source` for each ticked source in ticking order.
+  "Import a sources file" → the file picker → `onboarding-import-unlock` (back → the sources
+  step) → `onboarding-import-review` (back or Cancel → unlock) → Import → `connect-source` for
+  each account the file has no password for (pre-filled, into the folder the import made) →
+  `onboarding-import-done` → "Fetch from all n now" → `onboarding-import-fetching` → Continue →
+  Vault; or Later → Vault.
 - `connect-source`: back → the previous source, or from the first to `onboarding-sources` with
   the ticks kept; "Skip this source" → the next one; File into opens S9 / D12, or
   `connect-source-folder-new` in an empty vault (`connect-source-empty-vault`). "Connect <source>"

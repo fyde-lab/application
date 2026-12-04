@@ -777,4 +777,68 @@
     <string name="export_sources_failed">Couldn’t export your sources: %1$s</string>
     <string name="export_sources_load_failed">Couldn’t load your sources: %1$s</string>
     <string name="export_sources_file_name">fyde-sources-%1$s.fydesources</string>
+    <!-- Onboarding: importing a sources file (proposal 001) -->
+    <string name="import_sources_row">Import a sources file</string>
+    <string name="import_sources_row_subtitle">Exported from another Fyde vault</string>
+    <string name="import_unlock_title">Open your sources file</string>
+    <string name="import_unlock_intro">It was locked with its own password when it was exported.</string>
+    <string name="import_unlock_file">File</string>
+    <string name="import_unlock_change">Change</string>
+    <string name="import_unlock_password">File password</string>
+    <string name="import_unlock_password_help">The one chosen for this file, not your Fyde password.</string>
+    <string name="import_unlock_local_computer">Opened on this computer: neither the file nor its password is sent anywhere.</string>
+    <string name="import_unlock_local_device">Opened on this device: neither the file nor its password is sent anywhere.</string>
+    <string name="import_unlock_submit">Open the file</string>
+    <string name="import_unlock_submitting">Opening…</string>
+    <string name="import_review_title">Review the import</string>
+    <plurals name="import_review_intro">
+        <item quantity="one">%1$d account in %2$s. Untick what you don’t want in this vault.</item>
+        <item quantity="other">%1$d accounts in %2$s. Untick what you don’t want in this vault.</item>
+    </plurals>
+    <string name="import_review_accounts">Accounts</string>
+    <string name="import_review_no_longer_offered">No longer offered by Fyde</string>
+    <string name="import_review_already_installed">Already in your sources</string>
+    <string name="import_review_new_folder">New folder</string>
+    <string name="import_review_in_vault">In your vault</string>
+    <string name="import_review_password_to_enter">Password to enter</string>
+    <plurals name="import_review_folders_note">
+        <item quantity="one">%1$d folder will be created: %2$s, with the colour and icon it had. Folders already in your vault are used as they are.</item>
+        <item quantity="other">%1$d folders will be created: %2$s, with the colours and icons they had. Folders already in your vault are used as they are.</item>
+    </plurals>
+    <plurals name="import_review_submit">
+        <item quantity="one">Import %1$d account</item>
+        <item quantity="other">Import %1$d accounts</item>
+    </plurals>
+    <string name="import_review_submitting">Importing…</string>
+    <string name="import_review_failed">Couldn’t import these sources: %1$s</string>
+    <plurals name="import_done_title">
+        <item quantity="one">%1$d account imported</item>
+        <item quantity="other">%1$d accounts imported</item>
+    </plurals>
+    <string name="import_done_title_partial">%1$d of %2$d accounts imported</string>
+    <plurals name="import_done_intro">
+        <item quantity="one">Your sources and their folder are set up in this vault.</item>
+        <item quantity="other">Your sources and their %1$d folders are set up in this vault.</item>
+    </plurals>
+    <string name="import_done_intro_no_folder">Your sources are set up in this vault.</string>
+    <string name="import_done_imported">Imported</string>
+    <string name="import_done_not_imported">Not imported</string>
+    <string name="import_done_question">Fetch their documents now?</string>
+    <plurals name="import_done_question_text">
+        <item quantity="one">This account signs in to its site from this device. It may send you a code by SMS or e-mail: stay nearby for a few minutes.</item>
+        <item quantity="other">All %1$d accounts sign in to their sites from this device, side by side. Some may send you a code by SMS or e-mail: stay nearby for a few minutes.</item>
+    </plurals>
+    <plurals name="import_done_fetch">
+        <item quantity="one">Fetch from it now</item>
+        <item quantity="other">Fetch from all %1$d now</item>
+    </plurals>
+    <string name="import_done_later">Later</string>
+    <string name="import_done_later_note">Later, each account starts from Sources with Run now.</string>
+    <string name="import_done_continue">Continue to the vault</string>
+    <string name="import_fetching_title">Fetching your documents</string>
+    <plurals name="import_fetching_intro">
+        <item quantity="one">%1$d account. It keeps going if you continue.</item>
+        <item quantity="other">%1$d accounts at once. They keep going if you continue.</item>
+    </plurals>
+    <string name="import_fetching_note">A source that needs a code asks here, one at a time.</string>
 </resources>
