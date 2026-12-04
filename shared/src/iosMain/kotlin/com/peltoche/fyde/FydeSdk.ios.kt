@@ -120,6 +120,8 @@ private inline fun <T> sdkCall(operation: String, block: () -> T): Result<T> = t
             e,
             isClientAlreadyRunning = e is FfiException.ClientAlreadyRunning,
             isRunStopped = e is FfiException.ScraperRunStopped,
+            isDuplicateDocument = e is FfiException.DuplicateDocument,
+            isFileRefused = e is FfiException.UnsupportedDocumentExtension || e is FfiException.DocumentTooLarge,
         ),
     )
 } catch (e: Throwable) {

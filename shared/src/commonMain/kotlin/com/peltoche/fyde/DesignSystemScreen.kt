@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +72,13 @@ import com.peltoche.fyde.components.feedback.AppNote
 import com.peltoche.fyde.components.feedback.AppNoteKind
 import com.peltoche.fyde.components.feedback.AppPlanQuota
 import com.peltoche.fyde.components.feedback.AppProgressBar
+import com.peltoche.fyde.components.feedback.ImportButton
+import com.peltoche.fyde.components.feedback.ImportPanel
+import com.peltoche.fyde.components.feedback.ImportPanelAction
+import com.peltoche.fyde.components.feedback.ImportPanelCount
+import com.peltoche.fyde.components.feedback.ImportPanelRow
+import com.peltoche.fyde.components.feedback.ImportPanelRowKind
+import com.peltoche.fyde.components.feedback.ImportPanelTone
 import com.peltoche.fyde.components.feedback.AppSegmentedMeter
 import com.peltoche.fyde.components.feedback.RunStep
 import com.peltoche.fyde.components.feedback.RunStepState
@@ -680,6 +688,60 @@ private fun FeedbackSection() {
                 SourceStatus(SourceStatusKind.UpToDate, "Up to date")
                 SourceStatus(SourceStatusKind.Stopped, "Stopped")
                 SourceStatus(SourceStatusKind.Queued, "Queued")
+            }
+        }
+        CatalogueRow("ImportPanel — importing / finished, with a duplicate and failures") {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.space4)) {
+                val counts = { added: Int, duplicates: Int, errors: Int ->
+                    listOf(
+                        ImportPanelCount("Added", added, ImportPanelTone.Success),
+                        ImportPanelCount("Duplicates", duplicates, ImportPanelTone.Warning),
+                        ImportPanelCount("Errors", errors, ImportPanelTone.Error),
+                    )
+                }
+                val refused = ImportPanelRow(
+                    key = 1,
+                    name = "IMG_4087.jpg",
+                    line = "This file type isn't supported. Only PDF files can be added.",
+                    kind = ImportPanelRowKind.Failed,
+                    onDismiss = {},
+                )
+                val duplicate = ImportPanelRow(2, "EDF_bill_March_2026.pdf", "Duplicate: already in your vault", ImportPanelRowKind.Duplicate, onDismiss = {})
+                ImportPanel(
+                    title = "3 remaining · 5 of 8 processed",
+                    counts = counts(3, 1, 1),
+                    progress = 5f / 8,
+                    rows = listOf(ImportPanelRow(0, "Lease_scan_p2.pdf", "Encrypting and filing…", ImportPanelRowKind.InProgress), refused, duplicate),
+                    reduceDescription = "Reduce",
+                    onReduce = {},
+                    retryDescription = "Retry",
+                    dismissDescription = "Dismiss",
+                    action = ImportPanelAction("Stop") {},
+                    modifier = Modifier.widthIn(max = AppDimensions.importPanelWidth),
+                )
+                ImportPanel(
+                    title = "Done · 8 of 8 processed",
+                    counts = counts(5, 1, 2),
+                    progress = 1f,
+                    rows = listOf(
+                        refused,
+                        ImportPanelRow(3, "Payslip_February.pdf", "Couldn't connect to the server.", ImportPanelRowKind.Failed, onRetry = {}, onDismiss = {}),
+                        duplicate,
+                    ),
+                    reduceDescription = "Reduce",
+                    onReduce = {},
+                    retryDescription = "Retry",
+                    dismissDescription = "Dismiss",
+                    closeDescription = "Close",
+                    onClose = {},
+                    modifier = Modifier.widthIn(max = AppDimensions.importPanelWidth),
+                )
+            }
+        }
+        CatalogueRow("ImportButton — importing / finished with files to look at") {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.space7), modifier = Modifier.padding(AppSpacing.space3)) {
+                ImportButton(progress = 5f / 8, count = 3, isError = false, contentDescription = "Importing", onClick = {})
+                ImportButton(progress = null, count = 3, isError = true, contentDescription = "Import finished", onClick = {})
             }
         }
         CatalogueRow("AppEmptyState") {

@@ -279,8 +279,24 @@
     <string name="no_documents_match_filters">Aucun document ne correspond aux filtres actuels.</string>
     <string name="no_matches_title">Aucun résultat</string>
     <string name="clear_filters">Effacer les filtres</string>
-    <string name="upload_failed">Échec de l’import : %1$s</string>
-    <string name="uploads_failed">%1$d import(s) sur %2$d ont échoué</string>
+    <string name="import_progress">%1$d à traiter · %2$d traités sur %3$d</string>
+    <string name="import_stopped">Arrêté · %1$d traités sur %2$d</string>
+    <string name="import_done">Terminé · %1$d traités sur %2$d</string>
+    <string name="import_added">Ajoutés</string>
+    <string name="import_duplicates">Doublons</string>
+    <string name="import_errors">Erreurs</string>
+    <string name="import_in_progress">Chiffrement et rangement…</string>
+    <string name="import_duplicate">Doublon : déjà dans votre coffre</string>
+    <string name="import_stop">Arrêter</string>
+    <string name="import_resume">Reprendre</string>
+    <string name="import_reduce">Réduire</string>
+    <string name="import_close">Fermer</string>
+    <string name="import_dismiss">Masquer</string>
+    <string name="import_button_running">Import en cours : %1$d à traiter, %2$d traités sur %3$d</string>
+    <plurals name="import_button_done">
+        <item quantity="one">Import terminé : %1$d fichier à regarder</item>
+        <item quantity="other">Import terminé : %1$d fichiers à regarder</item>
+    </plurals>
     <plurals name="uploads_succeeded">
         <item quantity="one">%1$d document importé</item>
         <item quantity="other">%1$d documents importés</item>

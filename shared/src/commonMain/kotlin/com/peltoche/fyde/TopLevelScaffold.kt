@@ -91,6 +91,10 @@ data class TopLevelNavigation(
  *
  * One layout tree at every size, so crossing a breakpoint keeps the
  * content's state instead of rebuilding it.
+ *
+ * The import panel ([ImportPanelHost], from [LocalImportQueue]) floats in
+ * the floating action slot over every destination, so imports stay in
+ * view wherever the user goes.
  */
 @Composable
 fun TopLevelScaffold(
@@ -102,6 +106,7 @@ fun TopLevelScaffold(
 ) {
     val windowSizeClass = LocalAppWindowSizeClass.current
     val snackbarHostState = LocalAppSnackbarHostState.current
+    val importQueue = LocalImportQueue.current
     val windowWidth = LocalWindowInfo.current.containerDpSize.width
     val contentSizeClass = when (windowSizeClass) {
         AppWindowSizeClass.Expanded -> maxOf(AppWindowSizeClass.Medium, appWindowSizeClassOf(windowWidth - AppDimensions.sidebarWidth))
@@ -123,6 +128,7 @@ fun TopLevelScaffold(
                         }
                     },
                     snackbarHost = { AppSnackbarHost(snackbarHostState) },
+                    floatingActionButton = { importQueue?.let { ImportPanelHost(it, windowSizeClass) } },
                     containerColor = AppColors.background,
                     // Beside a sidebar, it keeps clear of the leading edge's insets itself.
                     contentWindowInsets = if (windowSizeClass == AppWindowSizeClass.Compact) {

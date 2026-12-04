@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.peltoche.fyde.theme.AppColors
 import com.peltoche.fyde.theme.AppSpacing
@@ -160,6 +163,31 @@ internal object ScreenshotFixtures {
         similar = invoiceSimilar,
         deviceCount = 2,
     )
+    private val unsupported = ImportFileState.Failed("This file type isn't supported. Only PDF files can be added.", retryable = false)
+    private val importRunning = ImportBatch(
+        listOf(
+            importFile(0, "Payslip_January.pdf", ImportFileState.Added),
+            importFile(1, "Rent_receipt_February.pdf", ImportFileState.Added),
+            importFile(2, "Water_bill_January.pdf", ImportFileState.Added),
+            importFile(3, "IMG_4087.jpg", unsupported),
+            importFile(4, "EDF_bill_March_2026.pdf", ImportFileState.Duplicate),
+            importFile(5, "Lease_scan_p2.pdf", ImportFileState.Importing),
+            importFile(6, "Tax_notice_2025.pdf", ImportFileState.Queued),
+            importFile(7, "Insurance_certificate.pdf", ImportFileState.Queued),
+        ),
+    )
+    private val importDone = ImportBatch(
+        listOf(
+            importFile(0, "Payslip_January.pdf", ImportFileState.Added),
+            importFile(1, "Rent_receipt_February.pdf", ImportFileState.Added),
+            importFile(2, "Lease_scan_p2.pdf", ImportFileState.Added),
+            importFile(3, "Insurance_certificate.pdf", ImportFileState.Added),
+            importFile(4, "IMG_4087.jpg", unsupported),
+            importFile(5, "Payslip_February.pdf", ImportFileState.Failed("Couldn't connect to the server. Check your internet connection.", retryable = true)),
+            importFile(6, "EDF_bill_March_2026.pdf", ImportFileState.Duplicate),
+            importFile(7, "Water_bill_February.pdf", ImportFileState.Duplicate),
+        ),
+    )
     private val creationSources = listOf(
         VaultSource("EDF", VaultSourceState.Connected),
         VaultSource("Ameli", VaultSourceState.Current),
@@ -306,6 +334,11 @@ internal object ScreenshotFixtures {
                 VaultFocus(page = similarTicked),
             )
         },
+        // The import panel (design proposal 001) over the vault's home.
+        shot("vault-import") { importing(importRunning, expanded = true) },
+        shot("vault-import-reduced") { importing(importRunning, expanded = false) },
+        shot("vault-import-done") { importing(importDone, expanded = true) },
+        shot("vault-import-done-reduced") { importing(importDone, expanded = false) },
         shot("vault-failed") { vault(VaultUiState.ConnectFailed("The server can't be reached.", onRetry = {}), VaultFocus()) },
         shot("sources-tab") { sourcesTab(sourcesTab, null) },
         shot("sources-tab-loading") { sourcesTab(SourcesTabUiState.Loaded(scripts = null), null) },
@@ -410,6 +443,18 @@ internal object ScreenshotFixtures {
             navigation = navigation,
         )
     }
+
+    /** The vault's home under the import panel showing [batch]; nothing is uploaded. */
+    @Composable
+    private fun importing(batch: ImportBatch, expanded: Boolean) {
+        val scope = rememberCoroutineScope()
+        val queue = remember {
+            ImportQueue(scope, SnackbarHostState(), upload = { Result.success("") }, initial = batch, initialExpanded = expanded)
+        }
+        CompositionLocalProvider(LocalImportQueue provides queue) { vault(vaultLoaded, VaultFocus()) }
+    }
+
+    private fun importFile(id: Long, name: String, state: ImportFileState) = ImportFile(id, "/home/pierre/Documents/$name", name, state)
 
     @Composable
     private fun sourcesTab(state: SourcesTabUiState, focus: SourceFocus?, catalogueOpen: Boolean = false) {

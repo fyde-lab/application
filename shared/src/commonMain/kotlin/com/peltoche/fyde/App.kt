@@ -37,9 +37,6 @@ import com.peltoche.fyde.resources.source_credentials_saved
 import com.peltoche.fyde.resources.source_remove_failed
 import com.peltoche.fyde.resources.source_removed
 import com.peltoche.fyde.resources.source_update_failed
-import com.peltoche.fyde.resources.upload_failed
-import com.peltoche.fyde.resources.uploads_failed
-import com.peltoche.fyde.resources.uploads_succeeded
 import com.peltoche.fyde.resources.usage_load_failed
 import com.peltoche.fyde.resources.vault_deleted
 import com.peltoche.fyde.resources.vault_load_failed
@@ -341,6 +338,13 @@ private fun AppContent(
     DisposableEffect(scraperRuns) {
         FydeSdk.setScraperHandler(scraperRuns)
         onDispose { FydeSdk.setScraperHandler(null) }
+    }
+    // App-lifetime too: imports go on (and the panel stays) across destinations.
+    val importQueue = remember { ImportQueue(scope, snackbarHostState, upload = { FydeSdk.uploadDocument(it) }) }
+    // Logging out or an expired session wipes this device's account: what's
+    // queued, and the upload in progress, go with it.
+    LaunchedEffect(screen.isSignedOut) {
+        if (screen.isSignedOut) importQueue.clear()
     }
     // Bumped on every changelog event, whichever screen is open: the vault
     // reloads on it, and so does the sidebar on every destination.
@@ -970,7 +974,7 @@ private fun AppContent(
         return
     }
 
-    key(language) {
+    CompositionLocalProvider(LocalImportQueue provides importQueue) { key(language) {
         when (screen) {
             Screen.Welcome -> WelcomeScreen(
                 // The URL's host (and port, on a dev server), as DO1 names it.
@@ -1357,7 +1361,7 @@ private fun AppContent(
                 )
             }
         }
-    }
+    } }
 }
 
 /**
@@ -1521,7 +1525,6 @@ private fun VaultContainer(
     var similar by remember { mutableStateOf<VaultSimilarContents?>(null) }
     var serverReachable by remember { mutableStateOf(true) }
     var deviceCount by remember { mutableStateOf<Int?>(null) }
-    var isUploading by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var deletion by remember { mutableStateOf<DocumentDeletion?>(null) }
@@ -1543,29 +1546,13 @@ private fun VaultContainer(
         loadError = getString(message, error.userMessage())
     }
 
-    // Picks one or more local files and uploads each via fyde-sdk,
-    // sequentially (one FydeClient, so no concurrent calls into it). No
-    // manual refresh is needed on success: each upload publishes a "created"
-    // changelog event, which the initialize() callback below is already
-    // listening for and will reload the vault in response to.
-    val pickDocuments = rememberDocumentPicker { paths ->
-        if (paths.isEmpty()) return@rememberDocumentPicker
-        isUploading = true
-        notice = null
-        scope.launch {
-            val failures = paths.mapNotNull { path -> FydeSdk.uploadDocument(path).exceptionOrNull() }
-            val succeeded = paths.size - failures.size
-            if (failures.isNotEmpty()) {
-                notice = if (paths.size == 1) {
-                    getString(Res.string.upload_failed, failures.first().userMessage())
-                } else {
-                    getString(Res.string.uploads_failed, failures.size, paths.size)
-                }
-            }
-            isUploading = false
-            if (succeeded > 0) snackbarHostState.showSnackbar(getPluralString(Res.plurals.uploads_succeeded, succeeded, succeeded))
-        }
-    }
+    // Picks one or more local files and hands them to the app's ImportQueue,
+    // which uploads them one at a time and shows how far it got in the
+    // import panel. No manual refresh is needed: each upload publishes a
+    // "created" changelog event, which the initialize() callback below is
+    // already listening for and will reload the vault in response to.
+    val importQueue = LocalImportQueue.current
+    val pickDocuments = rememberDocumentPicker { paths -> importQueue?.add(paths) }
 
     val saveDocument = rememberDocumentSaver { fileName, saved ->
         if (saved == null) return@rememberDocumentSaver
@@ -1720,7 +1707,6 @@ private fun VaultContainer(
                 similar = similar,
                 serverReachable = serverReachable,
                 deviceCount = deviceCount,
-                isUploading = isUploading,
                 notice = notice,
                 loadError = loadError,
                 deletion = deletion,
