@@ -20,6 +20,10 @@ import uniffi.fyde_sdk.FfiFolderColor
 import uniffi.fyde_sdk.FfiFolderContents
 import uniffi.fyde_sdk.FfiFolderFilter
 import uniffi.fyde_sdk.FfiFolderIcon
+import uniffi.fyde_sdk.FfiImportAccount
+import uniffi.fyde_sdk.FfiImportAccountStatus
+import uniffi.fyde_sdk.FfiImportFolder
+import uniffi.fyde_sdk.FfiImportOutcome
 import uniffi.fyde_sdk.FfiException
 import uniffi.fyde_sdk.FfiLogLevel
 import uniffi.fyde_sdk.FfiLoginOutcome
@@ -402,6 +406,24 @@ actual object FydeSdk {
                 )
             }
         }
+
+    actual suspend fun exportSources(
+        installationIds: List<String>,
+        includeSecrets: Boolean,
+        password: String,
+    ): Result<ByteArray> = withClient("exportSources") { client ->
+        client.exportSources(installationIds, includeSecrets, password)
+    }
+
+    actual suspend fun openSourcesFile(path: String, password: String): Result<List<FydeImportAccount>> =
+        withClient("openSourcesFile") { client ->
+            client.openSourcesFile(path, password).map(FfiImportAccount::toFydeImportAccount)
+        }
+
+    actual suspend fun importSources(accounts: List<FydeImportAccount>): Result<List<FydeImportOutcome>> =
+        withClient("importSources") { client ->
+            client.importSources(accounts.map(FydeImportAccount::toFfiImportAccount)).map(FfiImportOutcome::toFydeImportOutcome)
+        }
 }
 
 private fun FfiProgressEvent.toFydeScraperProgress(): FydeScraperProgress = when (this) {
@@ -697,4 +719,39 @@ private fun FydeFolderAppearance.toFfiFolderAppearance() =
 private fun FydeFolderFilter.toFfiFolderFilter() = when (this) {
     FydeFolderFilter.Unfiled -> FfiFolderFilter.Unfiled
     is FydeFolderFilter.Within -> FfiFolderFilter.Within(folderId)
+}
+
+private fun FfiImportAccount.toFydeImportAccount() = FydeImportAccount(
+    scriptId = scriptId,
+    scriptName = scriptName,
+    iconId = iconId,
+    label = label,
+    identifier = identifier,
+    parameters = decodeScriptParametersJson(parametersJson),
+    folder = folder?.let {
+        FydeImportFolder(
+            path = it.path,
+            appearance = FydeFolderAppearance(FydeFolderColor.valueOf(it.appearance.color.name), FydeFolderIcon.valueOf(it.appearance.icon.name)),
+            existingLevels = it.existingLevels.toInt(),
+        )
+    },
+    status = FydeImportAccountStatus.valueOf(status.name),
+)
+
+private fun FydeImportAccount.toFfiImportAccount() = FfiImportAccount(
+    scriptId = scriptId,
+    scriptName = scriptName,
+    iconId = iconId,
+    label = label,
+    identifier = identifier,
+    parametersJson = encodeScriptParametersJson(parameters),
+    folder = folder?.let { FfiImportFolder(it.path, it.appearance.toFfiFolderAppearance(), it.existingLevels.toUInt()) },
+    status = FfiImportAccountStatus.valueOf(status.name),
+)
+
+private fun FfiImportOutcome.toFydeImportOutcome(): FydeImportOutcome = when (this) {
+    is FfiImportOutcome.Installed -> FydeImportOutcome.Installed(installationId)
+    is FfiImportOutcome.MissingParameters -> FydeImportOutcome.MissingParameters(folderId)
+    FfiImportOutcome.Skipped -> FydeImportOutcome.Skipped
+    is FfiImportOutcome.Failed -> FydeImportOutcome.Failed(message)
 }

@@ -17,8 +17,9 @@ use fyde_sdk::{
     Attribute, AttributeDefinition, AttributeType, ChangelogEvent, Client, ClientConfig,
     CreateFolderRequest, DEFAULT_SIMILAR_MIN_CONFIDENCE, Document, DocumentType, Error, ErrorCode,
     ErrorContext as _, EventType, FacetCount, Folder, FolderAppearance, FolderColor,
-    FolderContents, FolderFilter, FolderIcon, InstallScriptRequest, InstalledScript, LogLevel,
-    LoginOutcome, Metadata, OpenSession, PasswordAnalysis, PasswordStrength, ProgressEvent,
+    ExportSourcesRequest, FolderContents, FolderFilter, FolderIcon, ImportAccount,
+    ImportAccountStatus, ImportFolder, ImportOutcome, InstallScriptRequest, InstalledScript,
+    LogLevel, LoginOutcome, Metadata, OpenSession, PasswordAnalysis, PasswordStrength, ProgressEvent,
     ProgressStep, ScraperRun, ScraperRunOutcome, Script, ScriptMetadata, ScriptParameter,
     ScriptParameterChoice, ScriptParameterType, ScriptType, SearchFacets, SearchFilters,
     SearchOrder, SearchQuery, SetAttributeRequest, SimilarDocument, Storage, SyncProgress,
@@ -1092,6 +1093,134 @@ impl TryFrom<InstalledScript> for FfiInstalledScript {
             parameters_json,
             folder_id: installed.folder_id().map(|id| id.to_string()),
         })
+    }
+}
+
+/// Whether an account of a sources file can be imported, mirroring
+/// [`ImportAccountStatus`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum FfiImportAccountStatus {
+    Ready,
+    MissingParameters,
+    NoLongerOffered,
+    AlreadyInstalled,
+}
+
+mirror_enum!(
+    FfiImportAccountStatus,
+    ImportAccountStatus,
+    [Ready, MissingParameters, NoLongerOffered, AlreadyInstalled]
+);
+
+/// The folder an account of a sources file files into, mirroring
+/// [`ImportFolder`]: `existing_levels` of `path`'s leading levels are in this
+/// vault already (`path`'s length: the whole folder is).
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct FfiImportFolder {
+    pub path: Vec<String>,
+    pub appearance: FfiFolderAppearance,
+    pub existing_levels: u32,
+}
+
+impl From<ImportFolder> for FfiImportFolder {
+    fn from(folder: ImportFolder) -> Self {
+        Self {
+            path: folder.path,
+            appearance: folder.appearance.into(),
+            existing_levels: u32::try_from(folder.existing_levels).unwrap_or(u32::MAX),
+        }
+    }
+}
+
+impl From<FfiImportFolder> for ImportFolder {
+    fn from(folder: FfiImportFolder) -> Self {
+        Self {
+            path: folder.path,
+            appearance: folder.appearance.into(),
+            existing_levels: folder.existing_levels as usize,
+        }
+    }
+}
+
+/// One account of an opened sources file, mirroring [`ImportAccount`]:
+/// what [`FydeClient::open_sources_file`] returns and
+/// [`FydeClient::import_sources`] takes back. `parameters_json` is the JSON
+/// object of its values, as [`FfiInstalledScript`]'s. No `Debug`: it holds
+/// the account's credentials.
+#[derive(Clone, PartialEq, uniffi::Record)]
+pub struct FfiImportAccount {
+    pub script_id: String,
+    pub script_name: String,
+    pub icon_id: Option<String>,
+    pub label: String,
+    pub identifier: Option<String>,
+    pub parameters_json: String,
+    pub folder: Option<FfiImportFolder>,
+    pub status: FfiImportAccountStatus,
+}
+
+impl TryFrom<ImportAccount> for FfiImportAccount {
+    type Error = Error;
+
+    fn try_from(account: ImportAccount) -> Result<Self, Self::Error> {
+        let parameters_json = serde_json::to_string(&account.parameters)
+            .context("failed to serialize an imported account's parameters")?;
+        Ok(Self {
+            script_id: account.script_id.to_string(),
+            script_name: account.script_name,
+            icon_id: account.icon_id.map(|id| id.to_string()),
+            label: account.label,
+            identifier: account.identifier,
+            parameters_json,
+            folder: account.folder.map(Into::into),
+            status: account.status.into(),
+        })
+    }
+}
+
+impl TryFrom<FfiImportAccount> for ImportAccount {
+    type Error = Error;
+
+    fn try_from(account: FfiImportAccount) -> Result<Self, Self::Error> {
+        Ok(Self {
+            script_id: parse_uuid(&account.script_id)?,
+            script_name: account.script_name,
+            icon_id: account.icon_id.as_deref().map(parse_uuid).transpose()?,
+            label: account.label,
+            identifier: account.identifier,
+            parameters: serde_json::from_str(&account.parameters_json).context(
+                "invalid parameters json for an imported account: expected a JSON object",
+            )?,
+            folder: account.folder.map(Into::into),
+            status: account.status.into(),
+        })
+    }
+}
+
+/// What importing did with one account, mirroring [`ImportOutcome`]; a
+/// failure is worded in the user's language.
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+pub enum FfiImportOutcome {
+    Installed { installation_id: String },
+    MissingParameters { folder_id: Option<String> },
+    Skipped,
+    Failed { message: String },
+}
+
+impl FfiImportOutcome {
+    fn localized(outcome: ImportOutcome, language: &str) -> Self {
+        match outcome {
+            ImportOutcome::Installed { installation_id } => Self::Installed {
+                installation_id: installation_id.to_string(),
+            },
+            ImportOutcome::MissingParameters { folder_id } => Self::MissingParameters {
+                folder_id: folder_id.map(|id| id.to_string()),
+            },
+            ImportOutcome::Skipped => Self::Skipped,
+            ImportOutcome::Failed(err) => Self::Failed {
+                message: FfiError::from_error(&err, language).to_string(),
+            },
+        }
     }
 }
 
@@ -2268,6 +2397,82 @@ impl FydeClient {
         })
         .await
     }
+
+    /// Writes installations `installation_ids` (synced here) into a sources
+    /// file locked with `password`, without their secret parameters unless
+    /// `include_secrets`, and returns its bytes. Fails with `WeakPassword`
+    /// for a password `analyze_password` rates weak. Mirrors
+    /// [`fyde_sdk::SourcesFileService::export`].
+    pub async fn export_sources(
+        &self,
+        installation_ids: Vec<String>,
+        include_secrets: bool,
+        password: String,
+    ) -> Result<Vec<u8>, FfiError> {
+        self.localized(async {
+            let installation_ids = installation_ids
+                .iter()
+                .map(|id| parse_uuid(id))
+                .collect::<fyde_sdk::Result<Vec<_>>>()?;
+            self.inner
+                .sources_file()
+                .export(ExportSourcesRequest {
+                    installation_ids,
+                    include_secrets,
+                    password: zeroize::Zeroizing::new(password),
+                })
+                .await
+        })
+        .await
+    }
+
+    /// Opens the sources file at `path` with `password`, each account
+    /// checked against this vault. Changes nothing. Mirrors
+    /// [`fyde_sdk::SourcesFileService::open`].
+    pub async fn open_sources_file(
+        &self,
+        path: String,
+        password: String,
+    ) -> Result<Vec<FfiImportAccount>, FfiError> {
+        self.localized(async {
+            let file = std::fs::read(&path)
+                .with_context(|| format!("failed to read the sources file {path:?}"))?;
+            let import = self
+                .inner
+                .sources_file()
+                .open(file, zeroize::Zeroizing::new(password))
+                .await?;
+            import
+                .accounts
+                .into_iter()
+                .map(FfiImportAccount::try_from)
+                .collect()
+        })
+        .await
+    }
+
+    /// Imports `accounts` (from [`Self::open_sources_file`]): creates their
+    /// missing folders, then enables and installs each ready one, returning
+    /// one outcome per account, in order. Mirrors
+    /// [`fyde_sdk::SourcesFileService::import`].
+    pub async fn import_sources(
+        &self,
+        accounts: Vec<FfiImportAccount>,
+    ) -> Result<Vec<FfiImportOutcome>, FfiError> {
+        self.localized(async {
+            let accounts = accounts
+                .into_iter()
+                .map(ImportAccount::try_from)
+                .collect::<fyde_sdk::Result<Vec<_>>>()?;
+            let outcomes = self.inner.sources_file().import(accounts).await?;
+            let language = self.inner.language().await;
+            Ok(outcomes
+                .into_iter()
+                .map(|outcome| FfiImportOutcome::localized(outcome, &language))
+                .collect())
+        })
+        .await
+    }
 }
 
 #[cfg(test)]
@@ -2276,6 +2481,42 @@ mod tests {
     use fyde_sdk::testing::{
         FakeChangelogEvent, FakeDocument, FakeFolder, FakeMetadata, FakeOpenSession, FakeScript,
     };
+
+    #[test]
+    fn import_account_roundtrips_through_its_mirror() {
+        let account = ImportAccount {
+            script_id: Uuid::now_v7(),
+            script_name: "EDF".into(),
+            icon_id: Some(Uuid::now_v7()),
+            label: "Maison".into(),
+            identifier: Some("marie".into()),
+            parameters: HashMap::from([("username".to_string(), serde_json::json!("marie"))]),
+            folder: Some(ImportFolder {
+                path: vec!["Housing".into(), "Energy".into()],
+                appearance: FolderAppearance {
+                    color: FolderColor::Teal,
+                    icon: FolderIcon::Home,
+                },
+                existing_levels: 1,
+            }),
+            status: ImportAccountStatus::MissingParameters,
+        };
+
+        let ffi = FfiImportAccount::try_from(account.clone()).unwrap();
+        assert_eq!(ffi.parameters_json, r#"{"username":"marie"}"#);
+        assert_eq!(ffi.status, FfiImportAccountStatus::MissingParameters);
+        assert_eq!(ImportAccount::try_from(ffi).unwrap(), account);
+    }
+
+    #[test]
+    fn a_failed_import_outcome_is_worded_in_the_users_language() {
+        let err: Error = fyde_sdk::Error::browser("boom");
+        let outcome = FfiImportOutcome::localized(ImportOutcome::Failed(err), "en");
+
+        assert!(
+            matches!(outcome, FfiImportOutcome::Failed { message } if !message.is_empty() && !message.contains("boom"))
+        );
+    }
 
     #[test]
     fn client_config_conversion_preserves_every_field() {
