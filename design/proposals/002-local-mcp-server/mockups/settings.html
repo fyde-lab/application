@@ -1,0 +1,258 @@
+<!doctype html>
+<!-- 002 · Local MCP server: Settings › AI assistants (desktop only). Render with design/kit/render.py. -->
+<html lang="en"><head><meta charset="utf-8"><title>002 · Local MCP server</title>
+<link rel="stylesheet" href="../../../kit/tokens.css"><link rel="stylesheet" href="../../../kit/base.css">
+<link rel="stylesheet" href="proposal.css">
+<style>
+.mrow { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 57px; font: var(--t-body); }
+.mrow + .mrow { border-top: 1px solid var(--border); }
+.mrow .v { margin-left: auto; color: var(--muted); }
+.mrow span { white-space: nowrap; }
+.mrow svg.ic { width: 20px; height: 20px; color: #4a463e; flex: none; }
+.mrow svg.ch { color: var(--muted); }
+.mrow.sel { background: var(--sel); }
+.mrow .v.on { color: var(--ok); }
+.arow { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 56px; }
+.arow + .arow { border-top: 1px solid var(--border); }
+.sw.off { background: var(--elevated); border: 2px solid var(--bstrong); }
+.sw.off::after { left: 6px; right: auto; top: 6px; width: 16px; height: 16px; background: var(--bstrong); }
+.dot { width: 8px; height: 8px; border-radius: 4px; background: var(--ok); flex: none; }
+.mono { font: var(--t-data); font-feature-settings: "tnum"; }
+.keyin { height: 48px; border: 1px solid var(--border); border-radius: var(--r-input); background: var(--surface);
+         display: flex; align-items: center; gap: 12px; padding: 0 8px 0 16px; }
+.keyin .mono { flex: 1; letter-spacing: .02em; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { height: 32px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface);
+        display: inline-flex; align-items: center; font: var(--t-label); letter-spacing: var(--t-label-ls); color: var(--text); white-space: nowrap; }
+.chip.on { background: var(--sel); border-color: var(--primary); color: var(--primary); }
+.code { margin-top: 12px; background: var(--variant); border-radius: var(--r-sm); padding: 12px 12px 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+.code pre { flex: 1; min-width: 0; margin: 0; font: var(--t-data); white-space: pre-wrap; word-break: break-all; color: var(--text); }
+.code .btn { height: 32px; padding: 0 10px; }
+.can { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.can > div { padding: 16px; }
+.can > div + div { border-left: 1px solid var(--border); }
+.can.stack { grid-template-columns: 1fr; } .can.stack > div + div { border-left: 0; border-top: 1px solid var(--border); }
+.li { display: flex; gap: 8px; align-items: flex-start; font: var(--t-body); margin-top: 8px; }
+.li svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .6); }
+.dialog { position: absolute; background: var(--elevated); border-radius: var(--r-dialog); padding: 24px; }
+.applogo { width: 36px; height: 36px; border-radius: var(--r-tile); display: grid; place-items: center; flex: none;
+           background: var(--bg); border: 1px solid var(--border); font: 600 13px/1 var(--font); color: var(--muted); }
+</style>
+</head><body>
+<!--ICONS-->
+
+<!-- ===================================================================================== -->
+<!-- settings-menu (changed): AI assistants, desktop only                                  -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-menu-expanded">
+  <img class="base" src="../../../current/screens/settings-menu-expanded.png" alt="">
+  <div class="pane" style="left:275px;top:134px;width:370px;height:380px"></div>
+  <div class="c group" style="left:292px;width:339px;top:140px">
+    <div class="mrow sel"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v">Off</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:441px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-mcp (new): off                                                               -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-mcp-expanded">
+  <img class="base" src="../../../current/screens/settings-exportsources-expanded.png" alt="">
+  <div class="pane" style="left:275px;top:134px;width:370px;height:450px"></div>
+  <div class="c group" style="left:292px;width:339px;top:140px">
+    <div class="mrow"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow sel"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v">Off</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:441px">
+    <div class="mrow"><svg class="ic"><use href="#i-download"/></svg><span>Export my sources</span><span class="v">4 accounts</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:512px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c" style="left:685px;width:719px;top:20px">
+    <p class="title">AI assistants</p>
+    <p class="body muted" style="margin-top:12px">Let AI apps on this computer, such as Claude, ChatGPT or Cursor, search and read your vault. Fyde runs a local MCP server for them: it only answers apps on this computer, and only while Fyde is open and you’re signed in.</p>
+    <div class="group" style="margin-top:20px">
+      <div class="arow" style="min-height:64px"><div class="grow"><p class="be">Local MCP server</p><p class="cap">Starts by itself whenever Fyde opens on this computer.</p></div><span class="sw off"></span></div>
+    </div>
+    <p class="section" style="margin-top:24px;margin-bottom:8px">What an assistant gets</p>
+    <div class="group can">
+      <div>
+        <p class="be">It can</p>
+        <div class="li"><svg class="ic" style="color:var(--ok)"><use href="#i-check"/></svg><span>Search your documents by their text, folder and year</span></div>
+        <div class="li"><svg class="ic" style="color:var(--ok)"><use href="#i-check"/></svg><span>Read a document’s text and details (issuer, amount, dates)</span></div>
+        <div class="li"><svg class="ic" style="color:var(--ok)"><use href="#i-check"/></svg><span>List your folders</span></div>
+        <div class="li"><svg class="ic" style="color:var(--ok)"><use href="#i-check"/></svg><span>Find documents similar to one</span></div>
+      </div>
+      <div>
+        <p class="be">It can’t</p>
+        <div class="li"><svg class="ic muted"><use href="#i-x"/></svg><span>Add, move, rename or delete anything</span></div>
+        <div class="li"><svg class="ic muted"><use href="#i-x"/></svg><span>See your Fyde password, your recovery kit or your sources’ credentials</span></div>
+        <div class="li"><svg class="ic muted"><use href="#i-x"/></svg><span>Reach your vault from another computer</span></div>
+      </div>
+    </div>
+    <div class="note warn" style="margin-top:16px"><svg class="ic"><use href="#i-alert"/></svg><span><b>What an assistant reads leaves your sealed vault.</b> It’s decrypted on this computer and sent to the assistant’s provider (Anthropic, OpenAI…), under that provider’s rules, not Fyde’s.</span></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-mcp-confirm (new): turning it on                                             -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-mcp-confirm-expanded">
+  <img class="base" src="../screens/settings-mcp-expanded.png" alt="">
+  <div class="scrim"></div>
+  <div class="dialog" style="left:470px;top:300px;width:500px">
+    <p class="section">Open your vault to AI apps?</p>
+    <p class="body muted" style="margin-top:12px">Any app on this computer that you give the connection key to can search and read all your documents, whenever Fyde is open.</p>
+    <p class="body muted" style="margin-top:12px">What it reads is sent to its provider, outside your sealed vault. You can turn this off, or change the key, at any time.</p>
+    <div class="rowx" style="justify-content:flex-end;gap:8px;margin-top:24px">
+      <div class="btn t" style="height:48px">Cancel</div>
+      <div class="btn f">Turn on</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-mcp-running (new): on, with an app connected                                 -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-mcp-running-expanded">
+  <img class="base" src="../../../current/screens/settings-exportsources-expanded.png" alt="">
+  <div class="pane" style="left:275px;top:134px;width:370px;height:450px"></div>
+  <div class="c group" style="left:292px;width:339px;top:140px">
+    <div class="mrow"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow sel"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v on">On</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:441px">
+    <div class="mrow"><svg class="ic"><use href="#i-download"/></svg><span>Export my sources</span><span class="v">4 accounts</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:512px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c" style="left:685px;width:719px;top:20px">
+    <p class="title">AI assistants</p>
+    <p class="body muted" style="margin-top:12px">Let AI apps on this computer, such as Claude, ChatGPT or Cursor, search and read your vault. Fyde runs a local MCP server for them: it only answers apps on this computer, and only while Fyde is open and you’re signed in.</p>
+    <div class="group" style="margin-top:20px">
+      <div class="arow" style="min-height:64px"><div class="grow"><p class="be">Local MCP server</p><p class="cap">Starts by itself whenever Fyde opens on this computer.</p></div><span class="sw"></span></div>
+      <div class="arow"><span class="dot"></span><span class="be" style="color:var(--ok)">Running</span><span class="mono grow trunc">http://127.0.0.1:48151/mcp</span><span class="link">Copy address</span></div>
+    </div>
+
+    <div class="rowx" style="margin-top:20px;margin-bottom:8px"><p class="section grow">Connection key</p><span class="link">New key</span></div>
+    <div class="keyin"><span class="mono">fyde_mcp_••••••••••••••••••••••••••••</span><svg class="ic s20 muted"><use href="#i-eye"/></svg><div class="btn t" style="height:36px">Copy</div></div>
+    <p class="help">Apps send it with each request. A new key disconnects every app set up with this one.</p>
+
+    <p class="section" style="margin-top:20px;margin-bottom:8px">Set up an app</p>
+    <div class="tabs"><span class="chip on">Claude Code</span><span class="chip">Claude Desktop</span><span class="chip">Cursor</span><span class="chip">Other</span></div>
+    <div class="code"><pre>claude mcp add --transport http fyde http://127.0.0.1:48151/mcp \
+  --header "Authorization: Bearer fyde_mcp_••••••••"</pre><div class="btn o">Copy</div></div>
+    <p class="help">Run it in a terminal. The copied command holds the key.</p>
+
+    <p class="section" style="margin-top:20px;margin-bottom:8px">Apps that connected</p>
+    <div class="group">
+      <div class="arow"><span class="applogo">CC</span><div class="grow"><p class="be">Claude Code</p><p class="cap">Last request 2 min ago · 14 since Fyde opened</p></div></div>
+      <div class="arow"><span class="applogo">Cu</span><div class="grow"><p class="be">Cursor</p><p class="cap">Last request at 9:12 · 3 since Fyde opened</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-mcp-failed (new): couldn't start                                             -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-mcp-failed-expanded">
+  <img class="base" src="../../../current/screens/settings-exportsources-expanded.png" alt="">
+  <div class="pane" style="left:275px;top:134px;width:370px;height:450px"></div>
+  <div class="c group" style="left:292px;width:339px;top:140px">
+    <div class="mrow"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow sel"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v" style="color:var(--err)">Stopped</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:441px">
+    <div class="mrow"><svg class="ic"><use href="#i-download"/></svg><span>Export my sources</span><span class="v">4 accounts</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:512px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c" style="left:685px;width:719px;top:20px">
+    <p class="title">AI assistants</p>
+    <p class="body muted" style="margin-top:12px">Let AI apps on this computer, such as Claude, ChatGPT or Cursor, search and read your vault. Fyde runs a local MCP server for them: it only answers apps on this computer, and only while Fyde is open and you’re signed in.</p>
+    <div class="group" style="margin-top:20px">
+      <div class="arow" style="min-height:64px"><div class="grow"><p class="be">Local MCP server</p><p class="cap">Starts by itself whenever Fyde opens on this computer.</p></div><span class="sw"></span></div>
+    </div>
+    <div class="note err" style="margin-top:12px"><svg class="ic"><use href="#i-alert-c"/></svg><div class="grow"><p><b>The server couldn’t start.</b> Another app on this computer is already using port 48151.</p>
+      <div class="rowx" style="gap:20px;margin-top:8px"><span class="link">Retry</span><span class="link">Use another port</span></div></div></div>
+    <p class="help" style="margin-top:8px">Another port changes the address: apps already set up need the new one.</p>
+
+    <div class="rowx" style="margin-top:20px;margin-bottom:8px"><p class="section grow">Connection key</p><span class="link">New key</span></div>
+    <div class="keyin"><span class="mono">fyde_mcp_••••••••••••••••••••••••••••</span><svg class="ic s20 muted"><use href="#i-eye"/></svg><div class="btn t" style="height:36px">Copy</div></div>
+    <p class="help">Apps send it with each request. A new key disconnects every app set up with this one.</p>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-mcp-running (new), Medium: Claude Desktop's setup                            -->
+<!-- ===================================================================================== -->
+<div class="frame medium" data-shot="settings-mcp-running-medium">
+  <img class="base" src="../../../current/screens/settings-devices-medium.png" alt="">
+  <div class="pane" style="left:95px;top:150px;width:362px;height:390px"></div>
+  <div class="c group" style="left:104px;width:339px;top:158px">
+    <div class="mrow"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow sel"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v on">On</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:104px;width:339px;top:459px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+
+  <div class="pane" style="left:466px;top:64px;right:0;bottom:0"></div>
+  <div class="c" style="left:497px;width:313px;top:82px">
+    <p class="title">AI assistants</p>
+    <p class="body muted" style="margin-top:12px">Let AI apps on this computer, such as Claude, ChatGPT or Cursor, search and read your vault. Fyde runs a local MCP server for them: it only answers apps on this computer, and only while Fyde is open and you’re signed in.</p>
+    <div class="group" style="margin-top:20px">
+      <div class="arow" style="min-height:64px"><div class="grow"><p class="be">Local MCP server</p><p class="cap">Starts by itself whenever Fyde opens on this computer.</p></div><span class="sw"></span></div>
+      <div class="arow" style="flex-wrap:wrap;row-gap:4px;padding-top:12px;padding-bottom:12px"><span class="dot"></span><span class="be" style="color:var(--ok)">Running</span><span class="link" style="margin-left:auto">Copy address</span><span class="mono" style="width:100%">http://127.0.0.1:48151/mcp</span></div>
+    </div>
+
+    <div class="rowx" style="margin-top:20px;margin-bottom:8px"><p class="section grow">Connection key</p><span class="link">New key</span></div>
+    <div class="keyin"><span class="mono trunc">fyde_mcp_••••••••••••••••</span><svg class="ic s20 muted"><use href="#i-eye"/></svg><div class="btn t" style="height:36px">Copy</div></div>
+    <p class="help">Apps send it with each request. A new key disconnects every app set up with this one.</p>
+
+    <p class="section" style="margin-top:20px;margin-bottom:8px">Set up an app</p>
+    <div class="tabs"><span class="chip">Claude Code</span><span class="chip on">Claude Desktop</span><span class="chip">Cursor</span><span class="chip">Other</span></div>
+    <div class="code" style="flex-direction:column"><pre style="white-space:pre;word-break:normal">{ "mcpServers": { "fyde": {
+  "command": "npx",
+  "args": ["mcp-remote",
+    "http://127.0.0.1:48151/mcp",
+    "--header",
+    "Authorization: Bearer fyde_…"]
+} } }</pre><div class="btn o" style="align-self:flex-end">Copy</div></div>
+    <p class="help">Add it to claude_desktop_config.json (Settings › Developer › Edit config in Claude), then restart Claude. Needs Node.js.</p>
+
+    <p class="section" style="margin-top:20px;margin-bottom:8px">Apps that connected</p>
+    <div class="group">
+      <div class="arow"><span class="applogo">CD</span><div class="grow"><p class="be">Claude Desktop</p><p class="cap">Last request 2 min ago · 14 since Fyde opened</p></div></div>
+    </div>
+  </div>
+</div>
+</body></html>
