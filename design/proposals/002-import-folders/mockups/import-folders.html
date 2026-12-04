@@ -1,0 +1,246 @@
+<!doctype html>
+<!-- 002 · Import a folder. Render: python3 design/kit/render.py design/proposals/002-import-folders/mockups/import-folders.html
+     Every frame draws over today's screen (current/screens/). The review sheet's and the import
+     panel's markup come from reviewSheet()/importPanel() below, so each size shows the same component. -->
+<html lang="en"><head><meta charset="utf-8"><title>002 · Import a folder</title>
+<link rel="stylesheet" href="../../../kit/tokens.css"><link rel="stylesheet" href="../../../kit/base.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* Platform dialog scrim behind AppBottomSheet. */
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .42); z-index: 1; }
+
+/* AppDropdownMenu: surfaceElevated, AppShapes.popover (10dp), M3 default shadow. */
+.menu { position: absolute; z-index: 2; background: var(--elevated); border-radius: var(--r-dialog); padding: 8px 0;
+        box-shadow: 0 2px 4px rgb(0 0 0 / .10), 0 8px 24px rgb(0 0 0 / .16); }
+.mi { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; }
+.mi.hover { background: var(--highest); }
+.mi .ic { color: var(--text); flex: none; }
+.mi .grow p:first-child { font: var(--t-body); color: var(--text); }
+.mi .key { font: var(--t-caption); color: var(--muted); flex: none; }
+.menu .foot { border-top: 1px solid var(--border); margin-top: 8px; padding: 10px 16px 4px; font: var(--t-caption); color: var(--muted); }
+
+/* AppBottomSheet: centred panel at Medium/Expanded (max 500dp), modal sheet at Compact. */
+.sheet { position: absolute; z-index: 2; background: var(--elevated); color: var(--text); padding: 20px 24px; }
+.sheet.panel { width: 500px; border-radius: var(--r-dialog); }
+.sheet.bottom { left: 0; right: 0; bottom: 0; border-radius: var(--r-dialog) var(--r-dialog) 0 0; padding: 12px 20px 20px; }
+.sheet .handle { width: 32px; height: 4px; border-radius: 2px; background: var(--bstrong); opacity: .5; margin: 0 auto 14px; }
+.sheet .hd { display: flex; align-items: center; gap: 12px; }
+.sheet .hd .section { flex: 1; }
+.sheet .lead { margin-top: 12px; }
+.sheet .over { margin: 18px 0 8px; }
+.sheet .foot { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.sheet .foot .cap { flex: 1; }
+
+/* The folder picked on disk: a file-like row. */
+.src { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.cbrow { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font: var(--t-body); }
+
+/* AppRadio: 22dp; selected a primary disc with a surface dot (7dp inset). */
+.rd { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--bstrong); flex: none; margin-top: 1px; }
+.rd.on { border: none; background: radial-gradient(circle, var(--surface) 4px, var(--primary) 4.5px); }
+.opt { display: flex; gap: 12px; padding: 14px 16px; align-items: flex-start; }
+.opt + .opt { border-top: 1px solid var(--border); }
+.opt.sel { background: var(--sel); }
+.opt .grow > .be + .cap { margin-top: 2px; }
+
+/* The tree "Keep its folders" will make: FolderFillTile rows, indented a level. */
+.tree { margin-top: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 4px 0; }
+.tree .tr { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; font: var(--t-body); }
+.tree .tr.l1 { padding-left: 34px; }
+.tree .tr .n { white-space: nowrap; font: var(--t-caption); color: var(--muted); font-feature-settings: "tnum"; }
+.tree .tr .grow { display: flex; align-items: baseline; gap: 8px; }
+.where { display: flex; align-items: center; gap: 8px; margin-top: 10px; font: var(--t-caption); color: var(--muted); }
+.where .link { margin-left: auto; font: var(--t-label); }
+
+/* Drop overlay over the content beside the sidebar. */
+.dropzone { position: absolute; z-index: 2; background: color-mix(in srgb, var(--pwash) 82%, transparent);
+            border: 2px dashed var(--primary); border-radius: var(--r-lg); display: grid; place-items: center; }
+.dropcard { background: var(--elevated); border-radius: var(--r-dialog); padding: 28px 40px; text-align: center;
+            box-shadow: 0 3px 5px rgb(0 0 0 / .10), 0 6px 18px rgb(0 0 0 / .12); }
+.dropcard .tile { width: 52px; height: 52px; margin: 0 auto 14px; background: var(--pwash); border: none; color: var(--primary); }
+.ghost { position: absolute; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-lg);
+         background: var(--elevated); box-shadow: 0 6px 18px rgb(0 0 0 / .18); font: var(--t-body-emphasis); }
+.ghost .cnt { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--primary); color: var(--onp);
+              font: 600 12px/22px var(--font); text-align: center; }
+.cursor { position: absolute; z-index: 4; width: 18px; height: 24px; }
+
+/* ImportPanel, as proposal 001 drew and the app builds it. */
+.ip { position: absolute; z-index: 2; background: var(--elevated); color: var(--text); border-radius: var(--r-dialog);
+      box-shadow: 0 3px 5px rgb(0 0 0 / .12), 0 6px 18px rgb(0 0 0 / .14); padding: var(--space-5); }
+.ip .head { display: flex; gap: var(--space-4); align-items: flex-start; }
+.ip .head .grow { flex: 1; min-width: 0; }
+.ip .from { font: var(--t-caption); color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.ip .ttl { font: var(--t-body-emphasis); }
+.ip .counts { font: var(--t-caption); letter-spacing: var(--t-caption-ls); color: var(--muted); margin-top: var(--space-1); }
+.ip .counts b { font-weight: 600; font-feature-settings: "tnum"; }
+.ip .counts .ok { color: var(--ok); } .ip .counts .dup { color: var(--warn); } .ip .counts .err { color: var(--err); } .ip .counts .out { color: var(--text); }
+.ip .counts .sep { margin: 0 var(--space-2); }
+.ip .counts .pair { white-space: nowrap; }
+.ip .acts { display: flex; gap: var(--space-1); align-items: center; margin: -6px -6px 0 0; }
+.ib { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--muted); flex: none; }
+.ib svg.ic { width: 20px; height: 20px; }
+.bar { height: var(--progress-h); background: var(--border); border-radius: var(--r-xs); margin-top: var(--space-4); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); }
+.ip .list { margin-top: var(--space-4); border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); }
+.ip .it { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); min-height: var(--row-compact); }
+.ip .it + .it { border-top: 1px solid var(--border); }
+.ip .it .grow { flex: 1; min-width: 0; }
+.ip .it .name { font: var(--t-body-emphasis); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ip .it .name .dir { color: var(--muted); font-weight: 400; }
+.ip .it .why { font: var(--t-caption); letter-spacing: var(--t-caption-ls); color: var(--muted); }
+.ip .it .why.err { color: var(--err); }
+.ip .it .glyph { width: 20px; height: 20px; flex: none; }
+.ip .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--primary); flex: none; margin: 1px; transform: rotate(40deg); }
+.tb { font: var(--t-label); letter-spacing: var(--t-label-ls); color: var(--primary); padding: 0 var(--space-3); height: 36px; display: inline-flex; align-items: center; border-radius: var(--r-button); flex: none; }
+
+/* Redlines, for the reader only. */
+.callout { position: absolute; z-index: 5; font: 500 12px/16px var(--font); color: #7a2fb0; background: #f6ecff; border: 1px solid #c79bea; border-radius: 4px; padding: 4px 6px; max-width: 230px; }
+</style></head><body>
+<!--ICONS-->
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <!-- From proposal 001 (built as UploadGlyph / MinimizeGlyph), not in the kit's sprite yet. -->
+  <symbol id="g-upload" viewBox="0 0 24 24"><path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/></symbol>
+  <symbol id="g-minimize" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <!-- New: FolderUploadGlyph, a folder with an up arrow, in the sprite's hand. -->
+  <symbol id="g-folder-up" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/></symbol>
+  <symbol id="g-cursor" viewBox="0 0 18 24"><path d="M1 1v19l5-5 3.5 7.5 3-1.4L9 13.6h7Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<!-- 1 · Expanded: Import on a folder page opens a menu: files, or a folder. -->
+<div class="frame expanded" data-shot="vault-folder-import-menu-expanded">
+  <img class="base" src="../../../current/screens/vault-folder-expanded.png" alt="">
+  <div data-menu='{"top":70,"right":84,"w":340,"keys":true,"foot":"You can also drop files and folders on the window."}'></div>
+</div>
+
+<!-- 2 · Compact: the home's "+" opens the same two choices. -->
+<div class="frame compact" data-shot="vault-home-import-menu-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div data-menu='{"top":72,"right":16,"w":300,"keys":false}'></div>
+</div>
+
+<!-- 3 · Expanded: a folder was picked; review where its files go. -->
+<div class="frame expanded" data-shot="vault-import-folder-review-expanded">
+  <img class="base" src="../../../current/screens/vault-home-expanded.png" alt="">
+  <div class="scrim"></div>
+  <div data-review='{"panel":true,"left":600,"top":70}'></div>
+</div>
+
+<!-- 4 · Medium: the same centred panel. -->
+<div class="frame medium" data-shot="vault-import-folder-review-medium">
+  <img class="base" src="../../../current/screens/vault-home-medium.png" alt="">
+  <div class="scrim"></div>
+  <div data-review='{"panel":true,"left":167,"top":220}'></div>
+</div>
+
+<!-- 5 · Compact: a modal bottom sheet. -->
+<div class="frame compact" data-shot="vault-import-folder-review-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div class="scrim"></div>
+  <div data-review='{"panel":false,"compact":true}'></div>
+</div>
+
+<!-- 6 · Expanded: files and a folder dragged from the system over a folder page. -->
+<div class="frame expanded" data-shot="vault-folder-import-drop-expanded">
+  <img class="base" src="../../../current/screens/vault-folder-expanded.png" alt="">
+  <div class="dropzone" style="left:276px;top:16px;right:16px;bottom:16px">
+    <div class="dropcard">
+      <div class="tile">${ICON}</div>
+      <p class="section">Drop to import into Housing</p>
+      <p class="cap" style="margin-top:6px">Files and folders · only PDFs are added</p>
+    </div>
+  </div>
+  <div class="ghost" style="left:902px;top:612px"><svg class="ic s20"><use href="#i-folder"/></svg>Housing scans<span class="cnt">+2</span></div>
+  <svg class="cursor" style="left:890px;top:598px"><use href="#g-cursor"/></svg>
+  <div class="callout" style="left:24px;top:600px">Over a sidebar folder the outline moves there: "Drop to import into Health".</div>
+</div>
+
+<!-- 7 · Expanded: the import panel while a folder imports. -->
+<div class="frame expanded" data-shot="vault-import-folder-expanded">
+  <img class="base" src="../../../current/screens/vault-home-expanded.png" alt="">
+  <div data-panel='{"w":400,"right":32,"bottom":32}'></div>
+</div>
+
+<!-- 8 · Compact: docked above the bottom bar, as 001's. -->
+<div class="frame compact" data-shot="vault-import-folder-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div data-panel='{"left":16,"right":16,"bottom":96}'></div>
+</div>
+
+<script>
+const ic = (id, cls = "s20") => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+const ib = (glyph, label) => `<span class="ib" aria-label="${label}" title="${label}">${ic(glyph)}</span>`;
+const pos = o => Object.entries({ left: o.left, right: o.right, top: o.top, bottom: o.bottom, width: o.w })
+  .filter(([, v]) => v !== undefined).map(([k, v]) => `${k}:${v}px`).join(";");
+
+// Housing's SAND fill and ink (design-system.md § Folder colours).
+const SAND = "--cbg:#E8DCC6;--ci:#6E5328";
+const ftile = (glyph) => `<span class="ftile" style="${SAND}">${ic(glyph, "s16")}</span>`;
+
+function menu(o) {
+  const item = (glyph, label, help, key, hover) => `<div class="mi${hover ? " hover" : ""}">${ic(glyph)}
+    <div class="grow"><p>${label}</p><p class="cap">${help}</p></div>${o.keys ? `<span class="key">${key}</span>` : ""}</div>`;
+  return `<div class="menu" style="${pos(o)}" role="menu">
+    ${item("i-doc", "Files…", "One or several PDFs", "Ctrl O", false)}
+    ${item("g-folder-up", "A folder…", "Its PDFs, subfolders included", "Ctrl ⇧ O", true)}
+    ${o.foot ? `<p class="foot">${o.foot}</p>` : ""}
+  </div>`;
+}
+
+function reviewSheet(o) {
+  const row = (lvl, glyph, name, n, tag) => `<div class="tr ${lvl}">${ftile(glyph)}<span class="grow"><span>${name}</span><span class="n">${n}</span></span>${tag}</div>`;
+  const inVault = `<span class="badge n">In your vault</span>`, isNew = `<span class="badge p">New folder</span>`;
+  const tree = `<div class="tree">
+      ${row("", "i-home", "Housing", "6", inVault)}
+      ${row("l1", "i-folder", "Energy", "14", inVault)}
+      ${row("l1", "i-folder", "Insurance", "9", isNew)}
+    </div>
+    <div class="where">In the vault's top level<span class="link">Change</span></div>`;
+  const cls = o.panel ? "sheet panel" : "sheet bottom";
+  const style = o.panel ? pos(o) : "";
+  return `<div class="${cls}" style="${style}" role="dialog" aria-label="Import the Housing folder">
+    ${o.panel ? "" : `<div class="handle"></div>`}
+    <div class="hd"><p class="section">Import “Housing”</p><span class="link">Cancel</span></div>
+    <div class="group lead">
+      <div class="src"><span class="tile s36">${ic("i-folder")}</span>
+        <div class="grow"><p class="be trunc">Housing</p><p class="cap trunc">29 PDFs in 3 folders · 41 MB</p></div></div>
+      <div class="cbrow"><span class="cb on">${ic("i-check", "s16")}</span><span class="grow">Include its 2 subfolders</span></div>
+    </div>
+    <div class="note info" style="margin-top:12px">${ic("i-info")}<span>11 other files will be left out: only PDFs can be added (8 JPG, 3 other).</span></div>
+    <p class="over">Where they go</p>
+    <div class="group">
+      <div class="opt sel"><span class="rd on"></span><div class="grow"><p class="be">Keep its folders</p>
+        <p class="cap">Folders with the same name are filled, not duplicated.</p>${tree}</div></div>
+      <div class="opt"><span class="rd"></span><div class="grow"><p class="be">Let Fyde file them</p>
+        <p class="cap">Each one goes where documents like it already are.</p></div></div>
+      <div class="opt"><span class="rd"></span><div class="grow"><p class="be">All in one folder</p>
+        <p class="cap">Choose the folder next.</p></div></div>
+    </div>
+    <div class="foot" style="${o.compact ? "flex-direction:column;align-items:stretch;gap:10px" : ""}">
+      <p class="cap">Files already in your vault are counted as duplicates, not added twice.</p>
+      <span class="btn f${o.compact ? " w" : ""}">Import 29 files</span>
+    </div>
+  </div>`;
+}
+
+function importPanel(o) {
+  const counts = `<p class="counts"><span class="pair">Added <b class="ok">15</b></span><span class="sep">·</span><span class="pair">Duplicates <b class="dup">1</b></span><span class="sep">·</span><span class="pair">Errors <b class="err">1</b></span><span class="sep">·</span><span class="pair">Left out <b class="out">11</b></span></p>`;
+  const rows = [
+    `<div class="it"><span class="spin"></span><div class="grow"><p class="name"><span class="dir">Energy › </span>EDF_2025_11.pdf</p><p class="why">Encrypting and filing…</p></div></div>`,
+    `<div class="it">${ic("i-info", "glyph").replace('class="ic', 'style="color:var(--muted)" class="ic')}<div class="grow"><p class="name">11 files left out</p><p class="why">Only PDFs can be added</p></div><span class="tb">Show</span>${ib("i-x", "Dismiss")}</div>`,
+    `<div class="it">${ic("i-alert", "glyph").replace('class="ic', 'style="color:var(--warn)" class="ic')}<div class="grow"><p class="name"><span class="dir">Insurance › </span>Home_policy_2025.pdf</p><p class="why">Duplicate: already in your vault</p></div>${ib("i-x", "Dismiss")}</div>`,
+  ];
+  return `<div class="ip" style="${pos(o)}" role="region" aria-label="Import">
+    <div class="head"><div class="grow"><p class="from">${ic("i-folder", "s16")}Housing folder</p><p class="ttl">12 remaining · 17 of 29 processed</p>${counts}</div>
+      <div class="acts"><span class="tb">Stop</span>${ib("g-minimize", "Reduce")}</div></div>
+    <div class="bar"><i style="width:${(17 / 29) * 100}%"></i></div>
+    <div class="list">${rows.join("")}</div>
+  </div>`;
+}
+
+for (const el of document.querySelectorAll("[data-menu]")) el.outerHTML = menu(JSON.parse(el.dataset.menu));
+for (const el of document.querySelectorAll("[data-review]")) el.outerHTML = reviewSheet(JSON.parse(el.dataset.review));
+for (const el of document.querySelectorAll("[data-panel]")) el.outerHTML = importPanel(JSON.parse(el.dataset.panel));
+for (const el of document.querySelectorAll(".dropcard .tile")) el.innerHTML = ic("g-upload", "s24");
+</script>
+</body></html>
