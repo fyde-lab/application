@@ -665,6 +665,24 @@ data class FydeOpenSession(
 )
 
 /**
+ * How to reach the local MCP server (proposal 002, desktop only), mirroring
+ * the SDK's `FfiMcpServer`: what an AI assistant on this computer connects
+ * to. [token] is a secret (whoever holds it can read and change the vault
+ * while the server runs), so it's never logged: [toString] leaves it out.
+ */
+data class FydeMcpServer(
+    /** `http://127.0.0.1:<port>/mcp`. */
+    val url: String,
+    val port: Int,
+    /** The bearer token every request carries, as `Authorization: Bearer <token>`. */
+    val token: String,
+    /** Whether it serves right now: false once enabled only when it couldn't start again as the app opened (its port taken). */
+    val running: Boolean,
+) {
+    override fun toString(): String = "FydeMcpServer(url=$url, running=$running)"
+}
+
+/**
  * How far this device's sync has got through the account's changelog since
  * it started (at login, or at launch with a session open), mirroring the
  * SDK's `FfiSyncProgress`: what a device just signed into shows while the
@@ -852,6 +870,33 @@ expect object FydeSdk {
      * hasn't been called yet.
      */
     suspend fun syncProgress(): Result<FydeSyncProgress>
+
+    /**
+     * The port the local MCP server is enabled on unless the user picks
+     * another. Mirrors the SDK's `DEFAULT_MCP_SERVER_PORT`.
+     */
+    val defaultMcpServerPort: Int
+
+    /**
+     * How to reach the local MCP server and whether it runs, null while it
+     * isn't enabled. Local. Mirrors `FfiClient::mcp_server_status`.
+     */
+    suspend fun mcpServerStatus(): Result<FydeMcpServer?>
+
+    /**
+     * Enables the local MCP server on [port] (0 for any free one) and starts
+     * it; from then on it starts with the app, while signed in, until
+     * [disableMcpServer]. Keeps the token it was enabled with, if it was.
+     * Fails with the SDK's wording when [port] is taken (another app holds
+     * it), leaving it as it was. Mirrors `FfiClient::enable_mcp_server`.
+     */
+    suspend fun enableMcpServer(port: Int): Result<FydeMcpServer>
+
+    /**
+     * Stops and disables the local MCP server, forgetting its token: enabling
+     * it again issues a new one. Mirrors `FfiClient::disable_mcp_server`.
+     */
+    suspend fun disableMcpServer(): Result<Unit>
 
     /**
      * Lists every session open on the signed-in account, across all of its

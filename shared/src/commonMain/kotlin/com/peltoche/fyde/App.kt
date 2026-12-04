@@ -20,13 +20,16 @@ import com.peltoche.fyde.resources.documents_moved
 import com.peltoche.fyde.resources.error_unknown
 import com.peltoche.fyde.resources.export_sources_load_failed
 import com.peltoche.fyde.resources.export_sources_saved
-import com.peltoche.fyde.resources.import_review_failed
 import com.peltoche.fyde.resources.folder_created
 import com.peltoche.fyde.resources.folder_deleted
 import com.peltoche.fyde.resources.folder_moved
 import com.peltoche.fyde.resources.folder_saved
+import com.peltoche.fyde.resources.import_review_failed
 import com.peltoche.fyde.resources.language_save_failed
 import com.peltoche.fyde.resources.log_out_failed
+import com.peltoche.fyde.resources.mcp_disable_failed
+import com.peltoche.fyde.resources.mcp_key_renewed
+import com.peltoche.fyde.resources.mcp_load_failed
 import com.peltoche.fyde.resources.search_failed
 import com.peltoche.fyde.resources.session_expired
 import com.peltoche.fyde.resources.session_limit_failed
@@ -297,6 +300,10 @@ private fun AppContent(
     // Export my sources' accounts and folders, re-read as Settings opens and on each changelog event.
     var exportSourcesState by remember { mutableStateOf<ExportSourcesUiState>(ExportSourcesUiState.Loading) }
     var exportSourcesAttempt by remember { mutableStateOf(0) }
+    // Settings › AI assistants (desktop only): the local MCP server's state,
+    // read as Settings opens and again after each change made there.
+    var mcpServer by remember { mutableStateOf<McpServerUiState>(McpServerUiState.Loading) }
+    var mcpServerAttempt by remember { mutableStateOf(0) }
     // SourcesScreen's listing, and what's ticked there (in ticking order, the
     // order they'll be connected in) and searched for.
     var sources by remember { mutableStateOf<SourcesUiState>(SourcesUiState.Loading) }
@@ -558,6 +565,28 @@ private fun AppContent(
         appearanceError = null
     }
 
+    /**
+     * Runs [change] on the local MCP server, the page waiting on it, then
+     * shows the server as the SDK has it now (a failed change leaves it as it
+     * was) with the failure, if any: [failure] words it. Returns whether
+     * [change] succeeded.
+     */
+    suspend fun changeMcpServer(
+        change: McpServerChange,
+        failure: suspend (Throwable) -> String = { it.userMessage() },
+        action: suspend () -> Result<Unit>,
+    ): Boolean {
+        val before = (mcpServer as? McpServerUiState.Loaded)?.server
+        mcpServer = McpServerUiState.Loaded(before, pending = change)
+        val result = action()
+        val error = result.exceptionOrNull()?.let {
+            McpServerError(failure(it), portUnavailable = (it as? FydeSdkException)?.isPortUnavailable == true)
+        }
+        val now = FydeSdk.mcpServerStatus().getOrElse { if (result.isSuccess) null else before }
+        mcpServer = McpServerUiState.Loaded(now, error = error)
+        return result.isSuccess
+    }
+
     LaunchedEffect(settingsSection) {
         if (settingsSection != SettingsSection.ChangePassword) changePasswordError = null
         // The words are shown once: leaving the page (or Settings) drops them.
@@ -570,6 +599,22 @@ private fun AppContent(
         if (screen != Screen.Settings) return@LaunchedEffect
         recoveryKeyStatus = RecoveryKeyStatus.Loading
         recoveryKeyStatus = fetchRecoveryKeyStatus()
+    }
+
+    // The local MCP server can stop or start without this page (its port
+    // taken as the app opened, a logout), so it's read again as Settings opens.
+    LaunchedEffect(screen, mcpServerAttempt) {
+        if (screen != Screen.Settings || !getPlatform().isDesktop) return@LaunchedEffect
+        if (mcpServer !is McpServerUiState.Loaded) mcpServer = McpServerUiState.Loading
+        mcpServer = FydeSdk.mcpServerStatus().fold(
+            onSuccess = { McpServerUiState.Loaded(it) },
+            onFailure = {
+                McpServerUiState.Failed(
+                    message = getString(Res.string.mcp_load_failed, it.userMessage()),
+                    onRetry = { mcpServerAttempt++ },
+                )
+            },
+        )
     }
 
     // The vault's accounts for Export my sources (and its menu row's count),
@@ -1307,6 +1352,32 @@ private fun AppContent(
                     if (settingsSection == SettingsSection.ExportSources) settingsSection = null
                     scope.launch { snackbarHostState.showSnackbar(getPluralString(Res.plurals.export_sources_saved, count, count)) }
                 },
+                mcpServer = mcpServer,
+                mcpDefaultPort = FydeSdk.defaultMcpServerPort,
+                mcpCallbacks = McpServerCallbacks(
+                    onEnable = { port ->
+                        scope.launch { changeMcpServer(McpServerChange.Enabling) { FydeSdk.enableMcpServer(port).map { } } }
+                    },
+                    onDisable = {
+                        scope.launch {
+                            changeMcpServer(
+                                McpServerChange.Disabling,
+                                failure = { getString(Res.string.mcp_disable_failed, it.userMessage()) },
+                            ) { FydeSdk.disableMcpServer() }
+                        }
+                    },
+                    // The SDK issues a new token each time the server is enabled
+                    // after being disabled: on the same port, so only the key changes.
+                    onNewKey = {
+                        val port = (mcpServer as? McpServerUiState.Loaded)?.server?.port ?: FydeSdk.defaultMcpServerPort
+                        scope.launch {
+                            val renewed = changeMcpServer(McpServerChange.RenewingKey) {
+                                FydeSdk.disableMcpServer().mapCatching { FydeSdk.enableMcpServer(port).getOrThrow() }.map { }
+                            }
+                            if (renewed) snackbarHostState.showSnackbar(getString(Res.string.mcp_key_renewed))
+                        }
+                    },
+                ),
             )
             Screen.Scripts -> SourcesTabContainer(
                 scraperRuns = scraperRuns,

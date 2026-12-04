@@ -1,6 +1,20 @@
 # 002 · Local MCP server: let AI assistants on this computer read the vault
 
-**Status:** Draft
+**Status:** Implemented (PR pending). Built differently, following what `fyde-sdk`'s `mcp` domain
+offers:
+
+- **The tools write.** Besides searching and reading, an assistant can upload documents, rename,
+  retype and move them, and create, rename and move folders; nothing deletes. The page's It can /
+  It can't lists and the confirmation say so.
+- **No list of connected apps**: the SDK doesn't report MCP clients.
+- **New key** disables then enables the server on the same port (the SDK issues a token per
+  enable), and the key is the SDK's 64 hex characters, not `fyde_mcp_…`.
+- **Port**: `DEFAULT_MCP_SERVER_PORT` (40052) rather than one picked at first enable; Use another
+  port asks the SDK for any free one. A failed turn-on shows the SDK's error under the switch, left
+  off (`settings-mcp-port-taken`); Stopped is a server enabled but not running since launch.
+- **Logout** doesn't clear the setting itself: the SDK's wipe disables it.
+- Not built: the confirmation as a screenshot (it's the page's own state), the setup chip
+  remembered across launches, the starting spinner as a fixture.
 
 ## Why
 

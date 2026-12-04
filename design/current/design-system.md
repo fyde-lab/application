@@ -1010,7 +1010,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 
 | Screen | Design ID | What it shows | Code |
 |---|---|---|---|
-| `settings-menu` | M1 · D5 | Compact: the seal card, Security, Devices "2 of 3", Plan and usage "300 MB", Appearance and language "System", Export my sources "4 accounts" in a group of its own, "Log out of this computer" in red. Wider: that menu as the list column with Security open beside it | `SettingsScreen` (`SettingsScreen.kt`) |
+| `settings-menu` | M1 · D5 | Compact: the seal card, Security, Devices "2 of 3", Plan and usage "300 MB", Appearance and language "System", AI assistants "Off" (desktop only), Export my sources "4 accounts" in a group of its own, "Log out of this computer" in red. Wider: that menu as the list column with Security open beside it | `SettingsScreen` (`SettingsScreen.kt`) |
 | `settings-loading` | M5 | Devices while sessions and usage load: device-row skeletons, the menu without its figures | `SessionsSection` (`SessionsSection.kt`) |
 | `settings-security` | M2 | The seal hero, "Your vault is sealed", rows Recovery kit ("Created on Mar 14, 2026"), Change password, What the server sees | `SecurityPage` (`SettingsScreen.kt`) |
 | `settings-security-no-kit` | M2 | The same with Recovery kit "To create — your only way back…" and its key in `warning` | `SecurityPage` (`SettingsScreen.kt`) |
@@ -1024,6 +1024,10 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `settings-plan-loading` | M6 | The plan card and meters as skeletons | `PlanUsageSection` (`PlanUsageSection.kt`) |
 | `settings-plan-failed` | M6 | The error note "Couldn't load the plan." with Retry | `PlanUsageSection` (`PlanUsageSection.kt`) |
 | `settings-exportsources` | 001 | "Export my sources": the intro, Accounts (Ameli · Marie, Ameli · Pierre, EDF, Free, all ticked, with their folder; wider, their identifier and folder tile) with Deselect all, Include passwords on, the file password and its confirmation, the warning note, "Export 4 accounts" (pinned at Compact) | `ExportSourcesPage` (`ExportSourcesPage.kt`) |
+| `settings-mcp` | 002 | "AI assistants": the intro, the Local MCP server switch off ("Starts by itself whenever Fyde opens on this computer."), What an assistant gets (It can / It can't, side by side at Expanded, stacked below), the warning note "What an assistant reads leaves your sealed vault…" | `McpServerPage` (`McpServerPage.kt`) |
+| `settings-mcp-running` | 002 | The switch on with Running, `http://127.0.0.1:40052/mcp` and Copy address; Connection key masked with its eye, Copy and New key; Set up an app's chips (Claude Code picked) over its command and Copy; the menu row "On" in `success` | `McpServerPage` (`McpServerPage.kt`) |
+| `settings-mcp-stopped` | 002 | Enabled but not running (its port taken as the app opened): the error note "The server isn't running. Port 40052 was taken…", Retry, Use another port and what that changes, the key; the menu row "Stopped" in `error` | `McpServerPage` (`McpServerPage.kt`) |
+| `settings-mcp-port-taken` | 002 | Turning it on failed on a taken port: the switch off, the SDK's error with Use another port, then What an assistant gets | `McpServerPage` (`McpServerPage.kt`) |
 | `settings-appearance` | M7 | Theme: System (picked), Light and Dark tiles; Language: Français / English radios | `AppearancePage` (`SettingsScreen.kt`) |
 
 ### Shell and system states
@@ -1163,7 +1167,10 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
 
 - `settings-menu`: the seal card and Security → `settings-security`; Devices → `settings-devices`;
   Plan and usage → `settings-plan`; Appearance and language → `settings-appearance`; Export my
-  sources (only while the vault has an account) → `settings-exportsources` (Export → the save
+  sources (only while the vault has an account) → `settings-exportsources`; AI assistants (desktop
+  only) → `settings-mcp` (the switch on → "Open your vault to AI apps?" → Turn on →
+  `settings-mcp-running`, or `settings-mcp-port-taken`; off at once, no dialog; New key → a snackbar
+  "New key made: set your apps up again.") (Export → the save
   dialog, then back to the menu with "Sources file saved · n accounts"); Log out of
   this computer → M8, then `welcome`.
 - `settings-security`: Recovery kit → `settings-recoverykit` ("I've put it somewhere safe" →
@@ -1187,6 +1194,8 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
 - **Desktop wording**: "this computer" instead of "this device" (login notes, opening, logout),
   the keyring variant of the insecure-storage sheet with Retry, and keyboard shortcuts shown in
   menus. On phones Appearance adds "Text size follows your device's setting."
+- **AI assistants** (the local MCP server, proposal 002) is desktop only: its menu row and page
+  don't exist on phones or the web, and copying (address, key, setup) only exists there.
 - **Print** for the recovery kit exists on desktop and Android only; Android also blocks
   screenshots while the words show.
 - **First pages** of documents show only where the SDK draws them (desktop, Android, iOS); the

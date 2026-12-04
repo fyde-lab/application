@@ -229,7 +229,15 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   while the vault has no account; the accounts from `listInstallations` + `listPublicScripts`, all
   ticked, Include passwords, the file's own password with `analyzePassword`'s meter;
   `FydeSdk.exportSources` writes the encrypted file, saved through `rememberDocumentSaver` as
-  `fyde-sources-<date>.fydesources`, then back to the menu with a snackbar; `ScreenshotGuard`). Logout
+  `fyde-sources-<date>.fydesources`, then back to the menu with a snackbar; `ScreenshotGuard`), AI
+  assistants (`McpServerPage.kt`, proposal 002, desktop only: `Platform.isDesktop` shows its menu row,
+  Off / On / Stopped): the SDK's local MCP server, one switch that enables it and so has it start with
+  the app (`FydeSdk.enableMcpServer` on `defaultMcpServerPort`, confirmed first; `disableMcpServer`),
+  then its address, its key (masked, `rememberTextCopier` copies it: desktop only) and what to paste
+  into Claude Code, Claude Desktop, Cursor (`McpSetup.kt`, tested in `McpSetupTest`). New key is a
+  disable then enable on the same port (the SDK issues a token per enable); an enabled server not
+  running (its port taken at launch) or `isPortUnavailable` offers another port (`enableMcpServer(0)`).
+  No list of connected apps: the SDK doesn't report them. Logout
   (M8, confirmed in an `AppDialog` that stays busy until it's done) is the only way to end this
   device's session and clears local state.
 - `WelcomeScreen` (O1 at Compact, DO1 at Medium/Expanded): the first screen without a session,
