@@ -725,7 +725,7 @@ private fun AppContent(
         screen = Screen.Vault
     }
 
-    fun startImport(file: ImportFile) {
+    fun startImport(file: SourcesImportFile) {
         sourcesImport = SourcesImportStep.Unlock(file)
         importConnect = null
         screen = Screen.ImportSources

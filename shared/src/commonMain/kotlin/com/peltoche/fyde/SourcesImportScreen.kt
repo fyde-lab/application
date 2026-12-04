@@ -131,7 +131,7 @@ import org.jetbrains.compose.resources.stringResource
  * opening the platform's file picker; [onPicked] gets the file chosen.
  */
 @Composable
-internal fun ImportSourcesFileRow(onPicked: (ImportFile) -> Unit, modifier: Modifier = Modifier) {
+internal fun ImportSourcesFileRow(onPicked: (SourcesImportFile) -> Unit, modifier: Modifier = Modifier) {
     val picker = rememberDocumentPicker { paths -> paths.firstOrNull()?.let { onPicked(importFileAt(it)) } }
     // Outlined in `primary`, so it reads as the other way through this step rather than one more source.
     AppGroup(modifier = modifier.border(AppDimensions.borderFocus, AppColors.primary, AppRadius.lg)) {
@@ -148,8 +148,8 @@ internal fun ImportSourcesFileRow(onPicked: (ImportFile) -> Unit, modifier: Modi
 }
 
 /** The file at [path], named as its last path segment. */
-internal fun importFileAt(path: String): ImportFile =
-    ImportFile(path = path, name = path.substringAfterLast('/').substringAfterLast('\\'))
+internal fun importFileAt(path: String): SourcesImportFile =
+    SourcesImportFile(path = path, name = path.substringAfterLast('/').substringAfterLast('\\'))
 
 /**
  * Importing a sources file during vault creation (proposal 001): [step]'s
@@ -172,7 +172,7 @@ fun SourcesImportScreen(
     quota: SourceQuota?,
     fetchStatus: (installationId: String) -> SourceFetchStatus,
     onOpen: (password: String) -> Unit,
-    onChangeFile: (ImportFile) -> Unit,
+    onChangeFile: (SourcesImportFile) -> Unit,
     onToggle: (index: Int) -> Unit,
     onTickAll: (Boolean) -> Unit,
     onImport: () -> Unit,
@@ -369,7 +369,7 @@ private fun UnlockContent(
     password: String,
     onPasswordChange: (String) -> Unit,
     onSubmit: () -> Unit,
-    onChangeFile: (ImportFile) -> Unit,
+    onChangeFile: (SourcesImportFile) -> Unit,
 ) {
     val picker = rememberDocumentPicker { paths -> paths.firstOrNull()?.let { onChangeFile(importFileAt(it)) } }
     val focus = remember { FocusRequester() }
