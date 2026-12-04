@@ -741,4 +741,33 @@
         <item quantity="one">%1$d sélectionné</item>
         <item quantity="other">%1$d sélectionnés</item>
     </plurals>
+    <!-- Réglages : exporter les sources dans un fichier de sources chiffré (proposition 001) -->
+    <string name="settings_export_sources">Exporter mes sources</string>
+    <plurals name="export_sources_accounts">
+        <item quantity="one">%1$d compte</item>
+        <item quantity="other">%1$d comptes</item>
+    </plurals>
+    <string name="export_sources_intro">Un fichier chiffré avec vos sources : chaque compte, ses identifiants et le dossier où il range, avec la couleur et l’icône de ce dossier. Importez-le quand vous créez un autre coffre. Il ne contient aucun document.</string>
+    <string name="export_sources_accounts_title">Comptes</string>
+    <string name="export_sources_include_passwords">Inclure les mots de passe</string>
+    <string name="export_sources_include_passwords_help">Désactivé : le fichier garde les identifiants et les dossiers, et l’import redemande chaque mot de passe.</string>
+    <string name="export_sources_file_password">Mot de passe du fichier</string>
+    <string name="export_sources_password_new">Nouveau mot de passe pour ce fichier</string>
+    <string name="export_sources_password_confirm">Confirmez-le</string>
+    <string name="export_sources_warning_lead">Toute personne ayant ce fichier et son mot de passe peut se connecter à ces sites en votre nom.</string>
+    <string name="export_sources_warning_rest">Choisissez un mot de passe que vous n’utilisez nulle part ailleurs : Fyde ne peut pas le retrouver.</string>
+    <string name="export_sources_no_passwords_note">Le fichier contient les identifiants et les dossiers, pas les mots de passe.</string>
+    <plurals name="export_sources_submit">
+        <item quantity="one">Exporter %1$d compte</item>
+        <item quantity="other">Exporter %1$d comptes</item>
+    </plurals>
+    <string name="export_sources_submitting">Chiffrement…</string>
+    <plurals name="export_sources_saved">
+        <item quantity="one">Fichier de sources enregistré · %1$d compte</item>
+        <item quantity="other">Fichier de sources enregistré · %1$d comptes</item>
+    </plurals>
+    <string name="export_sources_save_failed">Impossible d’enregistrer le fichier de sources</string>
+    <string name="export_sources_failed">Impossible d’exporter vos sources : %1$s</string>
+    <string name="export_sources_load_failed">Impossible de charger vos sources : %1$s</string>
+    <string name="export_sources_file_name">fyde-sources-%1$s.fydesources</string>
 </resources>

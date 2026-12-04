@@ -48,12 +48,19 @@ fun sourceAccountsOf(scripts: List<FydeScript>, installations: List<FydeInstalla
 
 /**
  * The label the SDK gives an account installed without one, as far as the
- * app can tell before it syncs back: the first non-blank value of [script]'s
- * non-secret text parameters, `username` first, then by name; else its name.
- * Only a placeholder for the moment between publishing and syncing: once
- * synced, the label is the SDK's own.
+ * app can tell before it syncs back: its [accountIdentifier], else the
+ * source's name. Only a placeholder for the moment between publishing and
+ * syncing: once synced, the label is the SDK's own.
  */
 internal fun provisionalLabel(script: FydeScript, parameters: Map<String, FydeScriptParameterValue>): String =
+    accountIdentifier(script, parameters) ?: script.name
+
+/**
+ * What an account signs in with, as the SDK reads it: the first non-blank
+ * value of [script]'s non-secret text parameters, `username` first, then by
+ * name; `null` if there's none.
+ */
+internal fun accountIdentifier(script: FydeScript, parameters: Map<String, FydeScriptParameterValue>): String? =
     script.parameters
         .filter { (_, parameter) -> !parameter.secret && parameter.type == FydeScriptParameterType.STRING }
         .keys
@@ -61,4 +68,3 @@ internal fun provisionalLabel(script: FydeScript, parameters: Map<String, FydeSc
         .firstNotNullOfOrNull { key ->
             (parameters[key] as? FydeScriptParameterValue.Text)?.value?.trim()?.takeIf { it.isNotEmpty() }
         }
-        ?: script.name

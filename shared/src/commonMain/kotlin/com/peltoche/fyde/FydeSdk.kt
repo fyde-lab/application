@@ -514,6 +514,71 @@ data class FydeInstallation(
     val folderId: String? = null,
 )
 
+/** Whether an account of a sources file can be imported, mirroring the SDK's `FfiImportAccountStatus`. */
+enum class FydeImportAccountStatus {
+    /** Everything its source needs is in the file. */
+    READY,
+
+    /** A value its source requires isn't in the file (exported without passwords): it goes through the connect form. */
+    MISSING_PARAMETERS,
+
+    /** Fyde no longer offers its source. */
+    NO_LONGER_OFFERED,
+
+    /** This vault already has an account of the same source signing in with the same identifier. */
+    ALREADY_INSTALLED,
+}
+
+/**
+ * The folder an account of a sources file files into, mirroring the SDK's
+ * `FfiImportFolder`: its [path] of names, top-level first, the top-level
+ * folder's [appearance], and how many leading levels this vault already has
+ * ([existingLevels], by name, ignoring case); the levels below are created.
+ */
+data class FydeImportFolder(
+    val path: List<String>,
+    val appearance: FydeFolderAppearance,
+    val existingLevels: Int,
+) {
+    /** Whether this vault already has the whole folder. */
+    val exists: Boolean get() = existingLevels >= path.size
+}
+
+/**
+ * One account of an opened sources file ([FydeSdk.openSourcesFile]),
+ * mirroring the SDK's `FfiImportAccount`: what [FydeSdk.importSources] takes
+ * back. [identifier] is what it signs in with, [parameters] the values it was
+ * exported with (without passwords if exported without them), [folder] where
+ * it files (`null`: automatic filing).
+ */
+data class FydeImportAccount(
+    val scriptId: String,
+    val scriptName: String,
+    val iconId: String?,
+    val label: String,
+    val identifier: String?,
+    val parameters: Map<String, FydeScriptParameterValue>,
+    val folder: FydeImportFolder?,
+    val status: FydeImportAccountStatus,
+) {
+    override fun toString(): String = "FydeImportAccount(scriptId=$scriptId, status=$status)"
+}
+
+/** What [FydeSdk.importSources] did with one account, mirroring the SDK's `FfiImportOutcome`. */
+sealed interface FydeImportOutcome {
+    /** Installed (its source enabled); it shows in [FydeSdk.listInstallations] once synced. */
+    data class Installed(val installationId: String) : FydeImportOutcome
+
+    /** Not installed, lacking values: install it once they're filled in, filing into [folderId] (created, synced). */
+    data class MissingParameters(val folderId: String?) : FydeImportOutcome
+
+    /** Not imported: no longer offered, or already in the vault. */
+    data object Skipped : FydeImportOutcome
+
+    /** Its folder, enabling its source or installing it failed; [message] is the SDK's wording. */
+    data class Failed(val message: String) : FydeImportOutcome
+}
+
 /** A high-level stage of a scraper run, mirroring the SDK's `FfiProgressStep`. */
 enum class FydeScraperStep {
     /** The SDK preparing the run (on-device model, browser) before its script starts. */
@@ -1076,4 +1141,31 @@ expect object FydeSdk {
      * to other devices. Mirrors `FfiClient::last_script_runs`.
      */
     suspend fun lastScriptRuns(): Result<List<FydeScraperLastRun>>
+
+    /**
+     * Writes installations [installationIds] into a sources file locked with
+     * [password] (never the account's), without their passwords unless
+     * [includeSecrets], and returns its bytes to save. Fails if the SDK rates
+     * [password] weak ([analyzePassword]). Slow on purpose: deriving the
+     * file's key takes about as long as signing in. Mirrors
+     * `FfiClient::export_sources`.
+     */
+    suspend fun exportSources(installationIds: List<String>, includeSecrets: Boolean, password: String): Result<ByteArray>
+
+    /**
+     * Opens the sources file at [path] with [password], each account checked
+     * against this vault ([FydeImportAccount.status], [FydeImportFolder]).
+     * Changes nothing. Fails for a wrong password, a file that isn't a
+     * sources file or one from a newer Fyde, each with the SDK's wording.
+     * Mirrors `FfiClient::open_sources_file`.
+     */
+    suspend fun openSourcesFile(path: String, password: String): Result<List<FydeImportAccount>>
+
+    /**
+     * Imports [accounts] (from [openSourcesFile], those kept): creates the
+     * folders they file into that this vault lacks, then enables and installs
+     * each ready one, going on past a failure. One outcome per account, in
+     * order. Mirrors `FfiClient::import_sources`.
+     */
+    suspend fun importSources(accounts: List<FydeImportAccount>): Result<List<FydeImportOutcome>>
 }
