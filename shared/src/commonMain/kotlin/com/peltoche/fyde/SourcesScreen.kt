@@ -162,7 +162,7 @@ fun SourcesScreen(
     onConnect: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
-    onImportFile: ((ImportFile) -> Unit)? = null,
+    onImportFile: ((SourcesImportFile) -> Unit)? = null,
 ) {
     val content = SourcesContent(state, selected, onToggle, query, onQueryChange, onImportFile)
     when (LocalAppWindowSizeClass.current) {
@@ -184,7 +184,7 @@ private class SourcesContent(
     val query: String,
     val onQueryChange: (String) -> Unit,
     /** Importing a sources file instead (proposal 001); `null` leaves the row out. */
-    val onImportFile: ((ImportFile) -> Unit)?,
+    val onImportFile: ((SourcesImportFile) -> Unit)?,
 ) {
     val quota: SourceQuota? = (state as? SourcesUiState.Loaded)?.quota
 

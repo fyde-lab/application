@@ -513,7 +513,7 @@ internal object ScreenshotFixtures {
         }
     }
 
-    private val importFile = ImportFile("/tmp/fyde-sources-2026-03-14.fydesources", "fyde-sources-2026-03-14.fydesources")
+    private val importFile = SourcesImportFile("/tmp/fyde-sources-2026-03-14.fydesources", "fyde-sources-2026-03-14.fydesources")
     private val healthLook = FydeFolderAppearance(FydeFolderColor.ROSE, FydeFolderIcon.HEART)
     private val housingLook = FydeFolderAppearance(FydeFolderColor.SAND, FydeFolderIcon.HOME)
 

@@ -6,13 +6,13 @@ package com.peltoche.fyde
  * says what each account is ([FydeSdk.openSourcesFile]); the rules here only
  * decide what the review ticks and dims, under the plan's limit.
  */
-data class ImportFile(val path: String, val name: String)
+data class SourcesImportFile(val path: String, val name: String)
 
 /** The import's current step. */
 sealed interface SourcesImportStep {
     /** Asking for [file]'s password; [failures] counts refused attempts, each emptying the field. */
     data class Unlock(
-        val file: ImportFile,
+        val file: SourcesImportFile,
         val isOpening: Boolean = false,
         val error: String? = null,
         val failures: Int = 0,
@@ -20,7 +20,7 @@ sealed interface SourcesImportStep {
 
     /** The file's [accounts], those [ticked] (by index) to import. */
     data class Review(
-        val file: ImportFile,
+        val file: SourcesImportFile,
         val accounts: List<FydeImportAccount>,
         val ticked: Set<Int>,
         val isImporting: Boolean = false,
