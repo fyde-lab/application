@@ -1,5 +1,6 @@
 package com.peltoche.fyde
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Stable
@@ -189,6 +190,7 @@ class ScraperRuns(
                     val shown = snackbarHostState.showSnackbar(
                         message = getString(Res.string.script_run_stopped, account.name),
                         actionLabel = getString(Res.string.source_rerun),
+                        duration = SnackbarDuration.Long,
                     )
                     if (shown == SnackbarResult.ActionPerformed) this@ScraperRuns.run(account)
                 }

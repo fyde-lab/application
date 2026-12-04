@@ -352,7 +352,7 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 | `AppProgressBar` | A 6dp bar with square ends | `progress` (determinate) or `null` (indeterminate); `color` (default `primary`) | `border` track, radius `xs`, `progressBarHeight` |
 | `AppSegmentedMeter` | N equal 4dp bars, the first `lit` coloured | `segments`, `lit`, `color` | `border` for unlit, radius `xs`, `space2` gaps |
 | `AppPlanQuota` | One row: plan label, one 16×6dp segment per allowed source (3dp apart, up to 10), "n / max" | At the limit: `tintOf(warning)` fill without border, label SemiBold, segments and count in `warning` | `surface` + 1dp `border`, radius 16dp, `space5`×`space4`; label `body`, count `data` Medium |
-| `AppSnackbarHost` | M3 snackbar | none | `surfaceElevated`, `text`, `primary` action, `AppShapes.dialog` (10dp) |
+| `AppSnackbarHost` | M3 snackbar | none | `surfaceElevated`, `text`, `primary` action, a muted close button on every snackbar, `AppShapes.dialog` (10dp) |
 | `RunStepper` | A vertical list of run stages: 44dp rows, a 22dp disc in a 28dp column, label, detail; optional progress bar under the current step | Disc states: `Done` (`success` + `onSuccess` check), `Current` (2dp `warning` ring), `Failed` (`error` + `onError` alert), `Stopped` (`surfaceElevated` + 1.5dp `borderStrong` ring + muted stop), `ToDo` (1.5dp `border` ring, label `textMuted`) | Label `bodyEmphasis`, detail `data` (`error` when failed), 12dp glyphs |
 | `SourceStatus` | A 12dp glyph and a one-line status, both in the state's colour | `Running` (spinner, `primary`), `Waiting` (clock, `warning`), `Failed` (alert, `error`), `UpToDate` (check, `success`), `Stopped` (stop, `textMuted`), `Queued` (clock, `textMuted`) | `caption` Medium, `space2` gap |
 
@@ -814,7 +814,8 @@ How the app states what's protected, as built:
   **Retry**), sign-in errors, the connect form's notes, the recovery kit's notes.
 - **Snackbars** (one host above every screen, so they outlive the screen that raised them)
   confirm what finished: uploads, saves, moves, deletions, folder changes, runs ending (with
-  Run again after a stop), a device disconnected, the password changed.
+  Run again after a stop), a device disconnected, the password changed. Each closes on its own
+  (4 s, or 10 s with an action) or from its close button.
 - **Loading** draws skeletons shaped like the content (folder cards, document rows, source rows,
   the plan card, device rows); a full-page "Connecting…" spinner only while the SDK connects.
 - **Empty states** (`AppEmptyState`) say what would appear and offer the action that fills it:

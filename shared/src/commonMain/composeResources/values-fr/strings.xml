@@ -346,6 +346,7 @@
     <string name="vault_file_caption">%1$s · %2$s</string>
     <string name="vault_save">Enregistrer</string>
     <string name="vault_viewer_close">Fermer</string>
+    <string name="snackbar_dismiss">Fermer</string>
     <string name="vault_document_actions">Actions du document</string>
     <string name="vault_delete">Supprimer de tous mes appareils</string>
     <string name="vault_delete_title">Supprimer ce document ?</string>

@@ -350,6 +350,7 @@
     <string name="vault_file_caption">%1$s · %2$s</string>
     <string name="vault_save">Save</string>
     <string name="vault_viewer_close">Close</string>
+    <string name="snackbar_dismiss">Dismiss</string>
     <string name="vault_document_actions">Document actions</string>
     <string name="vault_delete">Delete from all my devices</string>
     <string name="vault_delete_title">Delete this document?</string>
