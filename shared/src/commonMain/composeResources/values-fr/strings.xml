@@ -771,4 +771,68 @@
     <string name="export_sources_failed">Impossible d’exporter vos sources : %1$s</string>
     <string name="export_sources_load_failed">Impossible de charger vos sources : %1$s</string>
     <string name="export_sources_file_name">fyde-sources-%1$s.fydesources</string>
+    <!-- Création du coffre : importer un fichier de sources (proposition 001) -->
+    <string name="import_sources_row">Importer un fichier de sources</string>
+    <string name="import_sources_row_subtitle">Exporté depuis un autre coffre Fyde</string>
+    <string name="import_unlock_title">Ouvrir votre fichier de sources</string>
+    <string name="import_unlock_intro">Il a été verrouillé par son propre mot de passe lors de l’export.</string>
+    <string name="import_unlock_file">Fichier</string>
+    <string name="import_unlock_change">Changer</string>
+    <string name="import_unlock_password">Mot de passe du fichier</string>
+    <string name="import_unlock_password_help">Celui choisi pour ce fichier, pas votre mot de passe Fyde.</string>
+    <string name="import_unlock_local_computer">Ouvert sur cet ordinateur : ni le fichier ni son mot de passe ne sont envoyés nulle part.</string>
+    <string name="import_unlock_local_device">Ouvert sur cet appareil : ni le fichier ni son mot de passe ne sont envoyés nulle part.</string>
+    <string name="import_unlock_submit">Ouvrir le fichier</string>
+    <string name="import_unlock_submitting">Ouverture…</string>
+    <string name="import_review_title">Vérifier l’import</string>
+    <plurals name="import_review_intro">
+        <item quantity="one">%1$d compte dans %2$s. Décochez ce que vous ne voulez pas dans ce coffre.</item>
+        <item quantity="other">%1$d comptes dans %2$s. Décochez ce que vous ne voulez pas dans ce coffre.</item>
+    </plurals>
+    <string name="import_review_accounts">Comptes</string>
+    <string name="import_review_no_longer_offered">N’est plus proposée par Fyde</string>
+    <string name="import_review_already_installed">Déjà dans vos sources</string>
+    <string name="import_review_new_folder">Nouveau dossier</string>
+    <string name="import_review_in_vault">Dans votre coffre</string>
+    <string name="import_review_password_to_enter">Mot de passe à saisir</string>
+    <plurals name="import_review_folders_note">
+        <item quantity="one">%1$d dossier sera créé : %2$s, avec la couleur et l’icône qu’il avait. Les dossiers déjà dans votre coffre sont utilisés tels quels.</item>
+        <item quantity="other">%1$d dossiers seront créés : %2$s, avec les couleurs et icônes qu’ils avaient. Les dossiers déjà dans votre coffre sont utilisés tels quels.</item>
+    </plurals>
+    <plurals name="import_review_submit">
+        <item quantity="one">Importer %1$d compte</item>
+        <item quantity="other">Importer %1$d comptes</item>
+    </plurals>
+    <string name="import_review_submitting">Import…</string>
+    <string name="import_review_failed">Impossible d’importer ces sources : %1$s</string>
+    <plurals name="import_done_title">
+        <item quantity="one">%1$d compte importé</item>
+        <item quantity="other">%1$d comptes importés</item>
+    </plurals>
+    <string name="import_done_title_partial">%1$d comptes importés sur %2$d</string>
+    <plurals name="import_done_intro">
+        <item quantity="one">Vos sources et leur dossier sont prêts dans ce coffre.</item>
+        <item quantity="other">Vos sources et leurs %1$d dossiers sont prêts dans ce coffre.</item>
+    </plurals>
+    <string name="import_done_intro_no_folder">Vos sources sont prêtes dans ce coffre.</string>
+    <string name="import_done_imported">Importé</string>
+    <string name="import_done_not_imported">Non importé</string>
+    <string name="import_done_question">Récupérer leurs documents maintenant ?</string>
+    <plurals name="import_done_question_text">
+        <item quantity="one">Ce compte se connecte à son site depuis cet appareil. Il peut vous envoyer un code par SMS ou e-mail : restez à proximité quelques minutes.</item>
+        <item quantity="other">Les %1$d comptes se connectent à leurs sites depuis cet appareil, en parallèle. Certains peuvent vous envoyer un code par SMS ou e-mail : restez à proximité quelques minutes.</item>
+    </plurals>
+    <plurals name="import_done_fetch">
+        <item quantity="one">Récupérer maintenant</item>
+        <item quantity="other">Récupérer des %1$d maintenant</item>
+    </plurals>
+    <string name="import_done_later">Plus tard</string>
+    <string name="import_done_later_note">Plus tard, chaque compte se lance depuis Sources avec Lancer.</string>
+    <string name="import_done_continue">Continuer vers le coffre</string>
+    <string name="import_fetching_title">Récupération de vos documents</string>
+    <plurals name="import_fetching_intro">
+        <item quantity="one">%1$d compte. Il continue si vous poursuivez.</item>
+        <item quantity="other">%1$d comptes en même temps. Ils continuent si vous poursuivez.</item>
+    </plurals>
+    <string name="import_fetching_note">Une source qui a besoin d’un code le demande ici, une à la fois.</string>
 </resources>

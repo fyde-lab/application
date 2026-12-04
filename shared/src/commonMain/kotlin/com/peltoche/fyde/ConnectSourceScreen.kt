@@ -129,13 +129,16 @@ fun ConnectSourceScreen(
     initialFolderId: String? = null,
     errorMessage: String? = null,
     isSubmitting: Boolean = false,
+    initialValues: Map<String, String> = emptyMap(),
+    formKey: Any = script.id,
 ) {
     // Above both layouts, so resizing across Compact keeps what's typed;
-    // keyed on the source, so the next one starts empty.
-    val values = remember(script.id) { mutableStateMapOf<String, String>() }
-    var showRequiredErrors by remember(script.id) { mutableStateOf(false) }
-    var folderId by remember(script.id) { mutableStateOf(initialFolderId) }
-    var folderSheet by remember(script.id) { mutableStateOf<SourceFolderSheet?>(null) }
+    // keyed on the source (or [formKey], for two accounts of one source in
+    // a row), so the next one starts from its own values.
+    val values = remember(formKey) { mutableStateMapOf<String, String>().apply { putAll(initialValues) } }
+    var showRequiredErrors by remember(formKey) { mutableStateOf(false) }
+    var folderId by remember(formKey) { mutableStateOf(initialFolderId) }
+    var folderSheet by remember(formKey) { mutableStateOf<SourceFolderSheet?>(null) }
     val form = ConnectSourceForm(
         script = script,
         position = position,

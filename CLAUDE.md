@@ -264,6 +264,16 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   fixed-height grid so the connect button stays under them. No back button (the account
   behind it is already created) and no category chips (scripts have no category yet). Passer →
   Vault; Connecter → `ConnectSourceScreen`, keeping the ticks for its back button.
+- `SourcesImportScreen` (proposal 001's `onboarding-import-*`, `SourcesImport.kt` for its state and
+  rules, tested in `SourcesImportTest`): `SourcesScreen`'s Import a sources file row picks a file,
+  then `Screen.ImportSources` asks its password (`FydeSdk.openSourcesFile`; a refusal empties the
+  field under the SDK's wording), reviews its accounts (ticks start at what fits the plan, which
+  counts sources not accounts; those the SDK marks no longer offered or already installed dim;
+  the New folder / In your vault tags and the folders-to-create note come from the SDK's
+  `FydeImportFolder.existingLevels`), imports them (`FydeSdk.importSources`: the SDK creates the
+  folders and installs), connects those the file had no password for one by one through
+  `ConnectSourceScreen` (pre-filled, `initialValues`), then asks whether to fetch now: every
+  account's first run at once (`ScraperRuns.runOnceInstalled`), one status row each, or later.
 - `ConnectSourceScreen` (S3 inside onboarding at Compact, DO7b at Medium/Expanded in
   `VaultCreationSplitLayout`, whose brand panel lists the ticked sources as `VaultSource`s):
   each ticked source in turn, `App.kt` holding the queue (`connectQueue`/`connectIndex`). One
