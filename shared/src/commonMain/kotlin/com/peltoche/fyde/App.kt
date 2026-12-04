@@ -705,6 +705,8 @@ private fun AppContent(
 
     val importScripts = (sources as? SourcesUiState.Loaded)?.sources.orEmpty().associateBy { it.id }
     val importQuota = (sources as? SourcesUiState.Loaded)?.quota
+    // Sources connected earlier in this onboarding: already counted by the plan, so their accounts take no slot.
+    val importEnabledScriptIds = onboardingAccounts.keys
 
     // Out of the import, into the vault (the onboarding's last step).
     fun finishImport() {
@@ -730,7 +732,7 @@ private fun AppContent(
             if (sourcesImport !is SourcesImportStep.Unlock) return@launch
             sourcesImport = opened.fold(
                 onSuccess = { accounts ->
-                    SourcesImportStep.Review(step.file, accounts, initialImportTicks(accounts, importQuota))
+                    SourcesImportStep.Review(step.file, accounts, initialImportTicks(accounts, importQuota, importEnabledScriptIds))
                 },
                 onFailure = { step.copy(isOpening = false, error = it.userMessage(), failures = step.failures + 1) },
             )
@@ -747,7 +749,9 @@ private fun AppContent(
             FydeSdk.importSources(chosen)
                 .onSuccess { outcomes ->
                     val rows = chosen.zip(outcomes) { account, outcome -> ImportedAccount(account, outcome) }
-                    sourcesImport = SourcesImportStep.Done(rows, createdFolders = foldersToCreate(step.accounts, step.ticked).size)
+                    // Only the folders of accounts the SDK went on with: a failed one's may not exist.
+                    val filed = rows.indices.filter { rows[it].outcome is FydeImportOutcome.Installed || rows[it].outcome is FydeImportOutcome.MissingParameters }
+                    sourcesImport = SourcesImportStep.Done(rows, createdFolders = foldersToCreate(chosen, filed.toSet()).size)
                     val queue = rows.indices.filter { rows[it].outcome is FydeImportOutcome.MissingParameters && rows[it].account.scriptId in importScripts }
                     importConnect = queue.takeIf { it.isNotEmpty() }?.let { ImportConnect(it, position = 0) }
                     accountChanged++
@@ -773,6 +777,10 @@ private fun AppContent(
             )
             updateImportedRow(index) { it.copy(outcome = outcome, isRetrying = false) }
             if (outcome is FydeImportOutcome.Installed) accountChanged++
+            // Now only its password is missing: straight to its connect form.
+            if (outcome is FydeImportOutcome.MissingParameters && row.account.scriptId in importScripts && importConnect == null) {
+                importConnect = ImportConnect(listOf(index), position = 0)
+            }
         }
     }
 
@@ -794,12 +802,24 @@ private fun AppContent(
         importConnect = connect.copy(isSubmitting = true, error = null)
         scope.launch {
             if (folderId != null) awaitFolderSynced(folderId)
+            // Back to an account already connected here: replace that installation, never add a second.
             val result = FydeSdk.enableScript(script.id)
-                .mapCatching { FydeSdk.installScript(null, script.id, row.account.label, parameters, folderId).getOrThrow() }
+                .mapCatching { FydeSdk.installScript(row.installationId, script.id, row.account.label, parameters, folderId).getOrThrow() }
             if (importConnect?.queue != connect.queue) return@launch
             result
                 .onSuccess { id ->
-                    updateImportedRow(index) { it.copy(account = it.account.copy(parameters = parameters), outcome = FydeImportOutcome.Installed(id)) }
+                    val folders = VaultFolders(importFolders + importCreatedFolders)
+                    val path = folders.path(folderId)
+                    val folder = folderId?.let { _ ->
+                        folders.appearanceOf(folderId)?.let { FydeImportFolder(path.map { it.name }, it, existingLevels = path.size) }
+                    }
+                    updateImportedRow(index) {
+                        it.copy(
+                            account = it.account.copy(parameters = parameters, folder = folder),
+                            outcome = FydeImportOutcome.Installed(id),
+                            connectedFolderId = folderId,
+                        )
+                    }
                     accountChanged++
                     nextImportConnect()
                 }
@@ -812,9 +832,9 @@ private fun AppContent(
     // Every imported account's first run at once, each once its installation has synced here.
     fun fetchImported() {
         val done = sourcesImport as? SourcesImportStep.Done ?: return
-        done.rows.forEach { row ->
-            val id = row.installationId ?: return@forEach
-            val script = importScripts[row.account.scriptId] ?: return@forEach
+        val started = done.rows.filter { row ->
+            val id = row.installationId ?: return@filter false
+            val script = importScripts[row.account.scriptId] ?: return@filter false
             scraperRuns.runOnceInstalled(
                 SourceAccount(
                     installationId = id,
@@ -824,15 +844,20 @@ private fun AppContent(
                     shared = done.rows.map { it.account }.sharesSource(row.account),
                 ),
             )
+            true
         }
-        sourcesImport = SourcesImportStep.Fetching(done.rows)
+        sourcesImport = SourcesImportStep.Fetching(started)
     }
 
     // The folders the connect form for an imported account shows, as it opens and on each changelog event.
+    // Those created from that form are kept until sync brings them back, as onboarding's are.
     var importFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
+    var importCreatedFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
     LaunchedEffect(importConnect != null, documentChanges) {
         if (importConnect == null) return@LaunchedEffect
-        FydeSdk.listFolders().getOrNull()?.let { importFolders = it }
+        val synced = FydeSdk.listFolders().getOrNull() ?: return@LaunchedEffect
+        importFolders = synced
+        importCreatedFolders = importCreatedFolders.filter { created -> synced.none { it.id == created.id } }
     }
 
     // On to the next ticked source, or, after the last, into the vault
@@ -1030,7 +1055,8 @@ private fun AppContent(
                     sourcesQuery = ""
                     screen = Screen.Vault
                 },
-                onImportFile = ::startImport,
+                // Only once the scrapers are listed: the import's pages and runs need them, and the plan.
+                onImportFile = if (sources is SourcesUiState.Loaded) ::startImport else null,
             )
             Screen.ImportSources -> {
                 val step = sourcesImport
@@ -1046,8 +1072,9 @@ private fun AppContent(
                             position = connect.position + 1,
                             count = connect.queue.size,
                             sources = emptyList(),
-                            folders = VaultFolders(importFolders),
-                            initialFolderId = (connectRow.outcome as? FydeImportOutcome.MissingParameters)?.folderId,
+                            folders = VaultFolders(importFolders + importCreatedFolders),
+                            initialFolderId = connectRow.connectedFolderId
+                                ?: (connectRow.outcome as? FydeImportOutcome.MissingParameters)?.folderId,
                             initialValues = formValues(connectRow.account.parameters),
                             formKey = index,
                             errorMessage = connect.error,
@@ -1056,7 +1083,7 @@ private fun AppContent(
                             createFolder = { parentId, form ->
                                 FydeSdk.createFolder(parentId, form.name, form.appearance).fold(
                                     onSuccess = { folder ->
-                                        importFolders = importFolders + folder
+                                        importCreatedFolders = importCreatedFolders + folder
                                         FolderCreation.Created(folder)
                                     },
                                     onFailure = { FolderCreation.Refused(it.userMessage()) },
@@ -1077,7 +1104,7 @@ private fun AppContent(
                         onChangeFile = { file -> sourcesImport = SourcesImportStep.Unlock(file) },
                         onToggle = { index ->
                             val review = sourcesImport as? SourcesImportStep.Review
-                            if (review != null && canTickImport(review.accounts, review.ticked, index, importQuota)) {
+                            if (review != null && canTickImport(review.accounts, review.ticked, index, importQuota, importEnabledScriptIds)) {
                                 sourcesImport = review.copy(
                                     ticked = if (index in review.ticked) review.ticked - index else review.ticked + index,
                                 )
@@ -1086,13 +1113,14 @@ private fun AppContent(
                         onTickAll = { all ->
                             val review = sourcesImport as? SourcesImportStep.Review
                             if (review != null) {
-                                sourcesImport = review.copy(ticked = if (all) initialImportTicks(review.accounts, importQuota) else emptySet())
+                                sourcesImport = review.copy(ticked = if (all) initialImportTicks(review.accounts, importQuota, importEnabledScriptIds) else emptySet())
                             }
                         },
                         onImport = ::importSources,
                         onRetry = ::retryImport,
                         onFetchNow = ::fetchImported,
                         onLater = ::finishImport,
+                        enabledScriptIds = importEnabledScriptIds,
                         onBack = {
                             when (step) {
                                 is SourcesImportStep.Review -> sourcesImport = SourcesImportStep.Unlock(step.file)

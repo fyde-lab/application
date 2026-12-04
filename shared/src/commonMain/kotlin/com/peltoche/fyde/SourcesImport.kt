@@ -46,11 +46,17 @@ data class ImportConnect(
     val error: String? = null,
 )
 
-/** One ticked account and what importing did with it; [isRetrying] while Retry runs it again. */
+/**
+ * One ticked account and what importing did with it; [isRetrying] while
+ * Retry runs it again. [connectedFolderId] is the folder it was connected
+ * into through [ConnectSourceScreen] (where the file had no password), so
+ * coming back to its form starts from there.
+ */
 data class ImportedAccount(
     val account: FydeImportAccount,
     val outcome: FydeImportOutcome,
     val isRetrying: Boolean = false,
+    val connectedFolderId: String? = null,
 ) {
     val installationId: String? get() = (outcome as? FydeImportOutcome.Installed)?.installationId
 }
