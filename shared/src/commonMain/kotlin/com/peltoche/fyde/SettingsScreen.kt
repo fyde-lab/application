@@ -62,6 +62,7 @@ import com.peltoche.fyde.components.navigation.AppTopBar
 import com.peltoche.fyde.components.overlay.AppDialog
 import com.peltoche.fyde.icons.CheckGlyph
 import com.peltoche.fyde.icons.ChevronRightGlyph
+import com.peltoche.fyde.icons.DownloadGlyph
 import com.peltoche.fyde.icons.EyeGlyph
 import com.peltoche.fyde.icons.KeyGlyph
 import com.peltoche.fyde.icons.LaptopGlyph
@@ -88,6 +89,7 @@ import com.peltoche.fyde.resources.change_password_new
 import com.peltoche.fyde.resources.change_password_row_subtitle
 import com.peltoche.fyde.resources.change_password_submitting
 import com.peltoche.fyde.resources.change_password_title
+import com.peltoche.fyde.resources.export_sources_accounts
 import com.peltoche.fyde.resources.language_section_title
 import com.peltoche.fyde.resources.log_out
 import com.peltoche.fyde.resources.log_out_confirm_text
@@ -115,6 +117,7 @@ import com.peltoche.fyde.resources.server_view_sees_times
 import com.peltoche.fyde.resources.server_view_sees_title
 import com.peltoche.fyde.resources.sessions_section_title
 import com.peltoche.fyde.resources.settings_appearance
+import com.peltoche.fyde.resources.settings_export_sources
 import com.peltoche.fyde.resources.settings_log_out_computer
 import com.peltoche.fyde.resources.settings_log_out_device
 import com.peltoche.fyde.resources.settings_plan
@@ -134,6 +137,7 @@ import com.peltoche.fyde.theme.AppThemeOption
 import com.peltoche.fyde.theme.AppTypography
 import com.peltoche.fyde.theme.appFocusRing
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -156,7 +160,7 @@ private enum class AppLanguage(val code: String, val displayName: String) {
 
 /**
  * The pages Settings opens onto: M1's rows ([Security], [Devices], [Plan],
- * [Appearance]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
+ * [Appearance], [ExportSources]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
  * [ChangePassword] (M11), reached from inside [Security].
  */
 enum class SettingsSection(val title: StringResource) {
@@ -167,6 +171,7 @@ enum class SettingsSection(val title: StringResource) {
     Devices(Res.string.sessions_section_title),
     Plan(Res.string.settings_plan),
     Appearance(Res.string.settings_appearance),
+    ExportSources(Res.string.settings_export_sources),
     ;
 
     /** The M1 row this page belongs to, and where its back button leads. */
@@ -214,6 +219,10 @@ enum class SettingsSection(val title: StringResource) {
  * [FydeSdk.logout]), so it asks first (M8); the dialog stays up, busy, while
  * [isLoggingOut], and [logoutError] reports a failure to clear local state,
  * the one case that keeps the user here.
+ *
+ * Export my sources ([ExportSourcesPage]) lists [exportSourcesState]'s
+ * accounts (its menu row hides without any), has [exportSources] write the
+ * file and reports a saved one through [onSourcesExported].
  */
 @Composable
 fun SettingsScreen(
@@ -242,6 +251,9 @@ fun SettingsScreen(
     recoveryKit: RecoveryKitUiState = RecoveryKitUiState.Idle,
     onGenerateRecoveryKey: () -> Unit = {},
     onRecoveryKitDone: () -> Unit = {},
+    exportSourcesState: ExportSourcesUiState = ExportSourcesUiState.Loading,
+    exportSources: suspend (List<String>, Boolean, String) -> Result<ByteArray> = { _, _, _ -> Result.failure(UnsupportedOperationException()) },
+    onSourcesExported: (accounts: Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var confirmingLogout by remember { mutableStateOf(false) }
@@ -265,6 +277,9 @@ fun SettingsScreen(
         recoveryKit = recoveryKit,
         onGenerateRecoveryKey = onGenerateRecoveryKey,
         onRecoveryKitDone = onRecoveryKitDone,
+        exportSourcesState = exportSourcesState,
+        exportSources = exportSources,
+        onSourcesExported = onSourcesExported,
         isLoggingOut = isLoggingOut,
         logoutError = logoutError,
         onLogOut = { confirmingLogout = true },
@@ -333,6 +348,9 @@ private class SettingsUi(
     val recoveryKit: RecoveryKitUiState,
     val onGenerateRecoveryKey: () -> Unit,
     val onRecoveryKitDone: () -> Unit,
+    val exportSourcesState: ExportSourcesUiState,
+    val exportSources: suspend (List<String>, Boolean, String) -> Result<ByteArray>,
+    val onSourcesExported: (Int) -> Unit,
     val isLoggingOut: Boolean,
     val logoutError: String?,
     val onLogOut: () -> Unit,
@@ -355,6 +373,8 @@ private fun CompactSettings(ui: SettingsUi, section: SettingsSection?, modifier:
             key(section) {
                 if (section == SettingsSection.ChangePassword) {
                     ChangePasswordPage(ui, pinnedButton = true)
+                } else if (section == SettingsSection.ExportSources) {
+                    ExportSourcesPage(ui, pinnedButton = true, header = { CompactPageTitle(section) })
                 } else {
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         CompactPageTitle(section)
@@ -463,7 +483,20 @@ private fun ColumnScope.SettingsPage(ui: SettingsUi, section: SettingsSection) {
         )
         SettingsSection.Plan -> PlanUsageSection(ui.planUsage)
         SettingsSection.Appearance -> AppearancePage(ui)
+        SettingsSection.ExportSources -> ExportSourcesPage(ui, pinnedButton = false)
     }
+}
+
+@Composable
+private fun ExportSourcesPage(ui: SettingsUi, pinnedButton: Boolean, header: @Composable ColumnScope.() -> Unit = {}) {
+    ExportSourcesPage(
+        state = ui.exportSourcesState,
+        analyzePassword = ui.analyzePassword,
+        exportSources = ui.exportSources,
+        onExported = ui.onSourcesExported,
+        pinnedButton = pinnedButton,
+        header = header,
+    )
 }
 
 /**
@@ -524,6 +557,19 @@ private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
             value = stringResource(ui.appearance.label),
             selected = selected?.let { it == SettingsSection.Appearance },
         )
+    }
+    // About the user's data rather than a preference: a group of its own, only once there's a source to export.
+    ui.exportSourcesState.accountCount?.let { count ->
+        Spacer(Modifier.height(AppSpacing.space4))
+        AppGroup(modifier = if (selected != null) Modifier.selectableGroup() else Modifier) {
+            SettingsLinkRow(
+                label = stringResource(Res.string.settings_export_sources),
+                icon = { DownloadGlyph(modifier = it) },
+                onClick = { ui.onOpen(SettingsSection.ExportSources) },
+                value = pluralStringResource(Res.plurals.export_sources_accounts, count, count),
+                selected = selected?.let { it == SettingsSection.ExportSources },
+            )
+        }
     }
     Spacer(Modifier.height(AppSpacing.space4))
     AppGroup {
@@ -795,7 +841,7 @@ private fun ChangePasswordPage(ui: SettingsUi, pinnedButton: Boolean) {
     }
 }
 
-private fun FydePasswordStrength.toPasswordStrength(): PasswordStrength = when (this) {
+internal fun FydePasswordStrength.toPasswordStrength(): PasswordStrength = when (this) {
     FydePasswordStrength.Weak -> PasswordStrength.Weak
     FydePasswordStrength.Fair -> PasswordStrength.Fair
     FydePasswordStrength.Strong -> PasswordStrength.Strong

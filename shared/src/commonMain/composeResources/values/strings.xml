@@ -747,4 +747,33 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
+    <!-- Settings: exporting the sources to an encrypted sources file (proposal 001) -->
+    <string name="settings_export_sources">Export my sources</string>
+    <plurals name="export_sources_accounts">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
+    </plurals>
+    <string name="export_sources_intro">One encrypted file with your sources: each account, its credentials and the folder it files into, with that folder’s colour and icon. Import it when you create another vault. No documents are in it.</string>
+    <string name="export_sources_accounts_title">Accounts</string>
+    <string name="export_sources_include_passwords">Include passwords</string>
+    <string name="export_sources_include_passwords_help">Off: the file keeps usernames and folders, and the import asks for each password again.</string>
+    <string name="export_sources_file_password">File password</string>
+    <string name="export_sources_password_new">New password for this file</string>
+    <string name="export_sources_password_confirm">Confirm it</string>
+    <string name="export_sources_warning_lead">Anyone with this file and its password can sign in to these sites as you.</string>
+    <string name="export_sources_warning_rest">Choose a password you don’t use elsewhere: Fyde can’t recover it.</string>
+    <string name="export_sources_no_passwords_note">The file holds usernames and folders, not passwords.</string>
+    <plurals name="export_sources_submit">
+        <item quantity="one">Export %1$d account</item>
+        <item quantity="other">Export %1$d accounts</item>
+    </plurals>
+    <string name="export_sources_submitting">Encrypting…</string>
+    <plurals name="export_sources_saved">
+        <item quantity="one">Sources file saved · %1$d account</item>
+        <item quantity="other">Sources file saved · %1$d accounts</item>
+    </plurals>
+    <string name="export_sources_save_failed">Couldn’t save the sources file</string>
+    <string name="export_sources_failed">Couldn’t export your sources: %1$s</string>
+    <string name="export_sources_load_failed">Couldn’t load your sources: %1$s</string>
+    <string name="export_sources_file_name">fyde-sources-%1$s.fydesources</string>
 </resources>

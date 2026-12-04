@@ -21,6 +21,8 @@ tracing = "0.1.44"
 # (`async_runtime = "tokio"`), which the SDK's sqlx pool needs.
 uniffi = { version = "=0.32.0", features = ["tokio"] }
 uuid = "1.26.1"
+# Holds the sources file password handed to the SDK, which takes it zeroized.
+zeroize = "1.9.0"
 
 # Desktop only: the `wry` webview `fyde.browser` runs on there (`src/browser.rs`);
 # Android and iOS pass the app's native one instead, so never build tao/wry/GTK.

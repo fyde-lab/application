@@ -983,7 +983,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 
 | Screen | Design ID | What it shows | Code |
 |---|---|---|---|
-| `settings-menu` | M1 · D5 | Compact: the seal card, Security, Devices "2 of 3", Plan and usage "300 MB", Appearance and language "System", "Log out of this computer" in red. Wider: that menu as the list column with Security open beside it | `SettingsScreen` (`SettingsScreen.kt`) |
+| `settings-menu` | M1 · D5 | Compact: the seal card, Security, Devices "2 of 3", Plan and usage "300 MB", Appearance and language "System", Export my sources "4 accounts" in a group of its own, "Log out of this computer" in red. Wider: that menu as the list column with Security open beside it | `SettingsScreen` (`SettingsScreen.kt`) |
 | `settings-loading` | M5 | Devices while sessions and usage load: device-row skeletons, the menu without its figures | `SessionsSection` (`SessionsSection.kt`) |
 | `settings-security` | M2 | The seal hero, "Your vault is sealed", rows Recovery kit ("Created on Mar 14, 2026"), Change password, What the server sees | `SecurityPage` (`SettingsScreen.kt`) |
 | `settings-security-no-kit` | M2 | The same with Recovery kit "To create — your only way back…" and its key in `warning` | `SecurityPage` (`SettingsScreen.kt`) |
@@ -996,6 +996,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `settings-plan` | M6 | "Your plan" Free, meters Storage 300 MB / 1 GB, Connected devices 2 / 3, Active scripts 2 / 3 | `PlanUsageSection` (`PlanUsageSection.kt`) |
 | `settings-plan-loading` | M6 | The plan card and meters as skeletons | `PlanUsageSection` (`PlanUsageSection.kt`) |
 | `settings-plan-failed` | M6 | The error note "Couldn't load the plan." with Retry | `PlanUsageSection` (`PlanUsageSection.kt`) |
+| `settings-exportsources` | 001 | "Export my sources": the intro, Accounts (Ameli · Marie, Ameli · Pierre, EDF, Free, all ticked, with their folder; wider, their identifier and folder tile) with Deselect all, Include passwords on, the file password and its confirmation, the warning note, "Export 4 accounts" (pinned at Compact) | `ExportSourcesPage` (`ExportSourcesPage.kt`) |
 | `settings-appearance` | M7 | Theme: System (picked), Light and Dark tiles; Language: Français / English radios | `AppearancePage` (`SettingsScreen.kt`) |
 
 ### Shell and system states
@@ -1122,7 +1123,9 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
 ### Settings
 
 - `settings-menu`: the seal card and Security → `settings-security`; Devices → `settings-devices`;
-  Plan and usage → `settings-plan`; Appearance and language → `settings-appearance`; Log out of
+  Plan and usage → `settings-plan`; Appearance and language → `settings-appearance`; Export my
+  sources (only while the vault has an account) → `settings-exportsources` (Export → the save
+  dialog, then back to the menu with "Sources file saved · n accounts"); Log out of
   this computer → M8, then `welcome`.
 - `settings-security`: Recovery kit → `settings-recoverykit` ("I've put it somewhere safe" →
   back to Security); Change password → `settings-changepassword` (success → Security with

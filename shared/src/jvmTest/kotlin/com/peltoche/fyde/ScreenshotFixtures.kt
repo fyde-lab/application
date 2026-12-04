@@ -465,6 +465,7 @@ internal object ScreenshotFixtures {
         sessions: SessionsUiState = SessionsUiState.Loaded(this.sessions),
         recoveryKeyStatus: RecoveryKeyStatus = RecoveryKeyStatus.Created(T0),
         recoveryKit: RecoveryKitUiState = RecoveryKitUiState.Idle,
+        exportSources: ExportSourcesUiState = ExportSourcesUiState.Loaded(exportAccounts, folders),
     ) {
         SettingsScreen(
             openSection = section,
@@ -476,8 +477,27 @@ internal object ScreenshotFixtures {
             sessions = sessions,
             recoveryKeyStatus = recoveryKeyStatus,
             recoveryKit = recoveryKit,
+            exportSourcesState = exportSources,
         )
     }
+
+    // Export my sources' accounts: two of Ameli, one of EDF and of Free.
+    private val exportAccounts = listOf(
+        exportAccount("i1", ameli, "Marie", "marie.durand@example.com", "health_insurance", shared = true),
+        exportAccount("i2", ameli, "Pierre", "pierre.durand@example.com", "health_insurance", shared = true),
+        exportAccount("i3", edf, "pierre.durand@example.com", "pierre.durand@example.com", "energy"),
+        exportAccount("i4", free, "0612345678", "0612345678", null),
+    )
+
+    private fun exportAccount(id: String, script: FydeScript, label: String, username: String, folderId: String?, shared: Boolean = false) =
+        SourceAccount(
+            installationId = id,
+            script = script,
+            label = label,
+            parameters = mapOf("username" to FydeScriptParameterValue.Text(username)),
+            shared = shared,
+            folderId = folderId,
+        )
 
     private fun script(id: String, name: String, summary: String, domains: List<String>) = FydeScript(
         id = id,

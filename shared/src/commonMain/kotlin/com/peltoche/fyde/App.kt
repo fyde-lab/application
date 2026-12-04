@@ -4,42 +4,44 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.tooling.preview.Preview
 import com.peltoche.fyde.resources.Res
+import com.peltoche.fyde.resources.appearance_save_failed
+import com.peltoche.fyde.resources.auth_error_login_failed
+import com.peltoche.fyde.resources.auth_error_register_failed
 import com.peltoche.fyde.resources.change_password_done
 import com.peltoche.fyde.resources.change_password_failed
 import com.peltoche.fyde.resources.connect_source_failed
-import com.peltoche.fyde.resources.source_credentials_saved
-import com.peltoche.fyde.resources.source_remove_failed
-import com.peltoche.fyde.resources.source_removed
-import com.peltoche.fyde.resources.source_update_failed
-import com.peltoche.fyde.resources.auth_error_login_failed
-import com.peltoche.fyde.resources.session_limit_failed
-import com.peltoche.fyde.resources.auth_error_register_failed
+import com.peltoche.fyde.resources.document_moved
 import com.peltoche.fyde.resources.document_save_failed
 import com.peltoche.fyde.resources.document_saved
-import com.peltoche.fyde.resources.error_unknown
-import com.peltoche.fyde.resources.appearance_save_failed
-import com.peltoche.fyde.resources.language_save_failed
-import com.peltoche.fyde.resources.log_out_failed
-import com.peltoche.fyde.resources.session_expired
-import com.peltoche.fyde.resources.sessions_disconnect_failed
-import com.peltoche.fyde.resources.sessions_disconnected
-import com.peltoche.fyde.resources.sessions_load_failed
-import com.peltoche.fyde.resources.upload_failed
-import com.peltoche.fyde.resources.uploads_failed
-import com.peltoche.fyde.resources.uploads_succeeded
-import com.peltoche.fyde.resources.usage_load_failed
-import com.peltoche.fyde.resources.search_failed
-import com.peltoche.fyde.resources.vault_load_failed
-import com.peltoche.fyde.resources.document_moved
 import com.peltoche.fyde.resources.documents_delete_failed
 import com.peltoche.fyde.resources.documents_deleted
 import com.peltoche.fyde.resources.documents_move_failed
 import com.peltoche.fyde.resources.documents_moved
+import com.peltoche.fyde.resources.error_unknown
+import com.peltoche.fyde.resources.export_sources_load_failed
+import com.peltoche.fyde.resources.export_sources_saved
 import com.peltoche.fyde.resources.folder_created
 import com.peltoche.fyde.resources.folder_deleted
 import com.peltoche.fyde.resources.folder_moved
 import com.peltoche.fyde.resources.folder_saved
+import com.peltoche.fyde.resources.language_save_failed
+import com.peltoche.fyde.resources.log_out_failed
+import com.peltoche.fyde.resources.search_failed
+import com.peltoche.fyde.resources.session_expired
+import com.peltoche.fyde.resources.session_limit_failed
+import com.peltoche.fyde.resources.sessions_disconnect_failed
+import com.peltoche.fyde.resources.sessions_disconnected
+import com.peltoche.fyde.resources.sessions_load_failed
+import com.peltoche.fyde.resources.source_credentials_saved
+import com.peltoche.fyde.resources.source_remove_failed
+import com.peltoche.fyde.resources.source_removed
+import com.peltoche.fyde.resources.source_update_failed
+import com.peltoche.fyde.resources.upload_failed
+import com.peltoche.fyde.resources.uploads_failed
+import com.peltoche.fyde.resources.uploads_succeeded
+import com.peltoche.fyde.resources.usage_load_failed
 import com.peltoche.fyde.resources.vault_deleted
+import com.peltoche.fyde.resources.vault_load_failed
 import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.AppWindowSizeClassProvider
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
@@ -286,6 +288,9 @@ private fun AppContent(
     // new key; the page's words only while it's open.
     var recoveryKeyStatus by remember { mutableStateOf<RecoveryKeyStatus>(RecoveryKeyStatus.Loading) }
     var recoveryKit by remember { mutableStateOf<RecoveryKitUiState>(RecoveryKitUiState.Idle) }
+    // Export my sources' accounts and folders, re-read as Settings opens and on each changelog event.
+    var exportSourcesState by remember { mutableStateOf<ExportSourcesUiState>(ExportSourcesUiState.Loading) }
+    var exportSourcesAttempt by remember { mutableStateOf(0) }
     // SourcesScreen's listing, and what's ticked there (in ticking order, the
     // order they'll be connected in) and searched for.
     var sources by remember { mutableStateOf<SourcesUiState>(SourcesUiState.Loading) }
@@ -548,6 +553,33 @@ private fun AppContent(
         if (screen != Screen.Settings) return@LaunchedEffect
         recoveryKeyStatus = RecoveryKeyStatus.Loading
         recoveryKeyStatus = fetchRecoveryKeyStatus()
+    }
+
+    // The vault's accounts for Export my sources (and its menu row's count),
+    // which installs and uninstalls from any device change.
+    LaunchedEffect(screen, exportSourcesAttempt, documentChanges) {
+        if (screen != Screen.Settings) {
+            exportSourcesState = ExportSourcesUiState.Loading
+            return@LaunchedEffect
+        }
+        exportSourcesState = runCatching {
+            val scripts = FydeSdk.listPublicScripts().getOrThrow()
+            val installations = FydeSdk.listInstallations().getOrThrow()
+            val folders = VaultFolders(FydeSdk.listFolders().getOrThrow())
+            ExportSourcesUiState.Loaded(sourceAccountsOf(scripts, installations), folders)
+        }.getOrElse {
+            ExportSourcesUiState.Failed(
+                message = getString(Res.string.export_sources_load_failed, it.userMessage()),
+                onRetry = { exportSourcesAttempt++ },
+            )
+        }
+        val loaded = exportSourcesState as? ExportSourcesUiState.Loaded ?: return@LaunchedEffect
+        fetchScriptIcons(loaded.accounts.map { it.script }.distinctBy { it.id }) { scriptId, icon ->
+            val current = exportSourcesState as? ExportSourcesUiState.Loaded ?: return@fetchScriptIcons
+            exportSourcesState = current.copy(
+                accounts = current.accounts.map { if (it.script.id == scriptId) it.copy(script = it.script.copy(icon = icon)) else it },
+            )
+        }
     }
 
     // Same for the devices list, which other devices change by connecting or
@@ -1002,6 +1034,12 @@ private fun AppContent(
                 onRecoveryKitDone = {
                     recoveryKit = RecoveryKitUiState.Idle
                     settingsSection = SettingsSection.Security
+                },
+                exportSourcesState = exportSourcesState,
+                exportSources = { ids, includeSecrets, password -> FydeSdk.exportSources(ids, includeSecrets, password) },
+                onSourcesExported = { count ->
+                    if (settingsSection == SettingsSection.ExportSources) settingsSection = null
+                    scope.launch { snackbarHostState.showSnackbar(getPluralString(Res.plurals.export_sources_saved, count, count)) }
                 },
             )
             Screen.Scripts -> SourcesTabContainer(

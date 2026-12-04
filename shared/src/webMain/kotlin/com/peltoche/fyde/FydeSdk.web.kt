@@ -137,4 +137,14 @@ actual object FydeSdk {
     actual suspend fun stopScriptRun(installationId: String): Result<Boolean> = unsupported()
 
     actual suspend fun lastScriptRuns(): Result<List<FydeScraperLastRun>> = unsupported()
+
+    actual suspend fun exportSources(
+        installationIds: List<String>,
+        includeSecrets: Boolean,
+        password: String,
+    ): Result<ByteArray> = unsupported()
+
+    actual suspend fun openSourcesFile(path: String, password: String): Result<List<FydeImportAccount>> = unsupported()
+
+    actual suspend fun importSources(accounts: List<FydeImportAccount>): Result<List<FydeImportOutcome>> = unsupported()
 }
