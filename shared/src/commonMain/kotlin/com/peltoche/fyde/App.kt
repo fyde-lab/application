@@ -562,19 +562,29 @@ private fun AppContent(
             exportSourcesState = ExportSourcesUiState.Loading
             return@LaunchedEffect
         }
-        exportSourcesState = runCatching {
+        val previous = exportSourcesState as? ExportSourcesUiState.Loaded
+        val reloaded = runCatching {
             val scripts = FydeSdk.listPublicScripts().getOrThrow()
             val installations = FydeSdk.listInstallations().getOrThrow()
             val folders = VaultFolders(FydeSdk.listFolders().getOrThrow())
-            ExportSourcesUiState.Loaded(sourceAccountsOf(scripts, installations), folders)
-        }.getOrElse {
-            ExportSourcesUiState.Failed(
+            // Icons already fetched stay, so a reload on each changelog event doesn't blink them.
+            val icons = previous?.accounts.orEmpty().associate { it.script.id to it.script.icon }
+            val accounts = sourceAccountsOf(scripts, installations).map { account ->
+                icons[account.script.id]?.takeIf { it.isNotEmpty() }?.let { account.copy(script = account.script.copy(icon = it)) } ?: account
+            }
+            ExportSourcesUiState.Loaded(accounts, folders)
+        }
+        exportSourcesState = reloaded.getOrElse {
+            // A refresh that fails keeps the list the page is filled from; only the first load shows the error.
+            previous ?: ExportSourcesUiState.Failed(
                 message = getString(Res.string.export_sources_load_failed, it.userMessage()),
                 onRetry = { exportSourcesAttempt++ },
             )
         }
         val loaded = exportSourcesState as? ExportSourcesUiState.Loaded ?: return@LaunchedEffect
-        fetchScriptIcons(loaded.accounts.map { it.script }.distinctBy { it.id }) { scriptId, icon ->
+        // The menu row hides once the vault has no account left: its page closes with it.
+        if (loaded.accounts.isEmpty() && settingsSection == SettingsSection.ExportSources) settingsSection = null
+        fetchScriptIcons(loaded.accounts.map { it.script }.filter { it.icon.isEmpty() }.distinctBy { it.id }) { scriptId, icon ->
             val current = exportSourcesState as? ExportSourcesUiState.Loaded ?: return@fetchScriptIcons
             exportSourcesState = current.copy(
                 accounts = current.accounts.map { if (it.script.id == scriptId) it.copy(script = it.script.copy(icon = icon)) else it },
