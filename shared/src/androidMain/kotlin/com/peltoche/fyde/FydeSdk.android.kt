@@ -332,7 +332,7 @@ actual object FydeSdk {
         }
 
     actual suspend fun deleteDocument(id: String): Result<Unit> = withClient("deleteDocument") { client ->
-        client.deleteDocument(id)
+        client.deleteDocumentPermanently(id)
     }
 
     actual suspend fun setLanguage(language: String): Result<Unit> = withClient("setLanguage") { client ->
@@ -694,6 +694,9 @@ private fun FfiChangelogEvent.toFydeChangelogEvent() = FydeChangelogEvent(
         FfiEventType.DOCUMENT_ATTRIBUTES_UPDATED -> FydeEventType.DOCUMENT_ATTRIBUTES_UPDATED
         FfiEventType.DOCUMENT_MOVED -> FydeEventType.DOCUMENT_MOVED
         FfiEventType.DOCUMENT_DELETED -> FydeEventType.DOCUMENT_DELETED
+        FfiEventType.DOCUMENT_TRASHED -> FydeEventType.DOCUMENT_TRASHED
+        FfiEventType.DOCUMENT_RESTORED -> FydeEventType.DOCUMENT_RESTORED
+        FfiEventType.BIN_RETENTION_CHANGED -> FydeEventType.BIN_RETENTION_CHANGED
         FfiEventType.FOLDER_CREATED -> FydeEventType.FOLDER_CREATED
         FfiEventType.FOLDER_RENAMED -> FydeEventType.FOLDER_RENAMED
         FfiEventType.FOLDER_APPEARANCE_CHANGED -> FydeEventType.FOLDER_APPEARANCE_CHANGED

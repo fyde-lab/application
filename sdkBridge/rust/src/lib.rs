@@ -649,6 +649,18 @@ impl From<SimilarDocument> for FfiSimilarDocument {
     }
 }
 
+/// A document in the bin, from [`FydeClient::list_bin`], mirroring the SDK's
+/// `TrashedDocument` across the FFI boundary.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiTrashedDocument {
+    pub metadata: FfiMetadata,
+    /// When it went to the bin, in Unix seconds (the server's time).
+    pub trashed_at: i64,
+    /// When it's deleted for good, in Unix seconds, unless restored first:
+    /// `trashed_at` plus the account's current retention.
+    pub deleted_at: i64,
+}
+
 /// A document's first page as an image, from [`FydeClient::document_thumbnail`],
 /// mirroring [`Thumbnail`] across the FFI boundary.
 #[derive(Clone, PartialEq, Eq, uniffi::Record)]
@@ -1278,6 +1290,9 @@ pub enum FfiEventType {
     DocumentAttributesUpdated,
     DocumentMoved,
     DocumentDeleted,
+    DocumentTrashed,
+    DocumentRestored,
+    BinRetentionChanged,
     FolderCreated,
     FolderRenamed,
     FolderAppearanceChanged,
@@ -1299,6 +1314,9 @@ impl From<EventType> for FfiEventType {
             EventType::DocumentAttributesUpdated => FfiEventType::DocumentAttributesUpdated,
             EventType::DocumentMoved => FfiEventType::DocumentMoved,
             EventType::DocumentDeleted => FfiEventType::DocumentDeleted,
+            EventType::DocumentTrashed => FfiEventType::DocumentTrashed,
+            EventType::DocumentRestored => FfiEventType::DocumentRestored,
+            EventType::BinRetentionChanged => FfiEventType::BinRetentionChanged,
             EventType::FolderCreated => FfiEventType::FolderCreated,
             EventType::FolderRenamed => FfiEventType::FolderRenamed,
             EventType::FolderAppearanceChanged => FfiEventType::FolderAppearanceChanged,
@@ -2231,17 +2249,81 @@ impl FydeClient {
         .await
     }
 
-    /// Publishes the deletion of the document `id` as a changelog event: it
-    /// leaves the local cache once the SDK's automatic sync consumes it,
-    /// which `on_document_change` then reports as an
-    /// [`FfiEventType::DocumentDeleted`] event. Mirrors
-    /// [`fyde_sdk::DocumentsService::delete`].
-    pub async fn delete_document(&self, id: String) -> Result<(), FfiError> {
+    /// Puts the document `id` in the bin, publishing it as a changelog
+    /// event: once the SDK's automatic sync consumes it (reported as an
+    /// [`FfiEventType::DocumentTrashed`] event), it leaves every listing,
+    /// search, facet and similarity, and shows in [`Self::list_bin`]
+    /// instead. Mirrors [`fyde_sdk::DocumentsService::trash`].
+    pub async fn trash_document(&self, id: String) -> Result<(), FfiError> {
         self.localized(async {
             let id = parse_uuid(&id)?;
-            self.inner.documents().delete(id).await
+            self.inner.documents().trash(id).await
         })
         .await
+    }
+
+    /// Takes the document `id` out of the bin, back where it was (À classer
+    /// if its folder was deleted meanwhile), once synced (an
+    /// [`FfiEventType::DocumentRestored`] event). Mirrors
+    /// [`fyde_sdk::DocumentsService::restore`].
+    pub async fn restore_document(&self, id: String) -> Result<(), FfiError> {
+        self.localized(async {
+            let id = parse_uuid(&id)?;
+            self.inner.documents().restore(id).await
+        })
+        .await
+    }
+
+    /// The documents in the bin synced to this device, most recently
+    /// trashed first, each with when it's deleted for good. Mirrors
+    /// [`fyde_sdk::DocumentsService::list_bin`].
+    pub async fn list_bin(&self) -> Result<Vec<FfiTrashedDocument>, FfiError> {
+        self.localized(async {
+            let bin = self.inner.documents().list_bin().await?;
+            Ok(bin
+                .into_iter()
+                .map(|trashed| FfiTrashedDocument {
+                    metadata: trashed.metadata.into(),
+                    trashed_at: trashed.trashed_at,
+                    deleted_at: trashed.deleted_at,
+                })
+                .collect())
+        })
+        .await
+    }
+
+    /// Publishes the deletion for good of the document `id`, in the bin or
+    /// not, as a changelog event: it leaves the local cache once the SDK's
+    /// automatic sync consumes it, which `on_document_change` then reports
+    /// as an [`FfiEventType::DocumentDeleted`] event. Mirrors
+    /// [`fyde_sdk::DocumentsService::delete_permanently`].
+    pub async fn delete_document_permanently(&self, id: String) -> Result<(), FfiError> {
+        self.localized(async {
+            let id = parse_uuid(&id)?;
+            self.inner.documents().delete_permanently(id).await
+        })
+        .await
+    }
+
+    /// Deletes for good every document in the bin synced to this device,
+    /// returning how many. Mirrors [`fyde_sdk::DocumentsService::empty_bin`].
+    pub async fn empty_bin(&self) -> Result<u32, FfiError> {
+        self.localized(self.inner.documents().empty_bin()).await
+    }
+
+    /// How many days a document stays in the bin before it's deleted for
+    /// good: the account's, 30 until it sets another. Mirrors
+    /// [`fyde_sdk::DocumentsService::bin_retention`].
+    pub async fn bin_retention(&self) -> Result<u16, FfiError> {
+        self.localized(self.inner.documents().bin_retention()).await
+    }
+
+    /// Sets how many days documents stay in the bin for the whole account
+    /// (1 to 365, else `InvalidBinRetention`), applying to those already
+    /// there too. Mirrors [`fyde_sdk::DocumentsService::set_bin_retention`].
+    pub async fn set_bin_retention(&self, days: u16) -> Result<(), FfiError> {
+        self.localized(self.inner.documents().set_bin_retention(days))
+            .await
     }
 
     /// Persists `language` as this device's UI language preference — also
@@ -2264,7 +2346,8 @@ impl FydeClient {
     /// logout. Mirrors [`fyde_sdk::SettingsService::set`] on
     /// [`fyde_sdk::Client::settings`], whose keys never reach the SDK's own.
     pub async fn set_setting(&self, key: String, value: String) -> Result<(), FfiError> {
-        self.localized(self.inner.settings().set(&key, &value)).await
+        self.localized(self.inner.settings().set(&key, &value))
+            .await
     }
 
     /// Returns the app's own setting stored under `key` on this device, or
@@ -2988,6 +3071,18 @@ mod tests {
         assert!(matches!(
             FfiEventType::from(EventType::DocumentMoved),
             FfiEventType::DocumentMoved
+        ));
+        assert!(matches!(
+            FfiEventType::from(EventType::DocumentTrashed),
+            FfiEventType::DocumentTrashed
+        ));
+        assert!(matches!(
+            FfiEventType::from(EventType::DocumentRestored),
+            FfiEventType::DocumentRestored
+        ));
+        assert!(matches!(
+            FfiEventType::from(EventType::BinRetentionChanged),
+            FfiEventType::BinRetentionChanged
         ));
         assert!(matches!(
             FfiEventType::from(EventType::DocumentDeleted),
