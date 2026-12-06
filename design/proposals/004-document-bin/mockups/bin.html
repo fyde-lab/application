@@ -1,0 +1,180 @@
+<!doctype html>
+<!-- 004 · Document bin: the Bin page, its entry points, emptying it, its retention, and moving a document there. Render with design/kit/render.py. -->
+<html lang="en"><head><meta charset="utf-8"><title>004 · Document bin</title>
+<link rel="stylesheet" href="../../../kit/tokens.css"><link rel="stylesheet" href="../../../kit/base.css">
+<link rel="stylesheet" href="page.css">
+</head><body>
+<!--ICONS-->
+
+<!-- vault-home (changed): the sidebar's Bin row at Expanded -->
+<div class="frame expanded" data-shot="vault-home-expanded">
+  <img class="base" src="../../../current/screens/vault-home-expanded.png" alt="">
+  <div class="c sbrow" style="left:14px;width:232px;top:716px" data-sel=""></div>
+</div>
+
+<!-- vault-home (changed): the end of the home at Compact and Medium, scrolled down -->
+<div class="frame compact" data-shot="vault-home-end-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763px"></div>
+  <div class="c" style="left:16px;width:358px;top:236px">
+    <p class="section" style="margin-bottom:10px">Latest arrivals</p>
+    <div class="group latest"></div>
+    <div class="group" style="margin-top:24px"><div class="drow">
+      <span class="dtile" style="background:var(--highest);color:var(--muted)"><svg class="ic"><use href="#i-trash"/></svg></span>
+      <div class="grow"><p class="t">Bin</p><p class="cap">4 documents</p></div>
+      <svg class="ic s20" style="color:var(--muted)"><use href="#i-chev-r"/></svg></div></div>
+  </div>
+</div>
+
+<!-- vault-bin (new) -->
+<div class="frame expanded" data-shot="vault-bin-expanded">
+  <img class="base" src="../../../current/screens/vault-home-expanded.png" alt="">
+  <div class="c sbtop" style="left:14px;width:232px;top:68px"></div>
+  <div class="c sbrow" style="left:14px;width:232px;top:716px" data-sel="1"></div>
+  <div class="pane" style="left:261px;top:0;right:0;bottom:0"></div>
+  <div class="c binx" style="left:292px;width:1116px;top:20px"></div>
+</div>
+
+<div class="frame compact" data-shot="vault-bin-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763px"></div>
+  <div class="c bar" style="left:16px;right:16px;top:6px;height:44px" data-title="Bin"></div>
+  <div class="c binc" style="left:16px;width:358px;top:64px"></div>
+</div>
+
+<div class="frame compact" data-shot="vault-bin-empty-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763px"></div>
+  <div class="c bar" style="left:16px;right:16px;top:6px;height:44px" data-title="Bin"></div>
+  <div class="c" style="left:32px;width:326px;top:250px;text-align:center">
+    <div class="circle"><svg class="ic"><use href="#i-trash"/></svg></div>
+    <p class="section" style="margin-top:16px">The bin is empty</p>
+    <p class="body muted" style="margin-top:6px">Documents you delete wait here 30 days before they’re erased for good.</p>
+  </div>
+</div>
+
+<!-- vault-bin-clear (new): Empty bin, confirmed -->
+<div class="frame compact" data-shot="vault-bin-clear-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763px"></div>
+  <div class="c bar" style="left:16px;right:16px;top:6px;height:44px" data-title="Bin"></div>
+  <div class="c binc" style="left:16px;width:358px;top:64px"></div>
+  <div class="scrim"></div>
+  <div class="c dlg" style="left:35px;width:320px;top:270px">
+    <p class="title" style="font-size:19px;line-height:26px">Empty the bin?</p>
+    <p class="body muted" style="margin-top:12px">Its 4 documents will be erased from your vault and your 2 devices. You won’t be able to get them back.</p>
+    <div class="btn d w" style="margin-top:24px">Empty bin</div>
+    <div class="btn t w" style="margin-top:8px">Cancel</div>
+  </div>
+</div>
+
+<div class="frame expanded" data-shot="vault-bin-clear-expanded">
+  <img class="base" src="../../../current/screens/vault-home-expanded.png" alt="">
+  <div class="c sbtop" style="left:14px;width:232px;top:68px"></div>
+  <div class="c sbrow" style="left:14px;width:232px;top:716px" data-sel="1"></div>
+  <div class="pane" style="left:261px;top:0;right:0;bottom:0"></div>
+  <div class="c binx" style="left:292px;width:1116px;top:20px"></div>
+  <div class="scrim"></div>
+  <div class="c dlg" style="left:454px;width:500px;top:300px">
+    <span class="dtile err"><svg class="ic"><use href="#i-trash"/></svg></span>
+    <p class="title" style="font-size:19px;line-height:26px;margin-top:20px">Empty the bin?</p>
+    <p class="body muted" style="margin-top:12px">Its 4 documents will be erased from your vault and your 2 devices. You won’t be able to get them back.</p>
+    <div class="rowx" style="justify-content:flex-end;gap:8px;margin-top:24px"><div class="btn o">Cancel</div><div class="btn d">Empty bin</div></div>
+  </div>
+</div>
+
+<!-- vault-bin-retention (new): how long documents stay, shortened -->
+<div class="frame compact" data-shot="vault-bin-retention-compact">
+  <img class="base" src="../../../current/screens/vault-home-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:844px"></div>
+  <div class="c bar" style="left:16px;right:16px;top:6px;height:44px" data-title="Bin"></div>
+  <div class="c binc" style="left:16px;width:358px;top:64px"></div>
+  <div class="scrim"></div>
+  <div class="sheet"><div class="grab"></div><div class="ret" data-pick="7"></div>
+    <div class="btn f w" style="margin-top:20px">Keep 7 days</div><div class="btn t w" style="margin-top:4px">Cancel</div></div>
+</div>
+
+<div class="frame expanded" data-shot="vault-bin-retention-expanded">
+  <img class="base" src="../../../current/screens/vault-home-expanded.png" alt="">
+  <div class="c sbtop" style="left:14px;width:232px;top:68px"></div>
+  <div class="c sbrow" style="left:14px;width:232px;top:716px" data-sel="1"></div>
+  <div class="pane" style="left:261px;top:0;right:0;bottom:0"></div>
+  <div class="c binx" style="left:292px;width:1116px;top:20px"></div>
+  <div class="scrim"></div>
+  <div class="c dlg" style="left:470px;width:500px;top:200px"><div class="ret" data-pick="30"></div>
+    <div class="rowx" style="justify-content:flex-end;gap:8px;margin-top:24px"><div class="btn o">Cancel</div><div class="btn f dis">Keep 30 days</div></div></div>
+</div>
+
+<!-- vault-document-trashed (new, replaces vault-document-delete): moved to the bin, with Undo -->
+<div class="frame compact" data-shot="vault-document-trashed-compact">
+  <img class="base" src="../../../current/screens/vault-folder-compact.png" alt="">
+  <div class="c snack" style="left:12px;width:366px;top:692px"><span class="grow">“EDF bill March 2026” moved to the bin</span><span class="act">Undo</span><svg class="ic"><use href="#i-x"/></svg></div>
+</div>
+<div class="frame expanded" data-shot="vault-document-trashed-expanded">
+  <img class="base" src="../../../current/screens/vault-folder-expanded.png" alt="">
+  <div class="c sbrow" style="left:14px;width:232px;top:716px" data-sel="" data-n="5"></div>
+  <div class="c snack" style="left:620px;width:460px;top:828px"><span class="grow">“EDF bill March 2026” moved to the bin</span><span class="act">Undo</span><svg class="ic"><use href="#i-x"/></svg></div>
+</div>
+
+<!-- vault-folder-delete (changed): Delete them too moves them to the bin -->
+<div class="frame compact" data-shot="vault-folder-delete-compact">
+  <img class="base" src="../../../current/screens/vault-folder-delete-compact.png" alt="">
+  <div class="c" style="left:109px;top:405px;width:220px;height:44px;background:var(--surface)">
+    <p class="body" style="font-size:16px">Move them to the bin</p><p class="cap" style="font-size:14px">Erased for good after 30 days.</p></div>
+</div>
+
+<script>
+const ic = (id, cls = "") => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+const docs = [
+  ["i-home",  "housing", "EDF bill March 2026",  "Housing › Energy", "28 days left", false],
+  ["i-brief", "work",    "Payslip January 2026", "Work › Payslips",  "16 days left", false],
+  ["i-home",  "housing", "Water bill February",  "Housing › Water",  "9 days left",  false],
+  ["i-doc",   "unclassified", "Scan 2026-02-10", "Unfiled",          "Erased tomorrow", true],
+];
+const tile = (i, c) => `<span class="dtile" style="background:var(--c-${c});color:var(--c-${c}-i)">${ic(i)}</span>`;
+
+document.querySelectorAll(".latest").forEach(el => el.innerHTML = [
+  ["i-heart", "health", "Refund statement", "Health › Health insurance · Mar 11"],
+  ["i-brief", "work", "Payslip February 2026", "Work › Payslips · Mar 2"],
+  ["i-home", "housing", "Water bill February", "Housing › Water · Feb 22"],
+  ["i-home", "housing", "Rent receipt January", "Housing › Rent · Jan 13"],
+].map(([i, c, t, s]) => `<div class="drow">${tile(i, c)}<div class="grow"><p class="t">${t}</p><p class="cap">${s}</p></div></div>`).join(""));
+
+document.querySelectorAll(".sbtop").forEach(el => el.innerHTML =
+  `<div class="sb" style="background:var(--bg)">${ic("i-grid")}<span>Whole vault</span><span class="n">37</span></div>`);
+document.querySelectorAll(".sbrow").forEach(el => el.innerHTML =
+  `<div class="sb${el.dataset.sel ? " sel" : ""}" style="${el.dataset.sel ? "" : "background:var(--bg)"}">${ic("i-trash")}<span>Bin</span><span class="n">${el.dataset.n || 4}</span></div>`);
+document.querySelectorAll(".bar").forEach(el => el.innerHTML =
+  `<div class="rowx" style="height:100%"><span class="circ">${ic("i-chev-l", "s20")}</span><span class="be grow" style="text-align:center;margin-right:44px">${el.dataset.title}</span></div>`);
+
+const intro = `Documents stay here 30 days, then they’re erased for good from all your devices.`;
+document.querySelectorAll(".binx").forEach(el => el.innerHTML = `
+  <div class="rowx" style="align-items:flex-start">
+    <div class="grow"><p class="display">Bin</p>
+      <p class="body muted" style="margin-top:6px">${intro} <span class="link">Change</span></p></div>
+    <div class="btn od">${ic("i-trash", "s20")}Empty bin</div>
+  </div>
+  <div class="group" style="margin-top:28px">${docs.map(([i, c, t, s, l, soon]) => `
+    <div class="drow" style="height:72px">${tile(i, c)}<div class="grow"><p class="t">${t}</p><p class="cap">${s} · moved here ${soon ? "Feb 10" : "Mar 14"}</p></div>
+      <span class="left${soon ? " soon" : ""}" style="margin-right:12px">${l}</span>
+      <div class="btn o sm">Restore</div><div class="btn td sm">Delete for good</div></div>`).join("")}</div>`);
+
+document.querySelectorAll(".binc").forEach(el => el.innerHTML = `
+  <p class="body muted" style="margin-top:4px">${intro}</p>
+  <p class="link" style="margin-top:6px">Keep them 30 days · Change</p>
+  <div class="group" style="margin-top:20px">${docs.map(([i, c, t, s, l, soon]) => `
+    <div class="drow" style="height:68px;padding-right:4px">${tile(i, c)}<div class="grow"><p class="t">${t}</p><p class="cap"${soon ? ' style="color:var(--warn)"' : ""}>${l}</p></div>
+      <div class="btn t sm">Restore</div><span style="width:36px;display:grid;place-items:center;color:var(--muted)">${ic("i-more", "s20")}</span></div>`).join("")}</div>
+  <div class="btn od w" style="margin-top:20px">${ic("i-trash", "s20")}Empty bin</div>`);
+
+const choices = [["7", "7 days", ""], ["30", "30 days", "Default"], ["90", "90 days", ""], ["365", "1 year", ""]];
+document.querySelectorAll(".ret").forEach(el => {
+  const pick = el.dataset.pick;
+  el.innerHTML = `<p class="title" style="font-size:19px;line-height:26px">Keep deleted documents for</p>
+    <p class="body muted" style="margin-top:8px">On all your devices. Documents already in the bin count from the day they were moved there.</p>
+    <div class="group" style="margin-top:16px">${choices.map(([v, l, c]) =>
+      `<div class="opt${v === pick ? " on" : ""}"><span class="radio${v === pick ? " on" : ""}"></span><span>${l}</span>${c ? `<span class="cap">${c}</span>` : ""}</div>`).join("")}</div>
+    ${pick === "7" ? `<div class="note warn" style="margin-top:12px">${ic("i-alert")}<span>2 documents have been in the bin longer than 7 days: they’ll be erased for good now.</span></div>` : ""}`;
+});
+</script>
+</body></html>
