@@ -205,8 +205,17 @@ enum class FydeEventType {
     /** A document moved to another folder, or to À classer. */
     DOCUMENT_MOVED,
 
-    /** A document was deleted. */
+    /** A document was deleted for good. */
     DOCUMENT_DELETED,
+
+    /** A document went to the bin. */
+    DOCUMENT_TRASHED,
+
+    /** A document came back from the bin. */
+    DOCUMENT_RESTORED,
+
+    /** How long documents stay in the bin changed, for the whole account. */
+    BIN_RETENTION_CHANGED,
 
     /** A folder was created. */
     FOLDER_CREATED,
