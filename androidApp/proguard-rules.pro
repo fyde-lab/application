@@ -1,25 +1,41 @@
+# R8 rules for the release build (androidApp/build.gradle.kts). Most of what
+# the app runs is reached from native code (fyde_sdk_bridge, the Rust SDK)
+# by name, which R8 can't see: everything below keeps a name some native
+# side looks up.
+
 # rustls-platform-verifier's Kotlin half (sdkBridge) is only ever called from
 # Rust over JNI, which R8 can't see: keep it whole, as its README asks.
 -keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
 
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# UniFFI's generated Kotlin bindings (sdkBridge, package uniffi.fyde_sdk) go
+# through JNA: its Structure subclasses are read field by field by name
+# (getFieldOrder), its Callback interfaces are found by reflection, and
+# `Native.register` binds `external fun`s by their names. Keep the bindings
+# whole, and JNA itself (it ships no consumer rules for R8).
+-keep class uniffi.** { *; }
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { *; }
+-dontwarn java.awt.**
+-dontwarn com.sun.jna.**
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# The app's implementations of the bindings' callback interfaces
+# (WebviewEngine, the scraper/log/document-change listeners...): Rust calls
+# them through the interfaces above, whose kept methods keep these
+# overrides alive. Kept whole anyway, so a stack trace from a callback reads.
+-keep class * implements uniffi.fyde_sdk.** { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# JNI entry points exported by the bridge's native library and resolved by
+# their mangled class + method names (Java_<class>_<method>):
+# PlatformVerifier.initialize (sdkBridge/rust/src/android.rs) and the
+# keyring crate's Keyring.initializeNdkContext.
+-keep class com.peltoche.fyde.PlatformVerifier { *; }
+-keep class io.crates.keyring.** { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep line numbers so crash reports from a release build can be read
+# (retrace with the mapping file R8 writes to build/outputs/mapping/).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
