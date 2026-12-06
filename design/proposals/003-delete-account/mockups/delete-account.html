@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- 003 · Delete my account: Settings › Delete my account, and the welcome screen after it. Render with design/kit/render.py. -->
+<html lang="en"><head><meta charset="utf-8"><title>003 · Delete my account</title>
+<link rel="stylesheet" href="../../../kit/tokens.css"><link rel="stylesheet" href="../../../kit/base.css">
+<link rel="stylesheet" href="page.css">
+</head><body>
+<!--ICONS-->
+
+<!-- settings-menu (changed): Delete my account under Log out -->
+<div class="frame expanded" data-shot="settings-menu-expanded">
+  <img class="base" src="../../../current/screens/settings-menu-expanded.png" alt="">
+  <div class="pane" style="left:280px;top:496px;width:360px;height:140px"></div>
+  <div class="c group menu-end" style="left:292px;width:339px;top:504px" data-sel=""></div>
+</div>
+<div class="frame medium" data-shot="settings-menu-medium">
+  <img class="base" src="../../../current/screens/settings-menu-medium.png" alt="">
+  <div class="pane" style="left:100px;top:515px;width:350px;height:140px"></div>
+  <div class="c group menu-end" style="left:104px;width:339px;top:521px" data-sel=""></div>
+</div>
+<div class="frame compact" data-shot="settings-menu-compact">
+  <img class="base" src="../../../current/screens/settings-menu-compact.png" alt="">
+  <div class="pane" style="left:0;top:508px;width:390px;height:140px"></div>
+  <div class="c group menu-end tall" style="left:16px;width:358px;top:513px" data-sel=""></div>
+</div>
+
+<!-- settings-deleteaccount (new) -->
+<div class="frame expanded" data-shot="settings-deleteaccount-expanded">
+  <img class="base" src="../../../current/screens/settings-menu-expanded.png" alt="">
+  <div class="pane" style="left:280px;top:180px;width:360px;height:460px"></div>
+  <div class="c group menu-top" style="left:292px;width:339px;top:140px"></div>
+  <div class="c group menu-export" style="left:292px;width:339px;top:436px"></div>
+  <div class="c group menu-end" style="left:292px;width:339px;top:504px" data-sel="del"></div>
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c page wide" style="left:685px;width:719px;top:20px" data-state="empty"></div>
+</div>
+
+<div class="frame expanded" data-shot="settings-deleteaccount-wrongpassword-expanded">
+  <img class="base" src="../../../current/screens/settings-menu-expanded.png" alt="">
+  <div class="pane" style="left:280px;top:180px;width:360px;height:460px"></div>
+  <div class="c group menu-top" style="left:292px;width:339px;top:140px"></div>
+  <div class="c group menu-export" style="left:292px;width:339px;top:436px"></div>
+  <div class="c group menu-end" style="left:292px;width:339px;top:504px" data-sel="del"></div>
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c page wide" style="left:685px;width:719px;top:20px" data-state="wrong"></div>
+</div>
+
+<div class="frame expanded" data-shot="settings-deleteaccount-deleting-expanded">
+  <img class="base" src="../../../current/screens/settings-menu-expanded.png" alt="">
+  <div class="pane" style="left:280px;top:180px;width:360px;height:460px"></div>
+  <div class="c group menu-top" style="left:292px;width:339px;top:140px"></div>
+  <div class="c group menu-export" style="left:292px;width:339px;top:436px"></div>
+  <div class="c group menu-end" style="left:292px;width:339px;top:504px" data-sel="del"></div>
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c page wide" style="left:685px;width:719px;top:20px" data-state="deleting"></div>
+</div>
+
+<div class="frame medium" data-shot="settings-deleteaccount-medium">
+  <img class="base" src="../../../current/screens/settings-menu-medium.png" alt="">
+  <div class="pane" style="left:100px;top:150px;width:350px;height:510px"></div>
+  <div class="c group menu-top" style="left:104px;width:339px;top:158px"></div>
+  <div class="c group menu-export" style="left:104px;width:339px;top:454px"></div>
+  <div class="c group menu-end" style="left:104px;width:339px;top:521px" data-sel="del"></div>
+  <div class="pane" style="left:466px;top:64px;right:0;bottom:0"></div>
+  <div class="c page" style="left:497px;width:313px;top:84px" data-state="ready"></div>
+</div>
+
+<div class="frame compact" data-shot="settings-deleteaccount-compact">
+  <img class="base" src="../../../current/screens/settings-changepassword-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763px"></div>
+  <div class="c rowx" style="left:16px;right:16px;top:6px;height:44px"><span class="circ"><svg class="ic s20"><use href="#i-chev-l"/></svg></span><span class="be grow" style="text-align:center;margin-right:44px">Settings</span></div>
+  <div class="c page" style="left:16px;width:358px;top:64px" data-state="empty" data-compact="top"></div>
+</div>
+
+<div class="frame compact" data-shot="settings-deleteaccount-confirm-compact">
+  <img class="base" src="../../../current/screens/settings-changepassword-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763px;overflow:hidden">
+    <div class="c page" style="left:16px;width:358px;bottom:16px" data-state="ready" data-compact="bottom"></div>
+  </div>
+  <div class="c rowx" style="left:0;right:0;top:0;height:56px;padding:0 16px;background:var(--bg)"><span class="circ"><svg class="ic s20"><use href="#i-chev-l"/></svg></span><span class="be grow" style="text-align:center;margin-right:44px">Delete my account</span></div>
+</div>
+
+<!-- welcome (changed): after the deletion -->
+<div class="frame expanded" data-shot="welcome-deleted-expanded">
+  <img class="base" src="../../../current/screens/welcome-expanded.png" alt="">
+  <div class="c note ok" style="left:784px;width:392px;top:220px"><svg class="ic"><use href="#i-check-c"/></svg><span><b>Your account is deleted.</b> Your vault is erased from the server and from this computer.</span></div>
+</div>
+<div class="frame compact" data-shot="welcome-deleted-compact">
+  <img class="base" src="../../../current/screens/welcome-compact.png" alt="">
+  <div class="c note ok" style="left:20px;width:350px;top:620px"><svg class="ic"><use href="#i-check-c"/></svg><span><b>Your account is deleted.</b> Your vault is erased from the server and from this phone.</span></div>
+</div>
+
+<script>
+const ic = (id, cls = "") => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+const chev = `<svg class="ic s20 ch" style="margin-left:4px"><use href="#i-chev-r"/></svg>`;
+const mrow = (icon, label, value, sel) =>
+  `<div class="mrow${sel ? " sel" : ""}">${ic(icon)}<span>${label}</span>${value !== null ? `<span class="v">${value}</span>` : `<span class="v"></span>`}${chev}</div>`;
+
+document.querySelectorAll(".menu-top").forEach(el => el.innerHTML =
+  mrow("i-key", "Security", null) + mrow("i-laptop", "Devices", "2 of 3") + mrow("i-sliders", "Plan and usage", "300 MB") +
+  mrow("i-sun", "Appearance and language", "System") + mrow("i-server", "AI assistants", "Off"));
+document.querySelectorAll(".menu-export").forEach(el => el.innerHTML = mrow("i-download", "Export my sources", "4 accounts"));
+document.querySelectorAll(".menu-end").forEach(el => {
+  const sel = el.dataset.sel === "del";
+  const tall = el.classList.contains("tall") ? ' style="height:55px"' : "";
+  el.innerHTML =
+    `<div class="mrow red"${tall}>${ic("i-logout")}<span>Log out of this computer</span></div>` +
+    `<div class="mrow red${sel ? " sel" : ""}"${tall}>${ic("i-trash")}<span>Delete my account</span><span class="v"></span>${chev}</div>`;
+});
+
+const erased = [
+  ["i-pages",  "Your documents",     "Their files, text and details, on the server and on your devices", "42 · 300 MB"],
+  ["i-folder", "Your folders",       "Health, Housing, Pets, Taxes, Work", "5"],
+  ["i-plug",   "Your sources",       "Their accounts and the passwords you saved for them", "4 accounts"],
+  ["i-laptop", "Your devices",       "This computer and Pixel 9 are signed out", "2"],
+  ["i-key",    "Your recovery kit",  "Created on Mar 14, 2026. It won’t open anything anymore", ""],
+  ["i-user",   "Your account",       "marie, on the Basic plan. Anyone can then take this username", ""],
+];
+const stays = [
+  "What you saved out of Fyde: downloaded documents, sources files, a printed kit",
+  "Your sources’ run reports, which were never linked to you",
+  "A device that’s offline keeps its copy until it next connects, then erases it",
+];
+
+function page(el) {
+  const st = el.dataset.state, wide = el.classList.contains("wide"), part = el.dataset.compact;
+  const top = `
+    <p class="${part ? "display" : "title"}">Delete my account</p>
+    <p class="body muted" style="margin-top:${part ? 12 : 6}px">Your vault is erased for good, on the server and on every device. No one can bring it back, not even with your recovery kit.</p>
+    <p class="section" style="margin-top:${wide ? 14 : 20}px;margin-bottom:8px">What will be erased</p>
+    <div class="group">${erased.map(([i, l, c, f]) =>
+      `<div class="erow"${wide ? ' style="min-height:52px;padding-top:6px;padding-bottom:6px"' : ""}><span class="tile">${ic(i)}</span><div class="grow"><p class="be">${l}</p><p class="cap">${c}</p></div>${f ? `<span class="fig">${f}</span>` : ""}</div>`).join("")}</div>`;
+  const keep = `
+    <div class="group" style="margin-top:12px;padding:12px 16px">
+      <p class="be" style="margin-bottom:6px">What isn’t erased</p>
+      ${stays.map(s => `<div class="li">${ic("i-info")}<span style="font:var(--t-caption);font-size:14px;line-height:20px">${s}</span></div>`).join("")}
+    </div>
+    <div class="note info" style="margin-top:12px">${ic("i-download")}<div class="grow"><span>Fyde can’t export your whole vault yet: save the documents you want to keep from their page first.</span>
+      <p class="link" style="margin-top:6px">Export my sources (4 accounts)</p></div></div>`;
+  const pw = st !== "empty" && st !== "wrong";
+  const field = `
+    <div class="field" style="margin-top:${wide ? 14 : 20}px"><label>Your Fyde password</label>
+      <div class="in${st === "wrong" ? " err" : st === "ready" ? " on" : ""}">${pw ? `<span class="dots">●●●●●●●●●●●●</span>` : st === "wrong" ? `<span class="caret"></span><span class="grow"></span>` : `<span class="grow"></span>`}${ic("i-eye", "s20")}</div>
+      ${st === "wrong" ? `<p class="help err">Wrong password. Nothing was erased.</p>` : `<p class="help">To check it’s you. It never leaves this device.</p>`}
+    </div>`;
+  const check = `<div class="check grow"><span class="cb${st === "empty" ? "" : " on"}">${st === "empty" ? "" : ic("i-check", "s16")}</span><span>I understand my vault is erased for good and can’t be recovered.</span></div>`;
+  const label = "Delete my account";
+  const btn = st === "empty" ? `<div class="btn dis${wide ? "" : " w"}">${label}</div>`
+    : st === "deleting" ? `<div class="btn d${wide ? "" : " w"}"><span class="spin"></span>Deleting…</div>`
+    : `<div class="btn d${wide ? "" : " w"}">${label}</div>`;
+  const bottom = field + (wide
+    ? `<div class="rowx" style="gap:24px;margin-top:12px">${check}${btn}</div>`
+    : `<div style="margin-top:14px">${check}</div><div style="margin-top:20px">${btn}</div>`);
+  el.innerHTML = part === "top" ? top : top + keep + bottom;
+}
+document.querySelectorAll(".page").forEach(page);
+</script>
+</body></html>

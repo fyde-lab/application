@@ -1,0 +1,61 @@
+/* Pieces of today's components for this proposal (values from ../../../kit/tokens.css). */
+.c { position: absolute; }
+.pane { position: absolute; background: var(--bg); }
+.rowx { display: flex; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+svg.ic.s16 { width: 16px; height: 16px; } svg.ic.s20 { width: 20px; height: 20px; }
+.title { font: var(--t-title); } .display { font: var(--t-display); }
+.section { font: var(--t-section); }
+.be { font: var(--t-body-emphasis); } .body { font: var(--t-body); }
+.cap { font: var(--t-caption); letter-spacing: var(--t-caption-ls); color: var(--muted); }
+.muted { color: var(--muted); }
+.link { color: var(--primary); font: var(--t-label); }
+.group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.mrow { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 57px; font: var(--t-body); }
+.mrow + .mrow { border-top: 1px solid var(--border); }
+.mrow .v { margin-left: auto; color: var(--muted); } .mrow span { white-space: nowrap; }
+.mrow svg.ic { width: 20px; height: 20px; color: #4a463e; flex: none; }
+.mrow svg.ch { color: var(--muted); }
+.mrow.sel { background: var(--sel); }
+.mrow.red, .mrow.red svg.ic { color: var(--err); }
+/* What's erased: one AppGroupRow per kind, glyph tile, label, caption, figure. */
+.erow { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 58px; }
+.erow + .erow { border-top: 1px solid var(--border); }
+.erow .tile { width: 36px; height: 36px; border-radius: var(--r-tile); display: grid; place-items: center; flex: none;
+              background: var(--errwash); color: var(--err); }
+.erow .tile svg { width: 20px; height: 20px; }
+.erow .fig { font: 500 13px/18px var(--mono); color: var(--text); white-space: nowrap; }
+.btn { height: 48px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center;
+       gap: 8px; font: var(--t-label); letter-spacing: var(--t-label-ls); padding: 0 24px; white-space: nowrap; }
+.btn.f { background: var(--primary); color: var(--onp); }
+.btn.o { border: 1px solid var(--bstrong); color: var(--text); }
+.btn.t { color: var(--primary); padding: 0 12px; }
+.btn.d { background: var(--err); color: var(--onerr); }
+.btn.dis { background: #E2E0DB; color: #AFAAA0; }
+.btn.w { width: 100%; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+.field > label { display: block; font: var(--t-body-emphasis); margin-bottom: 4px; }
+.in { height: 54px; border: 1px solid var(--bstrong); border-radius: var(--r-input); background: var(--surface);
+      display: flex; align-items: center; gap: 12px; padding: 0 16px; font: var(--t-body); }
+.in.on { border: 2px solid var(--primary); padding: 0 15px; }
+.in.err { border: 2px solid var(--err); padding: 0 15px; }
+.in .dots { letter-spacing: .22em; flex: 1; }
+.in svg { color: var(--muted); }
+.caret { width: 1.5px; height: 22px; background: var(--primary); }
+.help { font: var(--t-caption); color: var(--muted); margin-top: 4px; } .help.err { color: var(--err); }
+.cb { width: 20px; height: 20px; border: 2px solid var(--bstrong); border-radius: 2px; flex: none; display: grid; place-items: center; margin-top: 1px; }
+.cb.on { background: var(--primary); border-color: var(--primary); color: var(--onp); }
+.check { display: flex; gap: 12px; align-items: flex-start; font: var(--t-body); }
+.note { display: flex; gap: 8px; padding: 12px; border-radius: var(--r-note); font: var(--t-body); color: var(--text); }
+.note svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.note.info { background: var(--variant); } .note.info svg { color: var(--muted); }
+.note.ok { background: var(--pwash); } .note.ok svg { color: var(--ok); }
+.note.warn { background: var(--warnwash); } .note.warn svg { color: var(--warn); }
+.note.err { background: var(--errwash); } .note.err svg { color: var(--err); }
+.note b { font-weight: 600; }
+.li { display: flex; gap: 8px; align-items: flex-start; font: var(--t-body); }
+.li + .li { margin-top: 6px; }
+.li svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--muted); }
+.circ { width: 44px; height: 44px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border);
+        display: grid; place-items: center; color: var(--text); flex: none; }
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .6); }
