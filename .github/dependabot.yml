@@ -1,0 +1,40 @@
+# Weekly dependency updates, grouped so each ecosystem opens one PR for its
+# minor and patch bumps (majors still come one by one). There is no CI here:
+# build and test a Dependabot PR by hand before merging (see CLAUDE.md's
+# Commands, and `cargo deny check` in sdkBridge/rust).
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      gradle-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Must stay on the ONNX Runtime release fyde-sdk links on other targets
+      # (../sdk/CLAUDE.md, "ONNX Runtime"): patch releases only.
+      - dependency-name: com.microsoft.onnxruntime:onnxruntime-android
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Generates the Kotlin side of the bindings: it must match the `uniffi`
+      # crate pinned in sdkBridge/rust/Cargo.toml, so both move together by hand.
+      - dependency-name: ch.ubique.uniffi.plugin*
+      # Its version is read from sdkBridge/rust/Cargo.lock, never set here.
+      - dependency-name: org.rustls:rustls-platform-verifier
+
+  - package-ecosystem: cargo
+    directory: /sdkBridge/rust
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Bumped by hand to a commit of the sdk repo's master
+      # (`cargo update -p fyde-sdk`), never by version.
+      - dependency-name: fyde-sdk
+      - dependency-name: fyde-browser-wry
+      # Pinned `=` to the version the Gradle uniffi plugin generates for.
+      - dependency-name: uniffi

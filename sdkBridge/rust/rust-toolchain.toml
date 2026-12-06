@@ -1,0 +1,20 @@
+# The toolchain the bindings (and, through them, fyde-sdk) build with: the
+# same release as ../sdk's CI and this repo's shell.nix (rust-overlay's
+# "1.98.1"; bump all three together). rustup reads this file when the
+# uniffi Gradle plugin runs cargo here, and installs what's missing. Inside
+# shell.nix, cargo is the nix toolchain rather than rustup's proxy, so this
+# file is ignored there and shell.nix's own pin (and targets) apply.
+[toolchain]
+channel = "1.98.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+targets = [
+    # Android ABIs, as in shell.nix's androidTargets.
+    "aarch64-linux-android",
+    "armv7-linux-androideabi",
+    "i686-linux-android",
+    "x86_64-linux-android",
+    # iOS (built on macOS hosts only, see sdkBridge/build.gradle.kts).
+    "aarch64-apple-ios",
+    "aarch64-apple-ios-sim",
+]
