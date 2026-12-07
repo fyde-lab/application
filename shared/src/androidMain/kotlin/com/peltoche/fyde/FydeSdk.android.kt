@@ -288,9 +288,10 @@ actual object FydeSdk {
                 ?.let { FydeThumbnail(it.png, it.width.toInt(), it.height.toInt()) }
         }
 
-    actual suspend fun uploadDocument(path: String): Result<String> = withClient("uploadDocument") { client ->
-        client.uploadDocument(path)
-    }
+    actual suspend fun uploadDocument(path: String, folderId: String?, withinFolderId: String?): Result<String> =
+        withClient("uploadDocument") { client -> client.uploadDocument(path, folderId, withinFolderId) }
+
+    actual fun isSupportedDocument(name: String): Boolean = uniffi.fyde_sdk.isSupportedDocument(name)
 
     actual suspend fun moveDocument(id: String, folderId: String?): Result<Unit> = withClient("moveDocument") { client ->
         client.moveDocument(id, folderId)

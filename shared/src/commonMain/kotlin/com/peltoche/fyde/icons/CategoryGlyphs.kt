@@ -99,6 +99,11 @@ fun CalendarGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMut
 fun FolderGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) =
     PathGlyph(FolderPaths, modifier, tint, strokeWidth)
 
+/** Importing a folder (design proposal 002): the folder with an arrow up through it. */
+@Composable
+fun FolderUploadGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) =
+    PathGlyph(FolderUploadPaths, modifier, tint, strokeWidth)
+
 /** The Coffre destination: its folder grid. */
 @Composable
 fun GridGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) =
@@ -221,6 +226,8 @@ private val CalendarPaths = listOf(rect(4f, 5f, 16f, 15f, 2f), svg("M4 10h16M8.5
 private val FolderPaths = listOf(
     svg("M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"),
 )
+
+private val FolderUploadPaths = FolderPaths + listOf(svg("M12 17v-6"), svg("M9 14l3-3 3 3"))
 
 private val GridPaths = listOf(
     rect(4f, 4f, 6.5f, 6.5f, 1f),

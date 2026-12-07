@@ -26,6 +26,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -243,6 +244,10 @@ sealed interface VaultUiState {
         val deletion: DocumentDeletion? = null,
         val folderSheet: FolderSheetState? = null,
         val documentMove: DocumentMove? = null,
+        /** Import's menu (files, or a folder) is open. */
+        val importMenuOpen: Boolean = false,
+        /** The folder review sheet (proposal 002), while a picked or dropped folder waits for its Import. */
+        val folderImport: FolderImportReview? = null,
     ) : VaultUiState
 }
 
@@ -258,7 +263,6 @@ fun VaultScreen(
     state: VaultUiState,
     focus: VaultFocus,
     onFocusChange: (VaultFocus) -> Unit,
-    onUpload: () -> Unit,
     onSave: (FydeDocument) -> Unit,
     loadContent: suspend (FydeDocument) -> Result<ByteArray?>,
     onRetryLoad: () -> Unit,
@@ -267,6 +271,9 @@ fun VaultScreen(
     navigation: TopLevelNavigation,
     modifier: Modifier = Modifier,
     folderCallbacks: FolderCallbacks = FolderCallbacks(),
+    imports: ImportCallbacks = ImportCallbacks(),
+    /** Screenshots only: draws the drop overlay as if files were dragged over the window. */
+    previewDropping: Boolean = false,
     /** Reads a document's stored first page; `null` where previews aren't shown, so none is ever asked for. */
     loadThumbnail: (suspend (id: String) -> Result<FydeThumbnail?>)? = null,
 ) {
@@ -296,7 +303,19 @@ fun VaultScreen(
         LocalVaultDrag provides drag,
         LocalDocumentThumbnails provides thumbnails,
     ) {
-    VaultDragLayer(drag, modifier = modifier) {
+    // Files and folders dragged in from outside the app (desktop): over a
+    // folder card or sidebar row they'd go there, else to the open page's folder.
+    var dropPointer by remember { mutableStateOf<Offset?>(null) }
+    val loaded = state as? VaultUiState.Loaded
+    val canDrop = loaded?.serverReachable == true && loaded.folderImport == null
+    val pageFolder = (focus.page as? VaultPage.Folder)?.folderId
+    fun dropTargetAt(position: Offset): String? = drag?.targetAt(position)?.folderId ?: pageFolder
+    val dropModifier = Modifier.importDropTarget(
+        onHover = { dropPointer = it.takeIf { canDrop } },
+        onDrop = { dropped, position -> if (canDrop) imports.onDrop(dropped, dropTargetAt(position)) },
+    )
+    LaunchedEffect(drag, dropPointer) { drag?.externalPointer = dropPointer }
+    VaultDragLayer(drag, modifier = modifier.then(dropModifier)) {
     TopLevelScaffold(
         navigation = navigation.copy(
             // Re-selecting the tab from one of its pages returns home.
@@ -320,7 +339,7 @@ fun VaultScreen(
                 onAction = state.onRetry,
             )
             is VaultUiState.Loaded -> {
-                val vault = Vault(state, focus, onFocusChange, onUpload, onSave, loadContent, onRetryLoad, onDeletionChange, folderCallbacks)
+                val vault = Vault(state, focus, onFocusChange, imports, onSave, loadContent, onRetryLoad, onDeletionChange, folderCallbacks)
                 val wide = windowSizeClass == AppWindowSizeClass.Expanded
                 if (wide) {
                     WideVault(vault, pageModifier)
@@ -328,6 +347,7 @@ fun VaultScreen(
                     NarrowVault(vault, pageModifier)
                 }
                 FolderSheets(vault)
+                FolderImportSheet(vault)
                 MoveDocumentSheet(vault)
                 state.deletion?.let { deletion ->
                     DeleteDocumentDialog(
@@ -339,6 +359,14 @@ fun VaultScreen(
                     )
                 }
             }
+        }
+        // Over the content beside the sidebar, unless a folder card or row would take it.
+        val pointer = dropPointer
+        if (previewDropping || (pointer != null && drag?.targetAt(pointer)?.folderId == null)) {
+            ImportDropOverlay(
+                folderName = pageFolder?.let { folders[it]?.name },
+                modifier = Modifier.fillMaxSize().padding(contentPadding),
+            )
         }
     }
     }
@@ -358,7 +386,7 @@ internal class Vault(
     val state: VaultUiState.Loaded,
     val focus: VaultFocus,
     val onFocusChange: (VaultFocus) -> Unit,
-    val onUpload: () -> Unit,
+    val imports: ImportCallbacks,
     val onSave: (FydeDocument) -> Unit,
     val loadContent: suspend (FydeDocument) -> Result<ByteArray?>,
     val onRetryLoad: () -> Unit,
@@ -501,7 +529,8 @@ private fun RowScope.DocumentBesideList(vault: Vault, page: VaultPage, document:
 
 /**
  * Expanded's keyboard (design-system.md § Layout), on the open document,
- * else the open folder: ⇧⌘N a new folder (a subfolder of the open one),
+ * else the open folder: ⌘O imports files and ⇧⌘O a folder (into the open
+ * one), ⇧⌘N a new folder (a subfolder of the open one),
  * F2 renames the open folder, ⇧⌘M moves the document or folder (V9, D8),
  * ⌘⌫ or Delete deletes it (D2c, D9). Ctrl stands for ⌘ off macOS. The
  * area takes the focus as the page or document opens and again once a
@@ -512,7 +541,7 @@ private fun RowScope.DocumentBesideList(vault: Vault, page: VaultPage, document:
 private fun VaultShortcuts(vault: Vault, modifier: Modifier, content: @Composable (Modifier) -> Unit) {
     val focus = remember { FocusRequester() }
     val state = vault.state
-    val idle = state.deletion == null && state.folderSheet == null && state.documentMove == null
+    val idle = state.deletion == null && state.folderSheet == null && state.documentMove == null && state.folderImport == null
     val document = vault.focus.document
     val folderId = (vault.focus.page as? VaultPage.Folder)?.folderId
     val usesCommandKey = getPlatform().usesCommandKey
@@ -528,6 +557,8 @@ private fun VaultShortcuts(vault: Vault, modifier: Modifier, content: @Composabl
                 val command = if (usesCommandKey) event.isMetaPressed else event.isCtrlPressed
                 when {
                     command && event.isShiftPressed && event.key == Key.N -> vault.openFolderSheet(FolderSheet.Create(folderId))
+                    command && event.key == Key.O && vault.canUpload ->
+                        if (event.isShiftPressed) vault.imports.onPickFolder() else vault.imports.onPickFiles()
                     event.key == Key.F2 && document == null && folderId != null -> vault.openFolderSheet(FolderSheet.Edit(folderId))
                     command && event.isShiftPressed && event.key == Key.M -> when {
                         document != null -> vault.askMove(document)
@@ -579,13 +610,12 @@ private fun HomePage(vault: Vault) {
                 Spacer(Modifier.height(AppSpacing.space7))
                 DocumentRowSkeletons()
             }
-            home.folders.isEmpty() && home.latest.isEmpty() -> AppEmptyState(
+            home.folders.isEmpty() && home.latest.isEmpty() -> ImportEmptyState(
+                vault = vault,
                 modifier = Modifier.padding(top = AppSpacing.space9),
                 icon = { DocumentGlyph(modifier = Modifier.size(AppIconSize.xl), tint = AppColors.textMuted) },
                 title = stringResource(Res.string.no_documents_title),
                 description = stringResource(Res.string.no_documents_description),
-                actionLabel = stringResource(Res.string.vault_import).takeIf { vault.canUpload },
-                onAction = vault.onUpload.takeIf { vault.canUpload },
             )
             else -> {
                 SectionTitleWithAction(
@@ -670,27 +700,6 @@ internal fun SearchLauncher(
         AppCircleButton(onClick = { vault.openSearch(folder) }, contentDescription = label) {
             SearchGlyph(modifier = Modifier.size(AppIconSize.md), tint = AppColors.text)
         }
-    }
-}
-
-/** Import: a "+" circle on phones, a labelled button wider up. Paused while offline or uploading. */
-@Composable
-internal fun ImportAction(vault: Vault) {
-    if (LocalAppWindowSizeClass.current == AppWindowSizeClass.Compact) {
-        AppCircleButton(
-            onClick = vault.onUpload,
-            contentDescription = stringResource(Res.string.vault_add),
-            enabled = vault.canUpload,
-        ) {
-            PlusGlyph(modifier = Modifier.size(AppIconSize.md), tint = if (vault.canUpload) AppColors.text else AppColors.textMuted)
-        }
-    } else {
-        AppButton(
-            text = stringResource(Res.string.vault_import),
-            onClick = vault.onUpload,
-            enabled = vault.state.serverReachable,
-            leadingIcon = { PlusGlyph(modifier = Modifier.size(AppIconSize.sm), tint = AppColors.onPrimary) },
-        )
     }
 }
 

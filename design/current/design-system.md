@@ -221,7 +221,8 @@ Glyphs (default tint, stroke if not 1.6dp):
 | `ChevronLeftGlyph` | text | 1.6 | Back |
 | `StarGlyph` | textMuted | 1.5 | Favourite |
 | `DownloadGlyph` | textMuted | 1.6 | Download |
-| `UploadGlyph` | primary | 1.6 | Importing (the reduced import panel) |
+| `UploadGlyph` | primary | 1.6 | Importing (the reduced import panel, the drop overlay) |
+| `FolderUploadGlyph` | textMuted | 1.6 | Import's A folder… (proposal 002): `FolderGlyph` with an arrow up through it |
 | `MinimizeGlyph` | textMuted | 1.6 | Reduce a floating panel |
 | `MoreGlyph` | textMuted | dots r 1.6 | More actions |
 | `PlayGlyph` | textMuted | filled | Run |
@@ -239,7 +240,7 @@ Glyphs (default tint, stroke if not 1.6dp):
 | `KeyGlyph` | textMuted | 1.6 | The user's key; also a folder icon |
 | `PhoneGlyph` | textMuted | 1.6 | A phone session; also a folder icon |
 | `LaptopGlyph` | textMuted | 1.6 | A computer session |
-| `InfoGlyph` | textMuted | 1.6 | Info note |
+| `InfoGlyph` | textMuted | 1.6 | Info note; the import panel's files left out |
 | `AlertCircleGlyph` | error | 1.6 | A file that failed to import |
 | `PagesGlyph` | textMuted | 1.6 | Stacked pages |
 | `ShieldGlyph` | success | 1.6 | Sealed vault |
@@ -356,8 +357,9 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 | `AppSegmentedMeter` | N equal 4dp bars, the first `lit` coloured | `segments`, `lit`, `color` | `border` for unlit, radius `xs`, `space2` gaps |
 | `AppPlanQuota` | One row: plan label, one 16×6dp segment per allowed source (3dp apart, up to 10), "n / max" | At the limit: `tintOf(warning)` fill without border, label SemiBold, segments and count in `warning` | `surface` + 1dp `border`, radius 16dp, `space5`×`space4`; label `body`, count `data` Medium |
 | `AppSnackbarHost` | M3 snackbar | none | `surfaceElevated`, `text`, `primary` action, a muted close button on every snackbar, `AppShapes.dialog` (10dp) |
-| `ImportPanel` | The import panel (proposal 001): title ("3 remaining · 5 of 8 processed", a polite live region), the counts "Added 3 · Duplicates 1 · Errors 1" (label and figure never split), an `AppProgressBar`, then the files needing a look in a `surface` group that scrolls past `importPanelListMaxHeight` (272dp, about four rows): a 20dp mark (spinner in progress, `AlertTriangleGlyph` for a duplicate, `AlertCircleGlyph` for a failure), name (one line, ellipsis), line, optional Retry (`RepeatGlyph`) and Dismiss (`CloseGlyph`) icon buttons. Header: an optional text action (Stop / Resume), Reduce (`MinimizeGlyph`), optional Close | `ImportPanelCount` tones `Success` / `Warning` / `Error`; `ImportPanelRowKind` `InProgress` / `Duplicate` / `Failed` (its line in `error`) | `surfaceElevated`, `AppShapes.dialog` (10dp), 6dp shadow, `space5` padding; title `bodyEmphasis`, counts `caption` `textMuted` with SemiBold figures in `success` / `warning` / `error`; rows `rowHeightCompact` min, `space4` gaps; the caller sizes it (`importPanelWidth`, 400dp) |
+| `ImportPanel` | The import panel (proposals 001, 002): an optional `source` line above the title (16dp `FolderGlyph`, "Housing folder", `caption` `textMuted`), title ("3 remaining · 5 of 8 processed", a polite live region), the counts "Added 3 · Duplicates 1 · Errors 1" (label and figure never split), an `AppProgressBar`, then the files needing a look in a `surface` group that scrolls past `importPanelListMaxHeight` (272dp, about four rows): a 20dp mark (spinner in progress, `AlertTriangleGlyph` for a duplicate, `AlertCircleGlyph` for a failure), name (one line, ellipsis), line, optional Retry (`RepeatGlyph`) and Dismiss (`CloseGlyph`) icon buttons. Header: an optional text action (Stop / Resume), Reduce (`MinimizeGlyph`), optional Close | `ImportPanelCount` tones `Success` / `Warning` / `Error` / `Neutral` (Left out, its figure in `text`); `ImportPanelRowKind` `InProgress` / `Duplicate` / `Failed` (its line in `error`) / `LeftOut` (`InfoGlyph` in `textMuted`); a row's `folder` ("Energy › ", `textMuted`, before its name), text `action` (Show / Hide) and `details` (listed under it in `caption`) | `surfaceElevated`, `AppShapes.dialog` (10dp), 6dp shadow, `space5` padding; title `bodyEmphasis`, counts `caption` `textMuted` with SemiBold figures in `success` / `warning` / `error`; rows `rowHeightCompact` min, `space4` gaps; the caller sizes it (`importPanelWidth`, 400dp) |
 | `ImportButton` | The import panel reduced: a 56dp (`importButton`) circle with `UploadGlyph` (24dp, `primary`), a 3dp ring filling at its progress, and a count disc on its top-left; one button for screen readers | `progress` (`null`: no ring), `isError` (the disc in `error` / `onError`, else `primary` / `onPrimary`) | `surfaceElevated`, 6dp shadow; ring `primary` on `border`; disc min 22dp, `micro` SemiBold, ringed 2dp in `background` |
+| `ImportDropOverlay` | Files or folders dragged over the window (desktop, proposal 002): the content beside the sidebar outlined, a centred card with a 52dp tile holding `UploadGlyph` (24dp, `primary`), "Drop to import into Housing" (or "into your vault") and "Files and folders · only PDFs are added" | `folderName` | `space4` inset, `selectionSurface` wash at 86%, a 2dp dashed (6/4dp) `primary` outline at 10dp radius; card `surfaceElevated`, `AppShapes.dialog`, 6dp shadow; title `section`, line `caption` `textMuted` |
 | `RunStepper` | A vertical list of run stages: 44dp rows, a 22dp disc in a 28dp column, label, detail; optional progress bar under the current step | Disc states: `Done` (`success` + `onSuccess` check), `Current` (2dp `warning` ring), `Failed` (`error` + `onError` alert), `Stopped` (`surfaceElevated` + 1.5dp `borderStrong` ring + muted stop), `ToDo` (1.5dp `border` ring, label `textMuted`) | Label `bodyEmphasis`, detail `data` (`error` when failed), 12dp glyphs |
 | `SourceStatus` | A 12dp glyph and a one-line status, both in the state's colour | `Running` (spinner, `primary`), `Waiting` (clock, `warning`), `Failed` (alert, `error`), `UpToDate` (check, `success`), `Stopped` (stop, `textMuted`), `Queued` (clock, `textMuted`) | `caption` Medium, `space2` gap |
 
@@ -393,7 +395,7 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 | `AppBottomSheet` | A short contextual task | Compact (non-desktop): modal bottom sheet, top corners 10dp, opened fully, `space6` below. Medium/Expanded/desktop: centred panel up to 500dp, radius 10dp, `space6` vertical padding, scrolls; content brings its own horizontal padding | `surfaceElevated`, `text`, `sheetPanelMaxWidth` |
 | `AppDialog` | Confirm/cancel prompt: optional icon, title, text, extra content, actions | `destructive` (confirm filled `error`), `confirmLoading`, `focusDismiss`; actions stacked full width at Compact (confirm first, 4dp apart), right-aligned in a row above (8dp apart) | `surfaceElevated`, `AppShapes.dialog` (10dp), `space7` padding, 280–500dp wide; title `section`, text `body` `textMuted` |
 | `AppDropdownMenu` | A popover menu | none | `surfaceElevated`, `AppShapes.popover` (10dp), M3 default shadow |
-| `AppDropdownMenuItem` | One menu entry: optional 20dp leading icon, label, shortcut or trailing content | `destructive` (label and icon `error`), `shortcut` | Label `body`, shortcut `caption` `textMuted` |
+| `AppDropdownMenuItem` | One menu entry: optional 20dp leading icon, label (with `supportingText` under it in `caption` `textMuted`: Import's menu), shortcut or trailing content | `destructive` (label and icon `error`), `shortcut` | Label `body`, shortcut `caption` `textMuted` |
 
 ### layout
 
@@ -734,7 +736,9 @@ The English words the UI uses today, per `strings.xml`:
 | Documents with no folder | Unfiled | |
 | A document's place | folder › subfolder ("Housing › Energy") | "What the server sees" still says "categories" |
 | The plan | plan (Free, Basic, Administrator) | onboarding's limit note points to "Me › Plan and usage"; the tab is named Settings |
-| Adding a file by hand | Add to vault (phone circle), Import (button) | |
+| Adding a file by hand | Add to vault (phone circle), Import (button): Files… · A folder… | |
+| Where a picked folder's files go | Keep its folders · Let Fyde file them · All in one folder | |
+| A picked folder's files the SDK won't take | Left out ("11 files left out", "Only PDFs can be added") | |
 | A file already in the vault (`DuplicateDocument`) | Duplicate ("Duplicate: already in your vault") | similar document |
 | A source's question | "“Ameli” needs your input"; status "Waiting for your code" | |
 | A run's steps | Preparing · Signing in · Looking for documents · Downloading · Storing in the vault | |
@@ -812,13 +816,54 @@ How the app states what's protected, as built:
   `insecure-storage`. The screenshots render on the desktop platform, so their sheets are
   centred panels at all three sizes.
 
+### Importing files and folders
+
+Import (proposal 002) brings in files or a whole folder, into the open folder when there is one.
+
+- **The menu.** Import (the home's and a folder page's header, the phone's "+", the empty
+  states' button) opens an `AppDropdownMenu` (320dp): **Files…** "One or several PDFs" (the
+  platform's multi-select picker) and **A folder…** "Its PDFs, subfolders included"
+  (`FolderUploadGlyph`); at Expanded their shortcuts, ⌘O and ⇧⌘O (Ctrl off macOS), and on
+  desktop the note "You can also drop files and folders on the window." The header's menu is
+  `VaultUiState.Loaded.importMenuOpen`.
+- **Files** go straight to the import panel, filed automatically: across the vault from the home
+  or Unfiled, within the open folder (it and those below it) from a folder page.
+- **A folder** opens its review (`FolderImportSheet`, an `AppBottomSheet`; `FolderImportReview`
+  in `VaultUiState.Loaded`, its rules pure in `FolderImport.kt`): "Import “Housing”"; the folder
+  and "29 PDFs in 3 folders · 41 MB" ("Looking through Housing…" with a spinner while it's
+  listed); Include its n subfolders (on; hidden without any); an Info note "11 other files will
+  be left out: only PDFs can be added (8 JPG, 3 other)." (the SDK's rule,
+  `FydeSdk.isSupportedDocument`; hidden and system files aren't counted); a Warning note when the
+  PDFs are larger than what the plan has left; then WHERE THEY GO: **Keep its folders** (the
+  default: the picked folder made again in the vault's top level, or in the open folder, with
+  Change; a tree of each folder it fills with its count, tagged In your vault where a folder of
+  that name already is there, ignoring case and accents, else New folder; three levels, then
+  "+ n more folders"), **Let Fyde file them** (automatic filing, within the open folder when
+  there is one) and **All in one folder** (opens `FolderPicker`; a folder, never the top level).
+  The duplicates line, then Import n files (disabled with "No PDF in this folder").
+- **Dropping** (desktop): files or folders dragged over the vault draw `ImportDropOverlay` over
+  the content, or outline the folder card or sidebar row under the pointer (Unfiled excluded:
+  an upload can't be filed there exactly). Files dropped go to the panel within that folder;
+  each folder dropped opens its review in turn.
+- **Keep its folders' folders** are found or made just before the first upload into them (the
+  panel's row "Preparing its folders…"), each waited for until it syncs; a new top-level one gets
+  the appearance the review showed. If one can't be made, its files fail with the SDK's wording
+  and Retry tries again.
+- **Copy on demand.** Android and iOS copy each file of a picked folder into the cache only as
+  its upload starts, and delete it after; desktop reads it in place.
+- Files: `VaultImport.kt`, `FolderImport.kt`, `ImportSources.kt` (+ each platform's
+  `ImportSources.*.kt`), `ImportQueue.kt`, `App.kt` (`createImportFolders`).
+- Fixtures: `vault-import-menu`, `vault-folder-import-menu`, `vault-import-folder-review`,
+  `vault-import-folder-scanning`, `vault-import-folder-automatic`, `vault-folder-import-drop`,
+  `vault-import-folder`.
+
 ### Notes, snackbars, empty and loading states
 
 - **Notes** (`AppNote`: Info, Ok, Warning, Error; wash fill, icon, text) explain a condition next
   to what it concerns: the vault's offline note ("Offline: the server can't be reached. Uploading
   is paused until it's back."), a failed save, a page that couldn't load (with
   **Retry**), sign-in errors, the connect form's notes, the recovery kit's notes.
-- **The import panel** (`ImportPanelHost.kt`, `ImportQueue.kt`; proposal 001) shows imports
+- **The import panel** (`ImportPanelHost.kt`, `ImportQueue.kt`; proposals 001 and 002) shows imports
   while they run, in `TopLevelScaffold`'s floating action slot over every signed-in destination
   (above the bottom bar at Compact, full width less 16dp margins; 400dp, 32dp from the content's
   corner at Expanded and 24dp at Medium), so the snackbar stacks above it. Files picked through
@@ -831,7 +876,12 @@ How the app states what's protected, as built:
   Close is offered once nothing is in progress. Reduce (or the system back gesture) turns it into
   `ImportButton`: the files remaining while it runs, then, in `error`, those needing a look. All
   added: it closes itself and the snackbar confirms. Logging out or an expired session drops it.
-  Duplicates have no Open: the bindings can't give the existing document's id.
+  Duplicates have no Open: the bindings can't give the existing document's id. With a folder in
+  the batch (see § Importing files and folders), "Housing folder" (or "2 folders and 3 files")
+  sits above the title, rows name the folders a file sat in ("Energy › EDF_2025_11.pdf"), and the
+  files the review left out add "Left out 11" to the counts and one row, "11 files left out ·
+  Only PDFs can be added", with Show (their names under it) and Dismiss; it keeps the panel
+  open like any row needing a look.
 - **Snackbars** (one host above every screen, so they outlive the screen that raised them)
   confirm what finished: uploads, saves, moves, deletions, folder changes, runs ending (with
   Run again after a stop), a device disconnected, the password changed. Each closes on its own
@@ -1038,6 +1088,13 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `vault-import-reduced` | proposal 001 | The same import reduced: `ImportButton` with its ring at 5/8 and "3" in `primary` | `ImportPanelHost`, `ImportButton` |
 | `vault-import-done` | proposal 001 | Finished: "Done · 8 of 8 processed", "Added 4 · Duplicates 2 · Errors 2", Close; rows IMG_4087.jpg, Payslip_February.pdf (can't reach the server, with Retry), two duplicates | `ImportPanelHost`, `ImportPanel` |
 | `vault-import-done-reduced` | proposal 001 | The finished import reduced: no ring, "4" in `error` (the rows left) | `ImportPanelHost`, `ImportButton` |
+| `vault-import-menu` | proposal 002 | Import's menu open over the home: Files… "One or several PDFs" and A folder… "Its PDFs, subfolders included" (⌘O / Ctrl O and ⇧ at Expanded), and on desktop the drop note | `ImportAction` (`VaultImport.kt`) |
+| `vault-folder-import-menu` | proposal 002 | The same menu from the Housing folder page's Import | `ImportAction` (`VaultImport.kt`) |
+| `vault-import-folder-review` | proposal 002 | "Import “Housing”": "29 PDFs in 3 folders · 41 MB", Include its 2 subfolders, the note on the 11 files left out (8 JPG, 3 other), Keep its folders picked with its tree (Housing and Energy In your vault, Insurance New folder) in the vault's top level, the two other choices, Import 29 files | `FolderImportSheet` (`VaultImport.kt`) |
+| `vault-import-folder-scanning` | proposal 002 | The same while Housing is listed: "Looking through Housing…", a spinner, Import busy | `FolderImportSheet` (`VaultImport.kt`) |
+| `vault-import-folder-automatic` | proposal 002 | The review with Let Fyde file them picked | `FolderImportSheet` (`VaultImport.kt`) |
+| `vault-folder-import-drop` | proposal 002 | Files dragged over the Housing folder page: the dashed outline and "Drop to import into Housing" | `ImportDropOverlay` (`VaultImport.kt`) |
+| `vault-import-folder` | proposal 002 | The import panel importing the Housing folder: "Housing folder", "12 remaining · 17 of 29 processed", "Added 15 · Duplicates 1 · Errors 1 · Left out 11", rows Energy › EDF_2025_11.pdf in progress, a failure with Retry, Insurance's duplicate and "11 files left out" with Show | `ImportPanelHost`, `ImportPanel` |
 | `vault-failed` | — | The vault inside the shell when the SDK can't connect: "Can't reach the server", "The server can't be reached.", Retry | `VaultScreen`, `AppErrorState` (`VaultScreen.kt`) |
 | `already-running` | — | In place of every screen: "Fyde is already open", "Fyde is already open on this device.", Retry; no shell | `AlreadyRunningScreen` (`AlreadyRunningScreen.kt`) |
 
@@ -1109,10 +1166,14 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
 
 - `vault-home`: a folder card → `vault-folder`; a latest arrival → its document (V6, or D2 in
   the home's place at Expanded); search → `vault-search`; "+ New folder" → `vault-folder-new`;
-  Import (or "Add to vault") → the platform's file picker, then the import panel
-  (`vault-import`, over every destination until it's closed; Reduce → `vault-import-reduced`,
-  the button → back to the panel; finished with rows left → `vault-import-done`), or, when every
-  file was added, a snackbar.
+  Import (or "Add to vault") → its menu (`vault-import-menu`): Files… → the platform's file
+  picker, then the import panel (`vault-import`, over every destination until it's closed;
+  Reduce → `vault-import-reduced`, the button → back to the panel; finished with rows left →
+  `vault-import-done`), or, when every file was added, a snackbar; A folder… → the folder picker
+  → `vault-import-folder-review` (`vault-import-folder-scanning` while it's listed; Change and
+  All in one folder → the folder picker in its place, back → the review; Cancel → the page) →
+  Import → the panel (`vault-import-folder`). The same from a folder page (`vault-folder-import-menu`)
+  imports into that folder.
 - `vault-folder`: back → the parent folder's page, or home from the top level and Unfiled; a
   breadcrumb part → that folder; a subfolder → its page; a document → V6 below Expanded, D2
   beside the folder's list at Expanded (`vault-document`); "…" → `vault-folder-actions`, whose
@@ -1132,12 +1193,15 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
   → `vault-similar-selected`; Move → `vault-documents-move`; Delete → `vault-documents-delete`
   (`vault-documents-delete-failed` when some are refused).
 - **Keyboard at Expanded** (on the open document, else the open folder; Ctrl for ⌘ off macOS):
-  ⇧⌘N new folder (a subfolder of the open one), F2 rename the open folder, ⇧⌘M move (V9 or D8),
+  ⌘O import files and ⇧⌘O a folder (into the open one), ⇧⌘N new folder (a subfolder of the open one), F2 rename the open folder, ⇧⌘M move (V9 or D8),
   ⌘⌫ or Delete delete (D2c or D9). On desktop, Esc closes sheets and dialogs.
 - **Drag and drop at Expanded only**: document rows and cards, and folder cards, drag onto
   folder cards and sidebar rows (Unfiled takes documents only), outlined while they'd take the
   item; never onto where it already is, nor a folder into itself or below it. The outcome is a
   snackbar ("Document moved", "Folder moved", or the SDK's refusal).
+- **Dropping files from the system** (desktop, every size): over the vault →
+  `vault-folder-import-drop` (or a folder card or sidebar row outlined); files → the import
+  panel, a folder → `vault-import-folder-review`.
 
 ### Sources
 
@@ -1200,6 +1264,10 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
   screenshots while the words show.
 - **First pages** of documents show only where the SDK draws them (desktop, Android, iOS); the
   web build has no SDK and is a stub.
+- **Importing a folder**: desktop picks it with Swing's `JFileChooser` (AWT's dialog only picks
+  folders on macOS, where it's used), Android with `OpenDocumentTree`, iOS with the document
+  picker for folders. **Dropping** files and folders on the window is desktop's only, and so is
+  the menu's drop note.
 
 ## Not in the app
 

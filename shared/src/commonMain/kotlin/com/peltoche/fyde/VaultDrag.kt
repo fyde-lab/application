@@ -60,6 +60,20 @@ internal class VaultDrag(private val folders: () -> VaultFolders, private val on
         private set
     private val targets = mutableStateMapOf<Any, Pair<Rect, FolderChoice>>()
 
+    /**
+     * Where files dragged in from outside the app are (desktop's import by
+     * drop, design proposal 002), in root coordinates; `null` while none are.
+     */
+    var externalPointer by mutableStateOf<Offset?>(null)
+
+    /**
+     * The folder under [position] that dropped files would go into: a folder
+     * card or sidebar row, never À classer (an upload can't be filed there
+     * exactly); `null` over anything else.
+     */
+    fun targetAt(position: Offset): FolderChoice? =
+        targets.values.firstOrNull { (bounds, _) -> bounds.contains(position) }?.second?.takeIf { it.folderId != null }
+
     /** The target under the pointer, when [item] can go there. */
     val hovered: FolderChoice?
         get() {
@@ -136,7 +150,8 @@ internal fun Modifier.vaultDropTarget(choice: FolderChoice): Modifier {
     val drag = LocalVaultDrag.current ?: return this
     val key = remember { Any() }
     DisposableEffect(drag, key) { onDispose { drag.unregister(key) } }
-    val hovered = drag.item != null && drag.hovered == choice
+    val external = drag.externalPointer
+    val hovered = (drag.item != null && drag.hovered == choice) || (external != null && drag.targetAt(external) == choice)
     return onGloballyPositioned { drag.register(key, it.boundsInRoot(), choice) }
         .then(if (hovered) Modifier.border(2.dp, AppColors.primary, AppShapes.card) else Modifier)
 }

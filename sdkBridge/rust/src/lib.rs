@@ -88,6 +88,14 @@ impl FfiError {
     }
 }
 
+/// Whether [`FydeClient::upload_document`] accepts a file named `name` (by
+/// its extension), so an import can leave out what it can't add before
+/// uploading anything. Mirrors [`fyde_sdk::is_supported_document`].
+#[uniffi::export]
+pub fn is_supported_document(name: String) -> bool {
+    fyde_sdk::is_supported_document(Path::new(&name))
+}
+
 fn parse_uuid(id: &str) -> fyde_sdk::Result<Uuid> {
     Uuid::parse_str(id).with_context(|| format!("invalid id {id:?}"))
 }
@@ -1983,14 +1991,20 @@ impl FydeClient {
 
     /// Reads the local file at `path`, encrypts it and its metadata, then
     /// publishes it as a "created" changelog event, returning its generated
-    /// id. Mirrors [`fyde_sdk::DocumentsService::upload`].
-    pub async fn upload_document(&self, path: String) -> Result<String, FfiError> {
+    /// id. Filed into `folder_id` exactly when given, else guessed within
+    /// `within_folder_id` (that folder and those below it) when given, else
+    /// across the vault. Mirrors [`fyde_sdk::DocumentsService::upload`].
+    pub async fn upload_document(
+        &self,
+        path: String,
+        folder_id: Option<String>,
+        within_folder_id: Option<String>,
+    ) -> Result<String, FfiError> {
         self.localized(async {
-            let id = self
-                .inner
-                .documents()
-                .upload(UploadRequest::from_path(Path::new(&path)))
-                .await?;
+            let mut request = UploadRequest::from_path(Path::new(&path));
+            request.folder_id = folder_id.as_deref().map(parse_uuid).transpose()?;
+            request.within_folder_id = within_folder_id.as_deref().map(parse_uuid).transpose()?;
+            let id = self.inner.documents().upload(request).await?;
             Ok(id.to_string())
         })
         .await

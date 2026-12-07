@@ -84,7 +84,9 @@ actual object FydeSdk {
 
     actual suspend fun documentThumbnail(id: String): Result<FydeThumbnail?> = unsupported()
 
-    actual suspend fun uploadDocument(path: String): Result<String> = unsupported()
+    actual suspend fun uploadDocument(path: String, folderId: String?, withinFolderId: String?): Result<String> = unsupported()
+
+    actual fun isSupportedDocument(name: String): Boolean = false
 
     actual suspend fun moveDocument(id: String, folderId: String?): Result<Unit> = unsupported()
 

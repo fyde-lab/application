@@ -53,6 +53,12 @@ class VaultFolders(val all: List<FydeFolder> = emptyList()) {
 
     val topLevel: List<FydeFolder> get() = children(null)
 
+    /** The folder named [name] directly in [parentId], ignoring case and accents, as the vault orders them. */
+    fun childNamed(parentId: String?, name: String): FydeFolder? {
+        val key = collationKey(name.trim())
+        return children(parentId).firstOrNull { collationKey(it.name.trim()) == key }
+    }
+
     /**
      * The folder [id] and the folders above it, its top-level folder first;
      * empty for the root or a folder not synced here. Stops at a cycle,

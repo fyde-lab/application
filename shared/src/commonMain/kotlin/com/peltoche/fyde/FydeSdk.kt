@@ -1013,10 +1013,19 @@ expect object FydeSdk {
     /**
      * Reads the local file at [path], encrypts it and its metadata, then
      * publishes it as a "created" changelog event, returning its generated
-     * id. Mirrors [`crate::DocumentsService::upload`]; fails if
-     * [initialize] hasn't been called yet.
+     * id. Filed into [folderId] exactly when given, else guessed within
+     * [withinFolderId] (that folder and those below it) when given, else
+     * across the vault. Mirrors [`crate::DocumentsService::upload`]; fails
+     * if [initialize] hasn't been called yet.
      */
-    suspend fun uploadDocument(path: String): Result<String>
+    suspend fun uploadDocument(path: String, folderId: String? = null, withinFolderId: String? = null): Result<String>
+
+    /**
+     * Whether [uploadDocument] accepts a file named [name], judged by its
+     * extension: the SDK's rule, so an import leaves out what it can't add
+     * before uploading anything. Mirrors [`crate::is_supported_document`].
+     */
+    fun isSupportedDocument(name: String): Boolean
 
     /**
      * Moves the document [id] into [folderId] (`null` for the root, À

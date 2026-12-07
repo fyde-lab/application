@@ -297,6 +297,84 @@
         <item quantity="one">Import terminé : %1$d fichier à regarder</item>
         <item quantity="other">Import terminé : %1$d fichiers à regarder</item>
     </plurals>
+    <!-- Importer un dossier, déposer des fichiers (proposition 002). -->
+    <string name="import_source_folder">Dossier %1$s</string>
+    <plurals name="import_source_folders">
+        <item quantity="one">%1$d dossier</item>
+        <item quantity="other">%1$d dossiers</item>
+    </plurals>
+    <plurals name="import_source_files">
+        <item quantity="one">%1$d fichier</item>
+        <item quantity="other">%1$d fichiers</item>
+    </plurals>
+    <string name="import_source_both">%1$s et %2$s</string>
+    <string name="import_left_out">Laissés de côté</string>
+    <plurals name="import_left_out_row">
+        <item quantity="one">%1$d fichier laissé de côté</item>
+        <item quantity="other">%1$d fichiers laissés de côté</item>
+    </plurals>
+    <string name="import_left_out_line">Seuls les PDF peuvent être ajoutés</string>
+    <string name="import_left_out_show">Afficher</string>
+    <string name="import_left_out_hide">Masquer</string>
+    <string name="import_preparing_folders">Préparation de ses dossiers…</string>
+    <string name="import_menu_files">Fichiers…</string>
+    <string name="import_menu_files_detail">Un ou plusieurs PDF</string>
+    <string name="import_menu_folder">Un dossier…</string>
+    <string name="import_menu_folder_detail">Ses PDF, sous-dossiers compris</string>
+    <string name="import_menu_drop_hint">Vous pouvez aussi déposer des fichiers et des dossiers sur la fenêtre.</string>
+    <string name="import_drop_into">Déposez pour importer dans %1$s</string>
+    <string name="import_drop_vault">Déposez pour importer dans votre coffre</string>
+    <string name="import_drop_detail">Fichiers et dossiers · seuls les PDF sont ajoutés</string>
+    <string name="folder_import_title">Importer « %1$s »</string>
+    <string name="folder_import_scanning">Parcours de %1$s…</string>
+    <string name="folder_import_failed">Impossible de lire ce dossier.</string>
+    <plurals name="folder_import_pdfs">
+        <item quantity="one">%1$d PDF</item>
+        <item quantity="other">%1$d PDF</item>
+    </plurals>
+    <plurals name="folder_import_folders">
+        <item quantity="one">%1$d dossier</item>
+        <item quantity="other">%1$d dossiers</item>
+    </plurals>
+    <string name="folder_import_counts">%1$s dans %2$s · %3$s</string>
+    <plurals name="folder_import_include">
+        <item quantity="one">Inclure son sous-dossier</item>
+        <item quantity="other">Inclure ses %1$d sous-dossiers</item>
+    </plurals>
+    <plurals name="folder_import_left_out">
+        <item quantity="one">%1$d autre fichier sera laissé de côté : seuls les PDF peuvent être ajoutés (%2$s).</item>
+        <item quantity="other">%1$d autres fichiers seront laissés de côté : seuls les PDF peuvent être ajoutés (%2$s).</item>
+    </plurals>
+    <string name="folder_import_kind">%1$d %2$s</string>
+    <plurals name="folder_import_kind_other">
+        <item quantity="one">%1$d autre</item>
+        <item quantity="other">%1$d autres</item>
+    </plurals>
+    <string name="folder_import_none">Aucun PDF dans ce dossier</string>
+    <string name="folder_import_where">Où les ranger</string>
+    <string name="folder_import_keep">Garder ses dossiers</string>
+    <string name="folder_import_keep_detail">Un dossier du même nom est rempli, pas dupliqué.</string>
+    <string name="folder_import_keep_root">À la racine du coffre</string>
+    <string name="folder_import_keep_in">Dans %1$s</string>
+    <string name="folder_import_change">Changer</string>
+    <plurals name="folder_import_more_folders">
+        <item quantity="one">+ %1$d autre dossier</item>
+        <item quantity="other">+ %1$d autres dossiers</item>
+    </plurals>
+    <string name="folder_import_automatic">Laisser Fyde les ranger</string>
+    <string name="folder_import_automatic_detail">Chacun va là où sont déjà les documents qui lui ressemblent.</string>
+    <string name="folder_import_automatic_within">Chacun va là où sont déjà les documents qui lui ressemblent, dans %1$s.</string>
+    <string name="folder_import_one">Tout dans un dossier</string>
+    <string name="folder_import_one_detail">Choisissez le dossier ensuite.</string>
+    <string name="folder_import_duplicates_note">Les fichiers déjà dans votre coffre sont comptés comme doublons, pas ajoutés deux fois.</string>
+    <plurals name="folder_import_submit">
+        <item quantity="one">Importer %1$d fichier</item>
+        <item quantity="other">Importer %1$d fichiers</item>
+    </plurals>
+    <string name="folder_import_over_plan">Ces fichiers font environ %1$s et votre offre n’a plus que %2$s. Fyde arrêtera de les ajouter une fois pleine.</string>
+    <string name="folder_import_pick_parent">Où garder ses dossiers</string>
+    <string name="folder_import_pick_one">Choisir le dossier</string>
+    <string name="folder_import_pick_confirm">Choisir</string>
     <plurals name="uploads_succeeded">
         <item quantity="one">%1$d document importé</item>
         <item quantity="other">%1$d documents importés</item>

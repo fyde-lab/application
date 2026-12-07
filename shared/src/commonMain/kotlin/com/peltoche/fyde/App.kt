@@ -2,6 +2,7 @@ package com.peltoche.fyde
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.tooling.preview.Preview
 import com.peltoche.fyde.resources.Res
 import com.peltoche.fyde.resources.appearance_save_failed
@@ -46,6 +47,7 @@ import com.peltoche.fyde.resources.vault_load_failed
 import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.AppWindowSizeClassProvider
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
+import com.peltoche.fyde.resources.folder_import_failed
 import com.peltoche.fyde.theme.AppAppearance
 import com.peltoche.fyde.theme.AppTheme
 import com.peltoche.fyde.theme.AppThemeOption
@@ -347,7 +349,14 @@ private fun AppContent(
         onDispose { FydeSdk.setScraperHandler(null) }
     }
     // App-lifetime too: imports go on (and the panel stays) across destinations.
-    val importQueue = remember { ImportQueue(scope, snackbarHostState, upload = { FydeSdk.uploadDocument(it) }) }
+    val importQueue = remember {
+        ImportQueue(
+            scope,
+            snackbarHostState,
+            upload = { path, destination -> FydeSdk.uploadDocument(path, destination.folderId, destination.withinFolderId) },
+            createFolders = ::createImportFolders,
+        )
+    }
     // Logging out or an expired session wipes this device's account: what's
     // queued, and the upload in progress, go with it.
     LaunchedEffect(screen.isSignedOut) {
@@ -1617,13 +1626,60 @@ private fun VaultContainer(
         loadError = getString(message, error.userMessage())
     }
 
-    // Picks one or more local files and hands them to the app's ImportQueue,
+    // Picks local files or a folder and hands them to the app's ImportQueue,
     // which uploads them one at a time and shows how far it got in the
     // import panel. No manual refresh is needed: each upload publishes a
     // "created" changelog event, which the initialize() callback below is
     // already listening for and will reload the vault in response to.
+    // Files picked from a folder page go within that folder (proposal 002).
     val importQueue = LocalImportQueue.current
-    val pickDocuments = rememberDocumentPicker { paths -> importQueue?.add(paths) }
+    var importMenuOpen by remember { mutableStateOf(false) }
+    var folderImport by remember { mutableStateOf<FolderImportReview?>(null) }
+    // Folders dropped together, each reviewed in turn, with where they were dropped.
+    val droppedFolders = remember { mutableStateListOf<Pair<PickedFolder, String?>>() }
+    fun pageFolderId(): String? = (focus.page as? VaultPage.Folder)?.folderId
+    val pickDocuments = rememberDocumentPicker { paths ->
+        importQueue?.addFiles(paths.map(::LocalImportSource), ImportTarget.Within(pageFolderId()))
+    }
+    // What the plan has left, for the review's warning; `null` without a limit or if it can't say.
+    fun fetchRoom(name: String) {
+        scope.launch {
+            val usage = FydeSdk.getUsage().getOrNull() ?: return@launch
+            if (usage.maxSize <= 0) return@launch
+            val room = (usage.maxSize - usage.totalSize).coerceAtLeast(0)
+            folderImport = folderImport?.takeIf { it.folderName == name }?.copy(roomBytes = room) ?: folderImport
+        }
+    }
+    fun review(folder: PickedFolder, destination: String?) {
+        folderImport = FolderImportReview(folderName = folder.name, folder = folder, destination = destination)
+        fetchRoom(folder.name)
+    }
+    fun reviewNextDrop() {
+        if (folderImport != null || droppedFolders.isEmpty()) return
+        val (folder, destination) = droppedFolders.removeAt(0)
+        review(folder, destination)
+    }
+    val pickFolder = rememberFolderPicker(
+        onScanning = { name ->
+            folderImport = FolderImportReview(folderName = name, destination = pageFolderId())
+            fetchRoom(name)
+        },
+        onPicked = { picked ->
+            val scanning = folderImport?.takeIf { it.folder == null }
+            when {
+                picked != null -> {
+                    folderImport = scanning?.copy(folderName = picked.name, folder = picked)
+                        ?: FolderImportReview(folderName = picked.name, folder = picked, destination = pageFolderId())
+                    if (scanning == null) fetchRoom(picked.name)
+                }
+                // Picked, then couldn't be read; a cancelled picker never got that far.
+                scanning != null -> scope.launch {
+                    folderImport = null
+                    notice = getString(Res.string.folder_import_failed)
+                }
+            }
+        },
+    )
 
     val saveDocument = rememberDocumentSaver { fileName, saved ->
         if (saved == null) return@rememberDocumentSaver
@@ -1783,6 +1839,8 @@ private fun VaultContainer(
                 deletion = deletion,
                 folderSheet = folderSheet,
                 documentMove = documentMove,
+                importMenuOpen = importMenuOpen,
+                folderImport = folderImport,
             )
         },
         focus = focus,
@@ -1790,7 +1848,26 @@ private fun VaultContainer(
             focus = it
             notice = null
         },
-        onUpload = pickDocuments,
+        imports = ImportCallbacks(
+            onMenuOpenChange = { importMenuOpen = it },
+            onPickFiles = pickDocuments,
+            onPickFolder = pickFolder,
+            onReviewChange = {
+                folderImport = it
+                reviewNextDrop()
+            },
+            onImportFolder = { review, summary ->
+                importQueue?.addFolder(review.folderName, summary.imported, summary.leftOut, review.option, review.newAppearance)
+                folderImport = null
+                reviewNextDrop()
+            },
+            onDrop = { dropped, destination ->
+                importQueue?.addFiles(dropped.files, ImportTarget.Within(destination))
+                droppedFolders += dropped.folders.map { it to destination }
+                reviewNextDrop()
+            },
+            isSupported = FydeSdk::isSupportedDocument,
+        ),
         // Listings carry no content: fetch it right before saving.
         onSave = { document ->
             notice = null
@@ -2168,6 +2245,29 @@ private fun SourcesTabContainer(
         onOpenPlan = onOpenPlan,
         navigation = navigation,
     )
+}
+
+/**
+ * Finds or makes [plan]'s folders (Keep its folders, design proposal 002),
+ * each parent before the folders in it: the folder of that name already in
+ * its parent (ignoring case and accents), else a new one, waited for until
+ * it syncs, since an upload refuses a folder the SDK doesn't know yet. A new
+ * top-level folder gets [FolderPlan.appearance].
+ */
+private suspend fun createImportFolders(plan: FolderPlan): Result<Map<List<String>, String>> = runCatching {
+    val folders = VaultFolders(FydeSdk.listFolders().getOrThrow())
+    val ids = mutableMapOf<List<String>, String>()
+    for (path in plan.paths) {
+        val parentId = if (path.size == 1) plan.parentId else ids.getValue(path.dropLast(1))
+        val existing = folders.childNamed(parentId, path.last())
+        ids[path] = existing?.id ?: run {
+            val appearance = if (parentId == null) plan.appearance ?: randomNewAppearance() else null
+            val created = FydeSdk.createFolder(parentId, path.last(), appearance).getOrThrow()
+            awaitFolderSynced(created.id)
+            created.id
+        }
+    }
+    ids
 }
 
 /**

@@ -329,12 +329,11 @@ private fun FolderDocuments(
             Spacer(Modifier.height(AppSpacing.space7))
             DocumentRowSkeletons()
         }
-        contents.count == 0L && contents.subfolders.isEmpty() -> AppEmptyState(
+        contents.count == 0L && contents.subfolders.isEmpty() -> ImportEmptyState(
+            vault = vault,
             modifier = Modifier.padding(top = AppSpacing.space9),
             title = stringResource(Res.string.vault_folder_empty_title),
             description = stringResource(Res.string.vault_folder_empty_description),
-            actionLabel = stringResource(Res.string.vault_import).takeIf { vault.canUpload },
-            onAction = vault.onUpload.takeIf { vault.canUpload },
         )
         contents.count == 0L -> Unit
         else -> {
