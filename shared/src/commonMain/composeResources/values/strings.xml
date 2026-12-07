@@ -297,6 +297,84 @@
         <item quantity="one">Import finished: %1$d file needs a look</item>
         <item quantity="other">Import finished: %1$d files need a look</item>
     </plurals>
+    <!-- Importing a folder, dropping files (design proposal 002). -->
+    <string name="import_source_folder">%1$s folder</string>
+    <plurals name="import_source_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="import_source_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="import_source_both">%1$s and %2$s</string>
+    <string name="import_left_out">Left out</string>
+    <plurals name="import_left_out_row">
+        <item quantity="one">%1$d file left out</item>
+        <item quantity="other">%1$d files left out</item>
+    </plurals>
+    <string name="import_left_out_line">Only PDFs can be added</string>
+    <string name="import_left_out_show">Show</string>
+    <string name="import_left_out_hide">Hide</string>
+    <string name="import_preparing_folders">Preparing its folders…</string>
+    <string name="import_menu_files">Files…</string>
+    <string name="import_menu_files_detail">One or several PDFs</string>
+    <string name="import_menu_folder">A folder…</string>
+    <string name="import_menu_folder_detail">Its PDFs, subfolders included</string>
+    <string name="import_menu_drop_hint">You can also drop files and folders on the window.</string>
+    <string name="import_drop_into">Drop to import into %1$s</string>
+    <string name="import_drop_vault">Drop to import into your vault</string>
+    <string name="import_drop_detail">Files and folders · only PDFs are added</string>
+    <string name="folder_import_title">Import “%1$s”</string>
+    <string name="folder_import_scanning">Looking through %1$s…</string>
+    <string name="folder_import_failed">Couldn’t read this folder.</string>
+    <plurals name="folder_import_pdfs">
+        <item quantity="one">%1$d PDF</item>
+        <item quantity="other">%1$d PDFs</item>
+    </plurals>
+    <plurals name="folder_import_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <string name="folder_import_counts">%1$s in %2$s · %3$s</string>
+    <plurals name="folder_import_include">
+        <item quantity="one">Include its subfolder</item>
+        <item quantity="other">Include its %1$d subfolders</item>
+    </plurals>
+    <plurals name="folder_import_left_out">
+        <item quantity="one">%1$d other file will be left out: only PDFs can be added (%2$s).</item>
+        <item quantity="other">%1$d other files will be left out: only PDFs can be added (%2$s).</item>
+    </plurals>
+    <string name="folder_import_kind">%1$d %2$s</string>
+    <plurals name="folder_import_kind_other">
+        <item quantity="one">%1$d other</item>
+        <item quantity="other">%1$d other</item>
+    </plurals>
+    <string name="folder_import_none">No PDF in this folder</string>
+    <string name="folder_import_where">Where they go</string>
+    <string name="folder_import_keep">Keep its folders</string>
+    <string name="folder_import_keep_detail">Folders with the same name are filled, not duplicated.</string>
+    <string name="folder_import_keep_root">In the vault’s top level</string>
+    <string name="folder_import_keep_in">In %1$s</string>
+    <string name="folder_import_change">Change</string>
+    <plurals name="folder_import_more_folders">
+        <item quantity="one">+ %1$d more folder</item>
+        <item quantity="other">+ %1$d more folders</item>
+    </plurals>
+    <string name="folder_import_automatic">Let Fyde file them</string>
+    <string name="folder_import_automatic_detail">Each one goes where documents like it already are.</string>
+    <string name="folder_import_automatic_within">Each one goes where documents like it already are, within %1$s.</string>
+    <string name="folder_import_one">All in one folder</string>
+    <string name="folder_import_one_detail">Choose the folder next.</string>
+    <string name="folder_import_duplicates_note">Files already in your vault are counted as duplicates, not added twice.</string>
+    <plurals name="folder_import_submit">
+        <item quantity="one">Import %1$d file</item>
+        <item quantity="other">Import %1$d files</item>
+    </plurals>
+    <string name="folder_import_over_plan">These files are about %1$s and your plan has %2$s left. Fyde will stop adding them once it’s full.</string>
+    <string name="folder_import_pick_parent">Where to keep its folders</string>
+    <string name="folder_import_pick_one">Choose the folder</string>
+    <string name="folder_import_pick_confirm">Choose</string>
     <plurals name="uploads_succeeded">
         <item quantity="one">Uploaded %1$d document</item>
         <item quantity="other">Uploaded %1$d documents</item>

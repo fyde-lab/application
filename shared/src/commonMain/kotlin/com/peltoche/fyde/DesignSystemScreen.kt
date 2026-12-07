@@ -736,7 +736,33 @@ private fun FeedbackSection() {
                     onClose = {},
                     modifier = Modifier.widthIn(max = AppDimensions.importPanelWidth),
                 )
+                ImportPanel(
+                    source = "Housing folder",
+                    title = "12 remaining · 17 of 29 processed",
+                    counts = counts(15, 1, 1) + ImportPanelCount("Left out", 11, ImportPanelTone.Neutral),
+                    progress = 17f / 29,
+                    rows = listOf(
+                        ImportPanelRow(4, "EDF_2025_11.pdf", "Encrypting and filing…", ImportPanelRowKind.InProgress, folder = "Energy"),
+                        ImportPanelRow(
+                            key = 5,
+                            name = "11 files left out",
+                            line = "Only PDFs can be added",
+                            kind = ImportPanelRowKind.LeftOut,
+                            action = ImportPanelAction("Show") {},
+                            onDismiss = {},
+                        ),
+                    ),
+                    reduceDescription = "Reduce",
+                    onReduce = {},
+                    retryDescription = "Retry",
+                    dismissDescription = "Dismiss",
+                    action = ImportPanelAction("Stop") {},
+                    modifier = Modifier.widthIn(max = AppDimensions.importPanelWidth),
+                )
             }
+        }
+        CatalogueRow("ImportDropOverlay — files dragged over the window") {
+            ImportDropOverlay(folderName = "Housing", modifier = Modifier.fillMaxWidth().height(240.dp))
         }
         CatalogueRow("ImportButton — importing / finished with files to look at") {
             Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.space7), modifier = Modifier.padding(AppSpacing.space3)) {

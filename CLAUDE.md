@@ -151,6 +151,17 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   the item; never where it already is, a folder never into itself or below it, À classer takes
   documents only. A drop publishes through `FolderCallbacks.onDropDocument`/`onDropFolder`, its
   outcome a snackbar.
+  Importing (proposal 002, `VaultImport.kt`): Import (and the phone's "+", the empty states)
+  opens a menu, Files… or A folder… (⌘O / ⇧⌘O at Expanded). Files go to the `ImportQueue`
+  filed automatically, within the open folder from a folder page (`FydeSdk.uploadDocument`'s
+  `withinFolderId`). A folder (`rememberFolderPicker`, or dropped on the window on desktop,
+  `Modifier.importDropTarget`) opens its review (`FolderImportSheet`, rules pure in
+  `FolderImport.kt`, tested in `FolderImportTest`): what's imported or left out follows
+  `FydeSdk.isSupportedDocument` (the SDK's rule, never an extension check here), then Keep its
+  folders (an `ImportTarget.Planned`: `App.kt`'s `createImportFolders` finds each folder by
+  name or makes it, waiting for it to sync, before the first upload into it), Let Fyde file
+  them or All in one folder (`folderId`). Pickers return `ImportSource`s, which Android and
+  iOS copy into the cache only as each upload starts (`open`/`release`).
   Moving a document (V9, `MoveDocumentSheet`, a `DocumentMove` in `VaultUiState.Loaded`): from
   V8's Déplacer, D2's Déplacer button and "…"/right-click menu, and the filing card under the
   pass ("Rangé dans <path>" · Modifier, or "Dans À classer" · Ranger; no C'est bon, nothing

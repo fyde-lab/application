@@ -51,6 +51,8 @@ import com.peltoche.fyde.components.content.AppDivider
 import com.peltoche.fyde.icons.AlertCircleGlyph
 import com.peltoche.fyde.icons.AlertTriangleGlyph
 import com.peltoche.fyde.icons.CloseGlyph
+import com.peltoche.fyde.icons.FolderGlyph
+import com.peltoche.fyde.icons.InfoGlyph
 import com.peltoche.fyde.icons.MinimizeGlyph
 import com.peltoche.fyde.icons.RepeatGlyph
 import com.peltoche.fyde.icons.UploadGlyph
@@ -61,20 +63,22 @@ import com.peltoche.fyde.theme.AppShapes
 import com.peltoche.fyde.theme.AppSpacing
 import com.peltoche.fyde.theme.AppTypography
 
-/** The colour an [ImportPanelCount]'s figure is drawn in. */
-enum class ImportPanelTone { Success, Warning, Error }
+/** The colour an [ImportPanelCount]'s figure is drawn in: [Neutral] (`text`) for what isn't an outcome, the files left out. */
+enum class ImportPanelTone { Success, Warning, Error, Neutral }
 
 /** One of the import panel's outcomes ("Added 3"): its [label] carries the meaning, the [tone] colours [value]. */
 @Immutable
 data class ImportPanelCount(val label: String, val value: Int, val tone: ImportPanelTone)
 
 /** What an [ImportPanelRow] stands for, which picks its mark and its line's colour. */
-enum class ImportPanelRowKind { InProgress, Duplicate, Failed }
+enum class ImportPanelRowKind { InProgress, Duplicate, Failed, LeftOut }
 
 /**
- * One file in the import panel's list: [name], the [line] under it (what's
- * happening, or the SDK's wording), and the actions it offers, each left
- * out when `null`.
+ * One file in the import panel's list: [name] (after [folder], the folders
+ * it sat in, in `textMuted`), the [line] under it (what's happening, or the
+ * SDK's wording), and the actions it offers, each left out when `null`:
+ * a text [action] (the files left out's Show), Retry and Dismiss. [details]
+ * are listed under it, scrolling with the rest (the files left out, shown).
  */
 @Immutable
 data class ImportPanelRow(
@@ -82,8 +86,11 @@ data class ImportPanelRow(
     val name: String,
     val line: String,
     val kind: ImportPanelRowKind,
+    val folder: String? = null,
+    val action: ImportPanelAction? = null,
     val onRetry: (() -> Unit)? = null,
     val onDismiss: (() -> Unit)? = null,
+    val details: List<String> = emptyList(),
 )
 
 /** A text action in the import panel's header: Stop while importing, Resume once stopped. */
@@ -91,12 +98,14 @@ data class ImportPanelRow(
 data class ImportPanelAction(val label: String, val onClick: () -> Unit)
 
 /**
- * The import panel (design proposal 001): [title] ("3 remaining · 5 of 8
- * processed", announced as it changes), the [counts] under it, a progress
- * bar at [progress], then the [rows] needing a look in a group that scrolls
- * past about four rows. Its header holds [action], Reduce ([onReduce]) and,
- * when given, Close ([onClose]). `surfaceElevated` at `AppShapes.dialog`
- * with the snackbar's elevation; the caller sizes and places it.
+ * The import panel (design proposals 001 and 002): what it imports
+ * ([source], "Housing folder", above the title when given), [title] ("3
+ * remaining · 5 of 8 processed", announced as it changes), the [counts]
+ * under it, a progress bar at [progress], then the [rows] needing a look in
+ * a group that scrolls past about four rows. Its header holds [action],
+ * Reduce ([onReduce]) and, when given, Close ([onClose]). `surfaceElevated`
+ * at `AppShapes.dialog` with the snackbar's elevation; the caller sizes and
+ * places it.
  */
 @Composable
 fun ImportPanel(
@@ -112,6 +121,7 @@ fun ImportPanel(
     action: ImportPanelAction? = null,
     closeDescription: String? = null,
     onClose: (() -> Unit)? = null,
+    source: String? = null,
 ) {
     Surface(
         modifier = modifier,
@@ -123,6 +133,7 @@ fun ImportPanel(
         Column(modifier = Modifier.padding(AppSpacing.space5)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f).padding(end = AppSpacing.space3)) {
+                    source?.let { ImportSourceLine(it) }
                     Text(
                         text = title,
                         style = AppTypography.bodyEmphasis,
@@ -175,6 +186,7 @@ private fun ImportCounts(counts: List<ImportPanelCount>) {
         ImportPanelTone.Success to AppColors.success,
         ImportPanelTone.Warning to AppColors.warning,
         ImportPanelTone.Error to AppColors.error,
+        ImportPanelTone.Neutral to AppColors.text,
     )
     val text = buildAnnotatedString {
         counts.forEachIndexed { i, count ->
@@ -196,6 +208,38 @@ private fun ImportCounts(counts: List<ImportPanelCount>) {
 
 @Composable
 private fun ImportRow(row: ImportPanelRow, retryDescription: String, dismissDescription: String) {
+    ImportRowLine(row, retryDescription, dismissDescription)
+    if (row.details.isNotEmpty()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(
+                start = AppSpacing.space4 + AppIconSize.md + AppSpacing.space4,
+                end = AppSpacing.space4,
+                bottom = AppSpacing.space3,
+            ),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.space1),
+        ) {
+            row.details.forEach { detail ->
+                Text(text = detail, style = AppTypography.caption, color = AppColors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** "Housing folder": what the batch imports, with a folder glyph, above the panel's title. */
+@Composable
+private fun ImportSourceLine(source: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.space2),
+        modifier = Modifier.padding(bottom = AppSpacing.space1),
+    ) {
+        FolderGlyph(modifier = Modifier.size(AppIconSize.sm), tint = AppColors.textMuted)
+        Text(text = source, style = AppTypography.caption, color = AppColors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun ImportRowLine(row: ImportPanelRow, retryDescription: String, dismissDescription: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -214,11 +258,17 @@ private fun ImportRow(row: ImportPanelRow, retryDescription: String, dismissDesc
                 )
                 ImportPanelRowKind.Duplicate -> AlertTriangleGlyph(modifier = Modifier.fillMaxSize(), tint = AppColors.warning)
                 ImportPanelRowKind.Failed -> AlertCircleGlyph(modifier = Modifier.fillMaxSize(), tint = AppColors.error)
+                ImportPanelRowKind.LeftOut -> InfoGlyph(modifier = Modifier.fillMaxSize(), tint = AppColors.textMuted)
             }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = row.name,
+                text = buildAnnotatedString {
+                    row.folder?.let { folder ->
+                        withStyle(SpanStyle(color = AppColors.textMuted, fontWeight = FontWeight.Normal)) { append(folder + FOLDER_SEPARATOR) }
+                    }
+                    append(row.name)
+                },
                 style = AppTypography.bodyEmphasis,
                 color = AppColors.text,
                 maxLines = 1,
@@ -230,6 +280,7 @@ private fun ImportRow(row: ImportPanelRow, retryDescription: String, dismissDesc
                 color = if (row.kind == ImportPanelRowKind.Failed) AppColors.error else AppColors.textMuted,
             )
         }
+        row.action?.let { AppTextButton(text = it.label, onClick = it.onClick) }
         row.onRetry?.let { onRetry ->
             AppIconButton(onClick = onRetry, contentDescription = retryDescription) {
                 RepeatGlyph(modifier = Modifier.size(AppIconSize.md), tint = AppColors.textMuted)
@@ -322,3 +373,6 @@ private fun CountBadge(count: Int, fill: Color, ink: Color, modifier: Modifier =
 }
 
 private const val NO_BREAK_SPACE = '\u00A0'
+
+/** Between a row's folders and its name, as the vault's paths read. */
+private const val FOLDER_SEPARATOR = " › "

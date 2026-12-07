@@ -188,6 +188,40 @@ internal object ScreenshotFixtures {
             importFile(7, "Water_bill_February.pdf", ImportFileState.Duplicate),
         ),
     )
+    /** A "Housing" folder on disk: PDFs at its top, in Energy/ and Insurance/, and the photos and documents an import leaves out. */
+    private val housingOnDisk: PickedFolder by lazy {
+        fun file(name: String, vararg folders: String, size: Long = 1_450_000) =
+            LocalImportSource("/home/pierre/Documents/Housing/${(folders.toList() + name).joinToString("/")}", folders.toList(), size)
+        val files = List(6) { file("Rent_receipt_2025_${it + 1}.pdf") } +
+            List(14) { file("EDF_2025_${(it % 12 + 1).toString().padStart(2, '0')}${if (it >= 12) "_b" else ""}.pdf", "Energy") } +
+            List(9) { file("Home_policy_${2017 + it}.pdf", "Insurance") } +
+            List(8) { file("IMG_${4080 + it}.jpg", "Insurance") } +
+            listOf(file("Inventory.docx"), file("Notes.txt"), file("Floor_plan.odg"))
+        pickedFolderOf("Housing", files)
+    }
+    private val isPdf: (String) -> Boolean = { it.endsWith(".pdf", ignoreCase = true) }
+    private val folderReview = FolderImportReview(
+        folderName = "Housing",
+        folder = housingOnDisk,
+        newAppearance = FydeFolderAppearance(FydeFolderColor.SAND, FydeFolderIcon.FOLDER),
+    )
+    private val importFolderRunning: ImportBatch by lazy {
+        val pdfs = housingOnDisk.files.filter { isPdf(it.name) }
+        val leftOut = housingOnDisk.files.filterNot { isPdf(it.name) }
+        // 29 PDFs: 15 added, one failed, one in progress (Energy's), one of Insurance's a duplicate, the rest queued.
+        fun stateAt(i: Int): ImportFileState = when {
+            i < 15 -> ImportFileState.Added
+            i == 15 -> ImportFileState.Failed("Couldn't connect to the server. Check your internet connection.", retryable = true)
+            i == 16 -> ImportFileState.Importing
+            i == 20 -> ImportFileState.Duplicate
+            else -> ImportFileState.Queued
+        }
+        val queued = ImportBatch().addingFolder("Housing", pdfs, leftOut, FolderImportOption.KeepFolders(null), firstId = 0, planId = 0)
+        queued.copy(
+            files = queued.files.mapIndexed { i, file -> file.copy(state = stateAt(i)) },
+            plans = queued.plans.map { it.copy(state = FolderPlanState.Ready(emptyMap())) },
+        )
+    }
     private val creationSources = listOf(
         VaultSource("EDF", VaultSourceState.Connected),
         VaultSource("Ameli", VaultSourceState.Current),
@@ -339,6 +373,17 @@ internal object ScreenshotFixtures {
         shot("vault-import-reduced") { importing(importRunning, expanded = false) },
         shot("vault-import-done") { importing(importDone, expanded = true) },
         shot("vault-import-done-reduced") { importing(importDone, expanded = false) },
+        shot("vault-import-menu") { vault(vaultLoaded.copy(importMenuOpen = true), VaultFocus()) },
+        shot("vault-folder-import-menu") { vault(vaultLoaded.copy(importMenuOpen = true), VaultFocus(page = housingPage)) },
+        shot("vault-import-folder-review") { vault(vaultLoaded.copy(folderImport = folderReview), VaultFocus()) },
+        shot("vault-import-folder-scanning") {
+            vault(vaultLoaded.copy(folderImport = folderReview.copy(folder = null)), VaultFocus())
+        },
+        shot("vault-import-folder-automatic") {
+            vault(vaultLoaded.copy(folderImport = folderReview.copy(option = FolderImportOption.Automatic(null))), VaultFocus())
+        },
+        shot("vault-folder-import-drop") { vault(vaultLoaded, VaultFocus(page = housingPage), previewDropping = true) },
+        shot("vault-import-folder") { importing(importFolderRunning, expanded = true) },
         shot("vault-failed") { vault(VaultUiState.ConnectFailed("The server can't be reached.", onRetry = {}), VaultFocus()) },
         shot("sources-tab") { sourcesTab(sourcesTab, null) },
         shot("sources-tab-loading") { sourcesTab(SourcesTabUiState.Loaded(scripts = null), null) },
@@ -443,12 +488,13 @@ internal object ScreenshotFixtures {
     private fun shot(name: String, content: @Composable () -> Unit): Pair<String, @Composable () -> Unit> = name to content
 
     @Composable
-    private fun vault(state: VaultUiState, focus: VaultFocus) {
+    private fun vault(state: VaultUiState, focus: VaultFocus, previewDropping: Boolean = false) {
         VaultScreen(
             state = state,
             focus = focus,
             onFocusChange = {},
-            onUpload = {},
+            imports = ImportCallbacks(isSupported = isPdf),
+            previewDropping = previewDropping,
             onSave = {},
             loadContent = { Result.success(invoicePdf) },
             onRetryLoad = {},
@@ -463,12 +509,12 @@ internal object ScreenshotFixtures {
     private fun importing(batch: ImportBatch, expanded: Boolean) {
         val scope = rememberCoroutineScope()
         val queue = remember {
-            ImportQueue(scope, SnackbarHostState(), upload = { Result.success("") }, initial = batch, initialExpanded = expanded)
+            ImportQueue(scope, SnackbarHostState(), upload = { _, _ -> Result.success("") }, initial = batch, initialExpanded = expanded)
         }
         CompositionLocalProvider(LocalImportQueue provides queue) { vault(vaultLoaded, VaultFocus()) }
     }
 
-    private fun importFile(id: Long, name: String, state: ImportFileState) = ImportFile(id, "/home/pierre/Documents/$name", name, state)
+    private fun importFile(id: Long, name: String, state: ImportFileState) = ImportFile(id, LocalImportSource("/home/pierre/Documents/$name"), state)
 
     @Composable
     private fun sourcesTab(state: SourcesTabUiState, focus: SourceFocus?, catalogueOpen: Boolean = false) {
