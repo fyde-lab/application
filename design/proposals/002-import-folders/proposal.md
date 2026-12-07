@@ -1,6 +1,6 @@
 # 002 · Import several files or a whole folder
 
-**Status:** Implemented (PR #…). Built as drawn except: the review's Import button is full
+**Status:** Implemented (#158). Built as drawn except: the review's Import button is full
 width, as in every other sheet; its folder picker has no New folder here; Unfiled isn't a drop
 target (an upload can't be filed there exactly), and dropping works at every desktop size, though
 folder cards and sidebar rows only take drops at Expanded, where they're drop targets; while a
