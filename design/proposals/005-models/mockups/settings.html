@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- 005 · Models: Settings › Models (OCR writing systems, document-details model). Render with design/kit/render.py. -->
+<html lang="en"><head><meta charset="utf-8"><title>005 · Models</title>
+<link rel="stylesheet" href="../../../kit/tokens.css"><link rel="stylesheet" href="../../../kit/base.css">
+<link rel="stylesheet" href="proposal.css">
+<style>
+.mrow { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 57px; font: var(--t-body); }
+.mrow + .mrow { border-top: 1px solid var(--border); }
+.mrow .v { margin-left: auto; color: var(--muted); }
+.mrow span { white-space: nowrap; }
+.mrow svg.ic { width: 20px; height: 20px; color: #4a463e; flex: none; }
+.mrow svg.ch { color: var(--muted); }
+.mrow.sel { background: var(--sel); }
+.mrow.new { background: var(--sel); }
+.arow { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 52px; }
+.arow + .arow { border-top: 1px solid var(--border); }
+.arow.sel { background: var(--sel); }
+.arow.dim > :not(.why) { opacity: .5; }
+.rd { width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--bstrong); flex: none; position: relative; }
+.rd.on { border-color: var(--primary); }
+.rd.on::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--primary); }
+.size { font: var(--t-data); font-feature-settings: "tnum"; color: var(--muted); white-space: nowrap; }
+.bar { height: 4px; border-radius: 2px; background: var(--border); margin-top: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
+.tier { font: var(--t-overline); letter-spacing: var(--t-overline-ls); text-transform: uppercase; color: var(--muted); }
+.mono { font: var(--t-data); font-feature-settings: "tnum"; }
+.foot { display: flex; align-items: center; gap: 8px; font: var(--t-caption); color: var(--muted); }
+</style>
+</head><body>
+<!--ICONS-->
+
+<!-- ===================================================================================== -->
+<!-- settings-menu (changed): Models, Expanded                                             -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-menu-expanded">
+  <img class="base" src="../../../current/screens/settings-menu-expanded.png" alt="">
+  <div class="pane" style="left:275px;top:134px;width:370px;height:500px"></div>
+  <div class="c group" style="left:292px;width:339px;top:140px">
+    <div class="mrow sel"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sparkle"/></svg><span>Models</span><span class="v">Best</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v">Off</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:497px">
+    <div class="mrow"><svg class="ic"><use href="#i-download"/></svg><span>Export my sources</span><span class="v">4 accounts</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:568px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-menu (changed): Models, Compact (a phone: no AI assistants row)              -->
+<!-- ===================================================================================== -->
+<div class="frame compact" data-shot="settings-menu-compact">
+  <img class="base" src="../../../current/screens/settings-menu-compact.png" alt="">
+  <div class="pane" style="left:0;top:146px;width:390px;height:440px"></div>
+  <div class="c group" style="left:16px;width:357px;top:150px">
+    <div class="mrow"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sparkle"/></svg><span>Models</span><span class="v">Balanced</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:16px;width:357px;top:451px">
+    <div class="mrow"><svg class="ic"><use href="#i-download"/></svg><span>Export my sources</span><span class="v">4 accounts</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:16px;width:357px;top:522px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this phone</span></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-models (new): Expanded, a computer, Best in use                              -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-models-expanded">
+  <img class="base" src="../../../current/screens/settings-mcp-expanded.png" alt="">
+  <div class="pane" style="left:275px;top:134px;width:370px;height:500px"></div>
+  <div class="c group" style="left:292px;width:339px;top:140px">
+    <div class="mrow"><svg class="ic"><use href="#i-key"/></svg><span>Security</span><svg class="ic s20 ch" style="margin-left:auto"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-laptop"/></svg><span>Devices</span><span class="v">2 of 3</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sliders"/></svg><span>Plan and usage</span><span class="v">300 MB</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-sun"/></svg><span>Appearance and language</span><span class="v">System</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow sel"><svg class="ic"><use href="#i-sparkle"/></svg><span>Models</span><span class="v">Best</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+    <div class="mrow"><svg class="ic"><use href="#i-server"/></svg><span>AI assistants</span><span class="v">Off</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:497px">
+    <div class="mrow"><svg class="ic"><use href="#i-download"/></svg><span>Export my sources</span><span class="v">4 accounts</span><svg class="ic s20 ch"><use href="#i-chev-r"/></svg></div>
+  </div>
+  <div class="c group" style="left:292px;width:339px;top:568px">
+    <div class="mrow" style="color:var(--err)"><svg class="ic" style="color:var(--err)"><use href="#i-logout"/></svg><span>Log out of this computer</span></div>
+  </div>
+
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c" style="left:685px;width:719px;top:20px">
+    <p class="title">Models</p>
+    <p class="body muted" style="margin-top:12px">Fyde reads your documents on this computer, with models it downloads once. Nothing you scan or fetch leaves your devices to be read. Each device picks its own: larger models read better, but take more space and memory.</p>
+
+    <p class="section" style="margin-top:20px">Text in scans and photos</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">Tick the writing systems your documents use. Pages in another one are kept, but their text can’t be searched.</p>
+    <div class="group">
+      <div class="arow"><span class="cb on"><svg class="ic s16"><use href="#i-check"/></svg></span><div class="grow"><p class="be">Latin</p><p class="cap trunc">French, English, Spanish, German, Italian, Portuguese, Polish and 30 more</p></div><span class="size">8 MB</span><span class="badge n">Installed</span></div>
+      <div class="arow"><span class="cb on"><svg class="ic s16"><use href="#i-check"/></svg></span><div class="grow"><p class="be">Chinese and Japanese</p><p class="cap trunc">Simplified and traditional Chinese, Japanese, with English</p></div><span class="size">16 MB</span><span class="badge n">Installed</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Korean</p><p class="cap trunc">Korean, with English</p></div><span class="size">13 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Cyrillic</p><p class="cap trunc">Russian, Ukrainian, Bulgarian, Serbian and 30 more</p></div><span class="size">8 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Arabic</p><p class="cap trunc">Arabic, Persian, Urdu, Kurdish</p></div><span class="size">8 MB</span></div>
+      <div class="arow" style="min-height:44px"><span class="link">Show 5 more: Devanagari, Greek, Thai, Tamil, Telugu</span><svg class="ic s16" style="color:var(--primary)"><use href="#i-chev-d"/></svg></div>
+    </div>
+
+    <p class="section" style="margin-top:20px">Document details</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">What reads the issuer, amount, dates and reference of each document, for its pass and your searches.</p>
+    <div class="group">
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Fast</p><span class="cap">GLiNER-X small</span></div><p class="cap">Quick on any device. Finds issuers and dates; often misses amounts.</p></div><span class="size">190 MB</span></div>
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Balanced</p><span class="cap">Qwen3 1.7B</span></div><p class="cap">Reads totals, VAT and due dates reliably on most invoices. 2 GB of memory.</p></div><span class="size">1.2 GB</span><span class="badge n">Installed</span></div>
+      <div class="arow sel" style="min-height:64px"><span class="rd on"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Best</p><span class="cap">Qwen3 4B</span><span class="badge p">Recommended for this computer</span></div><p class="cap">Handles discounts, deposits and several totals. 4 GB of memory.</p></div><span class="size">2.6 GB</span><span class="badge p">In use</span></div>
+    </div>
+
+    <div class="foot" style="margin-top:14px"><svg class="ic s16"><use href="#i-info"/></svg><span class="grow">Models on this computer: <span class="mono">3.9 GB</span></span><span class="link">Remove unused models</span></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-models-downloading (new): switched to Best, downloading                      -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-models-downloading-expanded">
+  <img class="base" src="../screens/settings-models-expanded.png" alt="">
+  <div class="pane" style="left:653px;top:0;right:0;bottom:0"></div>
+  <div class="c" style="left:685px;width:719px;top:20px">
+    <p class="title">Models</p>
+    <p class="body muted" style="margin-top:12px">Fyde reads your documents on this computer, with models it downloads once. Nothing you scan or fetch leaves your devices to be read. Each device picks its own: larger models read better, but take more space and memory.</p>
+
+    <p class="section" style="margin-top:20px">Text in scans and photos</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">Tick the writing systems your documents use. Pages in another one are kept, but their text can’t be searched.</p>
+    <div class="group">
+      <div class="arow"><span class="cb on"><svg class="ic s16"><use href="#i-check"/></svg></span><div class="grow"><p class="be">Latin</p><p class="cap trunc">French, English, Spanish, German, Italian, Portuguese, Polish and 30 more</p></div><span class="size">8 MB</span><span class="badge n">Installed</span></div>
+      <div class="arow"><span class="cb on"><svg class="ic s16"><use href="#i-check"/></svg></span><div class="grow"><p class="be">Chinese and Japanese</p><p class="cap trunc">Simplified and traditional Chinese, Japanese, with English</p><div class="bar"><i style="width:40%"></i></div></div><span class="size">6 of 16 MB</span><span class="link">Cancel</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Korean</p><p class="cap trunc">Korean, with English</p></div><span class="size">13 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Cyrillic</p><p class="cap trunc">Russian, Ukrainian, Bulgarian, Serbian and 30 more</p></div><span class="size">8 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Arabic</p><p class="cap trunc">Arabic, Persian, Urdu, Kurdish</p></div><span class="size">8 MB</span></div>
+      <div class="arow" style="min-height:44px"><span class="link">Show 5 more: Devanagari, Greek, Thai, Tamil, Telugu</span><svg class="ic s16" style="color:var(--primary)"><use href="#i-chev-d"/></svg></div>
+    </div>
+
+    <p class="section" style="margin-top:20px">Document details</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">What reads the issuer, amount, dates and reference of each document, for its pass and your searches.</p>
+    <div class="group">
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Fast</p><span class="cap">GLiNER-X small</span></div><p class="cap">Quick on any device. Finds issuers and dates; often misses amounts.</p></div><span class="size">190 MB</span></div>
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Balanced</p><span class="cap">Qwen3 1.7B</span></div><p class="cap">Reads totals, VAT and due dates reliably on most invoices. 2 GB of memory.</p></div><span class="size">1.2 GB</span><span class="badge p">In use</span></div>
+      <div class="arow sel" style="min-height:72px"><span class="rd on"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Best</p><span class="cap">Qwen3 4B</span><span class="badge p">Recommended for this computer</span></div><p class="cap">Downloading… Balanced keeps reading new documents until it’s ready.</p><div class="bar"><i style="width:42%"></i></div></div><span class="size">1.1 of 2.6 GB</span><span class="link">Cancel</span></div>
+    </div>
+    <div class="foot" style="margin-top:14px"><svg class="ic s16"><use href="#i-info"/></svg><span class="grow">Models on this computer: <span class="mono">2.5 GB</span></span><span class="link">Remove unused models</span></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-models-ready (new): the new model is ready, re-read what's there?            -->
+<!-- ===================================================================================== -->
+<div class="frame expanded" data-shot="settings-models-ready-expanded">
+  <img class="base" src="../screens/settings-models-expanded.png" alt="">
+  <div class="pane" style="left:653px;top:594px;right:0;bottom:0"></div>
+  <div class="c" style="left:685px;width:719px;top:600px">
+    <div class="group">
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Fast</p><span class="cap">GLiNER-X small</span></div><p class="cap">Quick on any device. Finds issuers and dates; often misses amounts.</p></div><span class="size">190 MB</span></div>
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Balanced</p><span class="cap">Qwen3 1.7B</span></div><p class="cap">Reads totals, VAT and due dates reliably on most invoices. 2 GB of memory.</p></div><span class="size">1.2 GB</span><span class="badge n">Installed</span></div>
+      <div class="arow sel" style="min-height:64px"><span class="rd on"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Best</p><span class="cap">Qwen3 4B</span><span class="badge p">Recommended for this computer</span></div><p class="cap">Handles discounts, deposits and several totals. 4 GB of memory.</p></div><span class="size">2.6 GB</span><span class="badge p">In use</span></div>
+    </div>
+    <div class="note ok" style="margin-top:12px"><svg class="ic"><use href="#i-check-c"/></svg><div class="grow"><p><b>Best is ready</b> and reads every new document. Re-read the 42 already in your vault too? About 20 minutes, in the background; details you edited stay.</p>
+      <div class="rowx" style="gap:20px;margin-top:8px"><span class="link">Re-read 42 documents</span><span class="link" style="color:var(--muted)">Not now</span></div></div></div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-models (new): Compact, a phone, Balanced in use, top of the page             -->
+<!-- ===================================================================================== -->
+<div class="frame compact" data-shot="settings-models-compact">
+  <img class="base" src="../../../current/screens/settings-mcp-compact.png" alt="">
+  <div class="pane" style="left:0;top:58px;width:390px;height:705.5px"></div>
+  <div class="c" style="left:16px;width:357px;top:64px">
+    <p class="display">Models</p>
+    <p class="body muted" style="margin-top:10px">Fyde reads your documents on this phone, with models it downloads once. Nothing leaves your devices to be read. Larger models read better, but take more space and memory.</p>
+
+    <p class="section" style="margin-top:18px">Text in scans and photos</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">Tick the writing systems your documents use.</p>
+    <div class="group">
+      <div class="arow"><span class="cb on"><svg class="ic s16"><use href="#i-check"/></svg></span><div class="grow"><p class="be">Latin</p><p class="cap trunc">French, English, Spanish, German…</p></div><span class="size">8 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Chinese and Japanese</p><p class="cap trunc">Chinese, Japanese, with English</p></div><span class="size">16 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Korean</p><p class="cap trunc">Korean, with English</p></div><span class="size">13 MB</span></div>
+      <div class="arow"><span class="cb"></span><div class="grow"><p class="be">Cyrillic</p><p class="cap trunc">Russian, Ukrainian, Bulgarian…</p></div><span class="size">8 MB</span></div>
+      <div class="arow" style="min-height:44px"><span class="link">Show 6 more</span><svg class="ic s16" style="color:var(--primary)"><use href="#i-chev-d"/></svg></div>
+    </div>
+
+    <p class="section" style="margin-top:18px">Document details</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">What reads the issuer, amount and dates of each document.</p>
+    <div class="group">
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Fast</p><span class="cap">GLiNER-X small</span></div><p class="cap">Quick. Often misses amounts.</p></div><span class="size">190 MB</span></div>
+      <div class="arow sel" style="min-height:64px"><span class="rd on"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Balanced</p><span class="cap">Qwen3 1.7B</span></div><p class="cap">Recommended for this phone</p></div><span class="size">1.2 GB</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================================== -->
+<!-- settings-models-details (new): Compact, scrolled to Document details, Best too big    -->
+<!-- ===================================================================================== -->
+<div class="frame compact" data-shot="settings-models-details-compact">
+  <img class="base" src="../../../current/screens/settings-mcp-compact.png" alt="">
+  <div class="pane" style="left:0;top:0;width:390px;height:763.5px"></div>
+  <div class="pagebar" style="position:absolute;left:0;right:0;top:0;background:var(--bg);border-bottom:1px solid var(--border)"><span class="circ" style="width:40px;height:40px"><svg class="ic s20"><use href="#i-chev-l"/></svg></span><span class="be grow" style="text-align:center;margin-right:52px">Models</span></div>
+  <div class="c" style="left:16px;width:357px;top:72px">
+    <p class="section">Document details</p>
+    <p class="help" style="margin-top:2px;margin-bottom:8px">What reads the issuer, amount and dates of each document.</p>
+    <div class="group">
+      <div class="arow" style="min-height:64px"><span class="rd"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Fast</p><span class="cap">GLiNER-X small</span></div><p class="cap">Quick. Often misses amounts.</p></div><span class="size">190 MB</span></div>
+      <div class="arow sel" style="min-height:64px"><span class="rd on"></span><div class="grow"><div class="rowx" style="gap:8px"><p class="be">Balanced</p><span class="cap">Qwen3 1.7B</span></div><p class="cap">Recommended for this phone</p></div><span class="size">1.2 GB</span></div>
+      <div class="arow" style="min-height:72px;align-items:flex-start;padding-top:12px"><span class="rd" style="opacity:.5"></span><div class="grow"><div class="rowx" style="gap:8px;opacity:.5"><p class="be">Best</p><span class="cap">Qwen3 4B</span></div><p class="cap" style="color:var(--warn)">Needs 4 GB of memory: slow on this phone, and it may stop when other apps run.</p></div><span class="size" style="opacity:.5">2.6 GB</span></div>
+    </div>
+    <p class="help" style="margin-top:8px">Each device keeps its own choice: your computer can use Best while this phone stays on Balanced.</p>
+
+    <p class="section" style="margin-top:20px;margin-bottom:8px">Downloads</p>
+    <div class="group">
+      <div class="arow" style="min-height:64px"><div class="grow"><p class="be">Download on Wi-Fi only</p><p class="cap">Models wait for Wi-Fi before downloading.</p></div><span class="sw"></span></div>
+    </div>
+    <div class="foot" style="margin-top:14px"><svg class="ic s16"><use href="#i-info"/></svg><span class="grow">On this phone: <span class="mono">1.4 GB</span></span><span class="link">Remove unused</span></div>
+  </div>
+</div>
+</body></html>
