@@ -48,7 +48,7 @@ models read better, but take more space and memory." ("on this phone" on a phone
 are kept, but their text can't be searched."
 
 - One `AppCheckbox` row per PP-OCRv5 recognition model: its name, the main languages it covers
-  (caption, truncated), its download size (`data` type), and **Installed** once on the device.
+  (caption, truncated), its **cost line** (below) and **Installed** once on the device.
   - Latin · Chinese and Japanese (PP-OCRv5's base recognizer: simplified and traditional Chinese,
     Japanese, English) · Korean · Cyrillic · Arabic, then **Show N more** for Devanagari, Greek,
     Thai, Tamil, Telugu.
@@ -65,11 +65,11 @@ pass and your searches."
 - A radio group of three tiers, each with its model's name as a caption, one line on what it's
   good at, its size and, while it's on the device, **Installed** / **In use**:
   - **Fast** · GLiNER-X small (today's model). "Quick on any device. Finds issuers and dates;
-    often misses amounts."
+    often misses amounts." 190 MB, memory 400 MB, CPU Low.
   - **Balanced** · Qwen3 1.7B (ONNX, 4-bit). "Reads totals, VAT and due dates reliably on most
-    invoices. 2 GB of memory."
-  - **Best** · Qwen3 4B (ONNX, 4-bit). "Handles discounts, deposits and several totals. 4 GB of
-    memory."
+    invoices." 1.2 GB, memory 2 GB, CPU Medium.
+  - **Best** · Qwen3 4B (ONNX, 4-bit). "Handles discounts, deposits and several totals." 2.6 GB,
+    memory 4 GB, CPU High.
 - The tier the device can comfortably run is tagged **Recommended for this computer / phone**
   and is the default for a new device: Best on a computer with 16 GB of RAM or more, Balanced on
   a phone with 6 GB or more, Fast otherwise.
@@ -78,6 +78,20 @@ pass and your searches."
   release without changing the page.
 - Footer: "Models on this computer: 3.9 GB" · **Remove unused models** (removes installed tiers not
   in use).
+
+### Every model's cost line
+
+Each model, OCR script or document-details tier, shows the same three figures, so they compare at
+a glance: beside the row at Medium and Expanded, under its caption at Compact.
+
+- **Disk**: the download glyph and its size on disk (`data` type): "1.2 GB".
+- **Memory**: the RAM it takes while it runs: "Memory 2 GB". In `warning` when it's more than the
+  device can spare (see `settings-models-details`).
+- **CPU**: a generic three-step demand, never a benchmark: a three-bar meter and **Low**,
+  **Medium** or **High** (the third bar in `warning` for High). It stands for how hard the model
+  works the processor, and so how long it takes per document and how much battery it uses.
+  The levels are the SDK's, set per model from its size and measured runs, not computed on the
+  device.
 
 ### `settings-models-downloading` (new): changing tier
 
@@ -107,7 +121,8 @@ pass and your searches."
 ![](screens/settings-models-details-compact.png)
 
 - A tier needing more memory than the device has stays pickable but dimmed, with a `warning`
-  caption: "Needs 4 GB of memory: slow on this phone, and it may stop when other apps run."
+  caption: "More than this phone can spare: slow, and it may stop when other apps run.", and its
+  Memory figure in `warning`.
   Picking it asks first in an `AppDialog` (not drawn).
 - Help under the group: "Each device keeps its own choice: your computer can use Best while this
   phone stays on Balanced."
@@ -131,8 +146,8 @@ link. New: a radio row (`AppRadio`, the Material radio in `primary`) and a thin 
 All on-device; the server isn't involved.
 
 - **A model catalogue**: the OCR recognition models per script (each with its dictionary, which
-  today is embedded for Latin only) and the document-details tiers, with size, memory needed and
-  whether each is on the device.
+  today is embedded for Latin only) and the document-details tiers, with disk size, memory needed, a CPU demand level
+  (low, medium, high) and whether each is on the device.
 - **Choosing them per device**: the ticked scripts and the tier, kept with the device's settings
   (`Client::settings`), and the OCR pipeline built with the ticked recognizers (picking one per
   page, e.g. by running each on the first lines or by the document's detected language).
@@ -150,4 +165,4 @@ All on-device; the server isn't involved.
 - More tiers or a free list (Phi-4-mini, Gemma 3, any ONNX model) for advanced users.
 - The on-device assistant on the roadmap will likely need its own model choice; it could join this
   page later.
-- Exact model sizes, memory figures and re-read durations are to be measured.
+- Exact model sizes, memory figures, CPU levels and re-read durations are to be measured.
