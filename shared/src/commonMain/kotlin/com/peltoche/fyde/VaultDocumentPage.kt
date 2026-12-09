@@ -225,7 +225,8 @@ internal fun DocumentViewer(
 private fun DocumentDetails(vault: Vault, document: FydeDocument, onOpenFile: (() -> Unit)?) {
     val size = localizedSize(document.size)
     val layout = remember(document) { passLayout(document) }
-    val information = remember(document) { informationRows(document) }
+    val defaultOrder = remember { FydeSdk.defaultAttributes().map { it.name } }
+    val information = remember(document, defaultOrder) { informationRows(document, defaultOrder) }
     val pass = passText(document, layout, fallbackIssuer = LocalVaultFolders.current.topLevelOf(document.folderId)?.name ?: folderPathLabel(null))
     val type = document.documentType?.label()
     Column {

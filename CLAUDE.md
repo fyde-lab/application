@@ -124,7 +124,11 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   folder's list or the search's results (D2). A folder page's search starts within it. Device counts come from `listSessions`. A document's
   pass template, its Informations rows and its rows' issuer and amount come from its attributes
   (`FydeDocument.attributes`): the rules are pure functions in `DocumentAttributes.kt` (tested in
-  `DocumentAttributesTest`), their wording in `DocumentAttributesText.kt`. What the SDK can't back
+  `DocumentAttributesTest`), their wording in `DocumentAttributesText.kt`. The default attributes
+  come only from the SDK (`FydeSdk.defaultAttributes`, which orders Informations): `AttributeNames`
+  holds just the names the layout reads, checked against the SDK's by `FydeSdkJvmTest`; never keep
+  a list of them here. The user's own definitions (`listAttributes`/`setAttribute`/
+  `removeAttribute`) sync through the SDK's encrypted changelog. What the SDK can't back
   (sharing, recent searches, the Source facet) is left out.
   First pages (`DocumentThumbnails.kt`): document rows, D1's cards and V6's file row show a
   PDF's first page only as stored in the SDK's SQLite database (`FydeSdk.documentThumbnail`, one

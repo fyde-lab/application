@@ -50,6 +50,23 @@ sealed interface FydeAttribute {
     data class Select(val selected: String, val options: List<String>) : FydeAttribute
 }
 
+/** The type an attribute's values must have, mirroring the SDK's `FfiAttributeType`. */
+enum class FydeAttributeType { STRING, INTEGER, FLOAT, BOOLEAN, DATE, AMOUNT, SELECT }
+
+/**
+ * An attribute definition, mirroring the SDK's `FfiAttributeDefinition`:
+ * the [name] values are stored under (which identifies it), the [type] they
+ * must have, and what it means. A default one ([isDefault]) is shared by
+ * every user and compiled into the SDK; the others are the user's own,
+ * synced between their devices through the encrypted changelog.
+ */
+data class FydeAttributeDefinition(
+    val name: String,
+    val type: FydeAttributeType,
+    val description: String,
+    val isDefault: Boolean,
+)
+
 /** A top-level folder's colour, mirroring the SDK's `FfiFolderColor` (each a fill and an ink of the design's folder palette). */
 enum class FydeFolderColor { SAND, GREEN, TEAL, BRICK, ROSE, BLUE, INDIGO, AMBER, OCHRE, CYAN, SLATE, LEAF, RUST, PLUM, VIOLET, MOSS }
 
@@ -249,13 +266,20 @@ enum class FydeEventType {
 
     /** An installation was removed, see [FydeSdk.uninstallScript]. */
     SCRIPT_UNINSTALLED,
+
+    /** The user defined (or redefined) an attribute of their own, see [FydeSdk.setAttribute]. */
+    ATTRIBUTE_DEFINED,
+
+    /** The user removed an attribute of their own, see [FydeSdk.removeAttribute]. */
+    ATTRIBUTE_REMOVED,
 }
 
 /**
  * A single recorded write, mirroring the SDK's `FfiChangelogEvent` without
  * leaking `:sdkBridge`'s generated bindings into `commonMain`. [subjectId]
  * is the id of whatever the write is about: a document for the `DOCUMENT_*`
- * events, a folder for the `FOLDER_*` ones, an installation for the others.
+ * events, a folder for the `FOLDER_*` ones, an attribute (derived from its
+ * name) for the `ATTRIBUTE_*` ones, an installation for the others.
  * [document] (metadata only) is only present for
  * [FydeEventType.DOCUMENT_UPLOADED] events, the only ones that carry document
  * content.
@@ -1032,6 +1056,35 @@ expect object FydeSdk {
      * classer). Mirrors [`crate::DocumentsService::move_document`].
      */
     suspend fun moveDocument(id: String, folderId: String?): Result<Unit>
+
+    /**
+     * Every default attribute definition, in the order the app lists them:
+     * compiled into the SDK, the one source of them. Needs no session.
+     * Mirrors [`crate::default_attributes`]; empty on Web.
+     */
+    fun defaultAttributes(): List<FydeAttributeDefinition>
+
+    /**
+     * Every attribute definition the user can use: the defaults, in
+     * [defaultAttributes]' order, then their own, by name. Reads only
+     * local state. Mirrors [`crate::AttributesService::list`].
+     */
+    suspend fun listAttributes(): Result<List<FydeAttributeDefinition>>
+
+    /**
+     * Defines (or redefines) an attribute of the user's own, published to
+     * the encrypted changelog: [listAttributes] lists it, here and on the
+     * user's other devices, once its [FydeEventType.ATTRIBUTE_DEFINED]
+     * event is consumed. Mirrors [`crate::AttributesService::set`].
+     */
+    suspend fun setAttribute(name: String, type: FydeAttributeType, description: String): Result<FydeAttributeDefinition>
+
+    /**
+     * Removes the attribute of the user's own named [name], published to
+     * the encrypted changelog. Documents keep their values for it.
+     * Mirrors [`crate::AttributesService::remove`].
+     */
+    suspend fun removeAttribute(name: String): Result<Unit>
 
     /** Every folder synced to this device, by name. Mirrors [`crate::FoldersService::list`]. */
     suspend fun listFolders(): Result<List<FydeFolder>>

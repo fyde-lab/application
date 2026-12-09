@@ -4,6 +4,26 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
+/**
+ * The SDK's first default attributes, in its order: what Informations
+ * lists them by ([FydeSdk.defaultAttributes] can't be called from common
+ * tests, which also run where the SDK doesn't). `FydeSdkJvmTest` checks it
+ * against the SDK's.
+ */
+internal val SDK_DEFAULT_ORDER = listOf(
+    AttributeNames.ISSUED_ON,
+    AttributeNames.ISSUER,
+    AttributeNames.REFERENCE,
+    AttributeNames.PERIOD_START,
+    AttributeNames.PERIOD_END,
+    AttributeNames.TOTAL_AMOUNT,
+    AttributeNames.DUE_ON,
+    AttributeNames.GROSS_PAY,
+    AttributeNames.NET_PAY,
+    AttributeNames.TAX_YEAR,
+    AttributeNames.TAX_AMOUNT,
+)
+
 class DocumentAttributesTest {
 
     private fun document(type: FydeDocumentType?, vararg attributes: Pair<String, FydeAttribute>) = FydeDocument(
@@ -50,7 +70,7 @@ class DocumentAttributesTest {
                 InformationRow.Value(AttributeNames.DUE_ON, date("2026-10-27")),
                 InformationRow.Value("contract", text("CTR 3001 4471 22")),
             ),
-            informationRows(invoice),
+            informationRows(invoice, SDK_DEFAULT_ORDER),
         )
     }
 
@@ -72,7 +92,7 @@ class DocumentAttributesTest {
                 InformationRow.Value(AttributeNames.ISSUED_ON, date("2026-10-10")),
                 InformationRow.Value(AttributeNames.REFERENCE, text("A-1")),
             ),
-            informationRows(invoice),
+            informationRows(invoice, SDK_DEFAULT_ORDER),
         )
     }
 
@@ -83,7 +103,7 @@ class DocumentAttributesTest {
         val layout = passLayout(invoice)
 
         assertEquals(PassTemplate.OTHER, layout.template)
-        assertEquals(listOf(InformationRow.Value(AttributeNames.TOTAL_AMOUNT, text("84,20"))), informationRows(invoice))
+        assertEquals(listOf(InformationRow.Value(AttributeNames.TOTAL_AMOUNT, text("84,20"))), informationRows(invoice, SDK_DEFAULT_ORDER))
     }
 
     @Test
@@ -107,7 +127,7 @@ class DocumentAttributesTest {
                 InformationRow.Value(AttributeNames.GROSS_PAY, eur(245000)),
                 InformationRow.Value(AttributeNames.NET_PAY, eur(191244)),
             ),
-            informationRows(payslip),
+            informationRows(payslip, SDK_DEFAULT_ORDER),
         )
     }
 
@@ -148,7 +168,7 @@ class DocumentAttributesTest {
                 InformationRow.Value(AttributeNames.DUE_ON, date("2026-11-15")),
                 InformationRow.Value(AttributeNames.TAX_YEAR, FydeAttribute.Integer(2025)),
             ),
-            informationRows(statement),
+            informationRows(statement, SDK_DEFAULT_ORDER),
         )
     }
 
@@ -166,7 +186,7 @@ class DocumentAttributesTest {
         assertNull(layout.line)
         assertEquals(
             listOf(InformationRow.Covers(Period.Year(2026))),
-            informationRows(certificate),
+            informationRows(certificate, SDK_DEFAULT_ORDER),
         )
     }
 
@@ -182,7 +202,7 @@ class DocumentAttributesTest {
             AttributeNames.ISSUER to FydeAttribute.Integer(1),
         )
 
-        val rows = informationRows(payslip)
+        val rows = informationRows(payslip, SDK_DEFAULT_ORDER)
 
         assertEquals(
             listOf(

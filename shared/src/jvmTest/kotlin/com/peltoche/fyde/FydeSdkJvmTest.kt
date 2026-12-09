@@ -55,4 +55,31 @@ class FydeSdkJvmTest {
         FydeSdk.setSetting("appearance", "light").getOrThrow()
         assertEquals("light", FydeSdk.getSetting("appearance").getOrThrow())
     }
+
+    @Test
+    fun `the app reads only attributes the SDK defines by default, with their types and order`() {
+        // The SDK is the one source of default attributes: the pass's
+        // layout must never read one it doesn't define, or as another type.
+        val defaults = FydeSdk.defaultAttributes().associateBy { it.name }
+        val readAs = mapOf(
+            AttributeNames.ISSUED_ON to FydeAttributeType.DATE,
+            AttributeNames.ISSUER to FydeAttributeType.STRING,
+            AttributeNames.REFERENCE to FydeAttributeType.STRING,
+            AttributeNames.PERIOD_START to FydeAttributeType.DATE,
+            AttributeNames.PERIOD_END to FydeAttributeType.DATE,
+            AttributeNames.TOTAL_AMOUNT to FydeAttributeType.AMOUNT,
+            AttributeNames.DUE_ON to FydeAttributeType.DATE,
+            AttributeNames.GROSS_PAY to FydeAttributeType.AMOUNT,
+            AttributeNames.NET_PAY to FydeAttributeType.AMOUNT,
+            AttributeNames.TAX_YEAR to FydeAttributeType.INTEGER,
+            AttributeNames.TAX_AMOUNT to FydeAttributeType.AMOUNT,
+        )
+        for ((name, type) in readAs) {
+            val definition = assertNotNull(defaults[name], "$name isn't one of the SDK's default attributes")
+            assertEquals(type, definition.type, name)
+            assertTrue(definition.isDefault, name)
+        }
+        // What common tests order Informations by is the SDK's own order.
+        assertEquals(SDK_DEFAULT_ORDER, FydeSdk.defaultAttributes().map { it.name }.take(SDK_DEFAULT_ORDER.size))
+    }
 }
