@@ -96,6 +96,18 @@ pub fn is_supported_document(name: String) -> bool {
     fyde_sdk::is_supported_document(Path::new(&name))
 }
 
+/// Every default attribute definition, shared by every user, in the order
+/// clients list them: compiled into the SDK, the one source of them (the
+/// server keeps none). Needs no client. Mirrors
+/// [`fyde_sdk::default_attributes`].
+#[uniffi::export]
+pub fn default_attributes() -> Vec<FfiAttributeDefinition> {
+    fyde_sdk::default_attributes()
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
 fn parse_uuid(id: &str) -> fyde_sdk::Result<Uuid> {
     Uuid::parse_str(id).with_context(|| format!("invalid id {id:?}"))
 }
@@ -551,11 +563,9 @@ impl From<FfiAttributeType> for AttributeType {
 }
 
 /// An attribute definition, mirroring [`AttributeDefinition`] across the
-/// FFI boundary. `id` crosses as a string since UniFFI has no native UUID
-/// type.
+/// FFI boundary: identified by its name.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiAttributeDefinition {
-    pub id: String,
     pub name: String,
     pub r#type: FfiAttributeType,
     pub description: String,
@@ -565,7 +575,6 @@ pub struct FfiAttributeDefinition {
 impl From<AttributeDefinition> for FfiAttributeDefinition {
     fn from(definition: AttributeDefinition) -> Self {
         Self {
-            id: definition.id().to_string(),
             name: definition.name().to_string(),
             r#type: definition.r#type().into(),
             description: definition.description().to_string(),
@@ -1312,6 +1321,8 @@ pub enum FfiEventType {
     InstallationFolderChanged,
     InstallationUpgraded,
     ScriptUninstalled,
+    AttributeDefined,
+    AttributeRemoved,
 }
 
 impl From<EventType> for FfiEventType {
@@ -1338,6 +1349,8 @@ impl From<EventType> for FfiEventType {
             EventType::InstallationFolderChanged => FfiEventType::InstallationFolderChanged,
             EventType::InstallationUpgraded => FfiEventType::InstallationUpgraded,
             EventType::ScriptUninstalled => FfiEventType::ScriptUninstalled,
+            EventType::AttributeDefined => FfiEventType::AttributeDefined,
+            EventType::AttributeRemoved => FfiEventType::AttributeRemoved,
         }
     }
 }
@@ -2011,7 +2024,9 @@ impl FydeClient {
     }
 
     /// Lists every attribute definition the signed-in user can use: the
-    /// default ones, then its own. Mirrors [`fyde_sdk::AttributesService::list`].
+    /// default ones, in [`default_attributes`]' order, then their own, by
+    /// name. Reads only local state. Mirrors
+    /// [`fyde_sdk::AttributesService::list`].
     pub async fn list_attributes(&self) -> Result<Vec<FfiAttributeDefinition>, FfiError> {
         self.localized(async {
             let definitions = self.inner.attributes().list().await?;
@@ -2020,8 +2035,9 @@ impl FydeClient {
         .await
     }
 
-    /// Defines (or redefines) an attribute for the signed-in user. Mirrors
-    /// [`fyde_sdk::AttributesService::set`].
+    /// Defines (or redefines) an attribute of the signed-in user's own,
+    /// published to the changelog: listed, here and on their other devices,
+    /// once consumed back. Mirrors [`fyde_sdk::AttributesService::set`].
     pub async fn set_attribute(
         &self,
         name: String,
@@ -2039,6 +2055,17 @@ impl FydeClient {
                 })
                 .await?;
             Ok(definition.into())
+        })
+        .await
+    }
+
+    /// Removes the attribute of the signed-in user's own named `name`,
+    /// published to the changelog. Mirrors
+    /// [`fyde_sdk::AttributesService::remove`].
+    pub async fn remove_attribute(&self, name: String) -> Result<(), FfiError> {
+        self.localized(async {
+            self.inner.attributes().remove(&name).await?;
+            Ok(())
         })
         .await
     }
@@ -3146,6 +3173,27 @@ mod tests {
             FfiEventType::from(EventType::ScriptUninstalled),
             FfiEventType::ScriptUninstalled
         ));
+        assert!(matches!(
+            FfiEventType::from(EventType::AttributeDefined),
+            FfiEventType::AttributeDefined
+        ));
+        assert!(matches!(
+            FfiEventType::from(EventType::AttributeRemoved),
+            FfiEventType::AttributeRemoved
+        ));
+    }
+
+    #[test]
+    fn default_attributes_mirrors_the_sdks_defaults_in_order() {
+        let defaults = default_attributes();
+        let sdk_defaults = fyde_sdk::default_attributes();
+
+        assert_eq!(defaults.len(), sdk_defaults.len());
+        for (mirrored, definition) in defaults.iter().zip(&sdk_defaults) {
+            assert_eq!(mirrored.name, definition.name());
+            assert_eq!(mirrored.description, definition.description());
+            assert!(mirrored.is_default);
+        }
     }
 
     #[test]

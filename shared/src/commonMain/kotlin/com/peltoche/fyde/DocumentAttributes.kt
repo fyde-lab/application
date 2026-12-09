@@ -5,7 +5,12 @@ package com.peltoche.fyde
 // pure, so the layout rules are tested without Compose; the wording lives in
 // DocumentAttributesText.kt.
 
-/** The server's default attribute names, in the order Informations lists them. */
+/**
+ * The default attribute names the pass's layout reads. The defaults
+ * themselves (and the order Informations lists them in) come from the SDK,
+ * their one source: [FydeSdk.defaultAttributes]. `FydeSdkJvmTest` checks
+ * every name here is one of them, with the type it's read as.
+ */
 internal object AttributeNames {
     const val ISSUED_ON = "issued_on"
     const val ISSUER = "issuer"
@@ -18,10 +23,6 @@ internal object AttributeNames {
     const val NET_PAY = "net_pay"
     const val TAX_YEAR = "tax_year"
     const val TAX_AMOUNT = "tax_amount"
-
-    val DEFAULTS = listOf(
-        ISSUED_ON, ISSUER, REFERENCE, PERIOD_START, PERIOD_END, TOTAL_AMOUNT, DUE_ON, GROSS_PAY, NET_PAY, TAX_YEAR, TAX_AMOUNT,
-    )
 }
 
 internal fun FydeDocument.text(name: String): String? =
@@ -217,13 +218,14 @@ internal sealed interface InformationRow {
 
 /**
  * Every attribute of [document], in Informations' order: the default
- * attributes first, in [AttributeNames.DEFAULTS]' order, then the others by
- * name. The pass repeats some of them; Informations still lists them all.
+ * attributes first, in [defaultOrder] (the SDK's
+ * [FydeSdk.defaultAttributes], by name), then the others by name. The pass
+ * repeats some of them; Informations still lists them all.
  */
-internal fun informationRows(document: FydeDocument): List<InformationRow> {
+internal fun informationRows(document: FydeDocument, defaultOrder: List<String>): List<InformationRow> {
     val attributes = document.attributes
     val ordered = attributes.keys.sortedWith(
-        compareBy<String> { AttributeNames.DEFAULTS.indexOf(it).let { index -> if (index < 0) Int.MAX_VALUE else index } }.thenBy { it },
+        compareBy<String> { defaultOrder.indexOf(it).let { index -> if (index < 0) Int.MAX_VALUE else index } }.thenBy { it },
     )
     val start = document.date(AttributeNames.PERIOD_START)
     val end = document.date(AttributeNames.PERIOD_END)

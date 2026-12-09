@@ -90,6 +90,18 @@ actual object FydeSdk {
 
     actual suspend fun moveDocument(id: String, folderId: String?): Result<Unit> = unsupported()
 
+    actual fun defaultAttributes(): List<FydeAttributeDefinition> = emptyList()
+
+    actual suspend fun listAttributes(): Result<List<FydeAttributeDefinition>> = unsupported()
+
+    actual suspend fun setAttribute(
+        name: String,
+        type: FydeAttributeType,
+        description: String,
+    ): Result<FydeAttributeDefinition> = unsupported()
+
+    actual suspend fun removeAttribute(name: String): Result<Unit> = unsupported()
+
     actual suspend fun listFolders(): Result<List<FydeFolder>> = unsupported()
 
     actual suspend fun createFolder(

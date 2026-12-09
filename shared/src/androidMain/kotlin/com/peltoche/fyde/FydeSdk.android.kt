@@ -39,6 +39,8 @@ import uniffi.fyde_sdk.FfiSearchFacets
 import uniffi.fyde_sdk.FfiSearchFilters
 import uniffi.fyde_sdk.FfiSearchOrder
 import uniffi.fyde_sdk.FfiAttribute
+import uniffi.fyde_sdk.FfiAttributeDefinition
+import uniffi.fyde_sdk.FfiAttributeType
 import uniffi.fyde_sdk.FfiStorage
 import uniffi.fyde_sdk.FfiSyncProgress
 import uniffi.fyde_sdk.FfiMcpServer
@@ -295,6 +297,25 @@ actual object FydeSdk {
 
     actual suspend fun moveDocument(id: String, folderId: String?): Result<Unit> = withClient("moveDocument") { client ->
         client.moveDocument(id, folderId)
+    }
+
+    actual fun defaultAttributes(): List<FydeAttributeDefinition> =
+        uniffi.fyde_sdk.defaultAttributes().map(FfiAttributeDefinition::toFydeAttributeDefinition)
+
+    actual suspend fun listAttributes(): Result<List<FydeAttributeDefinition>> = withClient("listAttributes") { client ->
+        client.listAttributes().map(FfiAttributeDefinition::toFydeAttributeDefinition)
+    }
+
+    actual suspend fun setAttribute(
+        name: String,
+        type: FydeAttributeType,
+        description: String,
+    ): Result<FydeAttributeDefinition> = withClient("setAttribute") { client ->
+        client.setAttribute(name, type.toFfiAttributeType(), description).toFydeAttributeDefinition()
+    }
+
+    actual suspend fun removeAttribute(name: String): Result<Unit> = withClient("removeAttribute") { client ->
+        client.removeAttribute(name)
     }
 
     actual suspend fun listFolders(): Result<List<FydeFolder>> = withClient("listFolders") { client ->
@@ -687,6 +708,31 @@ private fun FfiAttribute.toFydeAttribute(): FydeAttribute = when (this) {
     is FfiAttribute.Select -> FydeAttribute.Select(selected, options)
 }
 
+private fun FfiAttributeDefinition.toFydeAttributeDefinition() = FydeAttributeDefinition(
+    name = name,
+    type = when (type) {
+        FfiAttributeType.STRING -> FydeAttributeType.STRING
+        FfiAttributeType.INTEGER -> FydeAttributeType.INTEGER
+        FfiAttributeType.FLOAT -> FydeAttributeType.FLOAT
+        FfiAttributeType.BOOLEAN -> FydeAttributeType.BOOLEAN
+        FfiAttributeType.DATE -> FydeAttributeType.DATE
+        FfiAttributeType.AMOUNT -> FydeAttributeType.AMOUNT
+        FfiAttributeType.SELECT -> FydeAttributeType.SELECT
+    },
+    description = description,
+    isDefault = isDefault,
+)
+
+private fun FydeAttributeType.toFfiAttributeType(): FfiAttributeType = when (this) {
+    FydeAttributeType.STRING -> FfiAttributeType.STRING
+    FydeAttributeType.INTEGER -> FfiAttributeType.INTEGER
+    FydeAttributeType.FLOAT -> FfiAttributeType.FLOAT
+    FydeAttributeType.BOOLEAN -> FfiAttributeType.BOOLEAN
+    FydeAttributeType.DATE -> FfiAttributeType.DATE
+    FydeAttributeType.AMOUNT -> FfiAttributeType.AMOUNT
+    FydeAttributeType.SELECT -> FfiAttributeType.SELECT
+}
+
 private fun FfiChangelogEvent.toFydeChangelogEvent() = FydeChangelogEvent(
     id = id,
     eventType = when (eventType) {
@@ -709,6 +755,8 @@ private fun FfiChangelogEvent.toFydeChangelogEvent() = FydeChangelogEvent(
         FfiEventType.INSTALLATION_FOLDER_CHANGED -> FydeEventType.INSTALLATION_FOLDER_CHANGED
         FfiEventType.INSTALLATION_UPGRADED -> FydeEventType.INSTALLATION_UPGRADED
         FfiEventType.SCRIPT_UNINSTALLED -> FydeEventType.SCRIPT_UNINSTALLED
+        FfiEventType.ATTRIBUTE_DEFINED -> FydeEventType.ATTRIBUTE_DEFINED
+        FfiEventType.ATTRIBUTE_REMOVED -> FydeEventType.ATTRIBUTE_REMOVED
     },
     subjectId = subjectId,
     document = content?.let { metadata?.toFydeDocument() },
