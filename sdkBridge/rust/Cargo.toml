@@ -12,10 +12,8 @@ crate-type = ["cdylib", "staticlib"]
 [dependencies]
 # The independently-versioned `sdk` repo, tracked at its remote `master`
 # (pinned to a commit in Cargo.lock; `cargo update -p fyde-sdk` to bump it).
-# Temporarily its `custom-attributes-changelog` branch (custom attributes
-# through the changelog): back to `master`, here and below, once it lands.
 # See its CLAUDE.md.
-fyde-sdk = { git = "https://github.com/fyde-lab/sdk.git", branch = "custom-attributes-changelog" }
+fyde-sdk = { git = "https://github.com/fyde-lab/sdk.git", branch = "master" }
 serde_json = "1.0.151"
 thiserror = "2.0.20"
 tracing = "0.1.44"
@@ -30,7 +28,7 @@ zeroize = "1.9.0"
 # Android and iOS pass the app's native one instead, so never build tao/wry/GTK.
 # From the same repo and commit as `fyde-sdk`.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-fyde-browser-wry = { git = "https://github.com/fyde-lab/sdk.git", branch = "custom-attributes-changelog" }
+fyde-browser-wry = { git = "https://github.com/fyde-lab/sdk.git", branch = "master" }
 
 # Android only: `src/android.rs`'s JNI entry point, which hands
 # `rustls-platform-verifier` (fyde-sdk's HTTPS certificate checks, through
@@ -42,7 +40,7 @@ rustls-platform-verifier = "0.7"
 
 [dev-dependencies]
 # `testing`: the SDK's `Fake*` builders, to test conversions against.
-fyde-sdk = { git = "https://github.com/fyde-lab/sdk.git", branch = "custom-attributes-changelog", features = ["testing"] }
+fyde-sdk = { git = "https://github.com/fyde-lab/sdk.git", branch = "master", features = ["testing"] }
 
 # Same as the sdk's Cargo.toml: Argon2id runs on every login/registration
 # and takes ~3s per call unoptimized. Profiles are only read from the crate

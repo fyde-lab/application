@@ -447,6 +447,9 @@ pub struct FfiMetadata {
     /// classer).
     pub folder_id: Option<String>,
     pub attributes: HashMap<String, FfiAttribute>,
+    /// The transcript's language as an ISO 639-1 code (`"fr"`, `"en"`...),
+    /// `None` when there was too little text to tell.
+    pub language: Option<String>,
 }
 
 /// One typed value of a document's attributes, mirroring [`Attribute`]
@@ -601,6 +604,7 @@ impl From<Metadata> for FfiMetadata {
                 .iter()
                 .map(|(name, attribute)| (name.clone(), attribute.clone().into()))
                 .collect(),
+            language: metadata.language().map(str::to_string),
         }
     }
 }
@@ -625,6 +629,7 @@ impl TryFrom<FfiMetadata> for Metadata {
                 .into_iter()
                 .map(|(name, attribute)| (name, attribute.into()))
                 .collect(),
+            language: metadata.language,
         })
     }
 }
