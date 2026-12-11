@@ -73,7 +73,11 @@ android {
             } else {
                 logger.info("androidApp: no release signing key configured, the release APK will be unsigned")
             }
-            isMinifyEnabled = false
+            // R8: shrinks and obfuscates the release build. Everything native
+            // code reaches by name (UniFFI/JNA bindings, JNI entry points) is
+            // kept by proguard-rules.pro. Resource shrinking stays off: it
+            // hasn't been checked against Compose resources yet.
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
