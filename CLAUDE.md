@@ -253,8 +253,16 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   disable then enable on the same port (the SDK issues a token per enable); an enabled server not
   running (its port taken at launch) or `isPortUnavailable` offers another port (`enableMcpServer(0)`).
   No list of connected apps: the SDK doesn't report them. Logout
-  (M8, confirmed in an `AppDialog` that stays busy until it's done) is the only way to end this
-  device's session and clears local state.
+  (M8, confirmed in an `AppDialog` that stays busy until it's done) ends this device's session
+  and clears local state. Delete my account (`DeleteAccountPage.kt`, proposal 003, its row under
+  logout): what will be erased with this account's figures (documents from the facets' total,
+  top-level folders from `listFolders`, accounts from `listInstallations`, read as the page opens;
+  plan, devices and recovery kit from what Settings already loads), what isn't, then the password
+  and an acknowledgement; no dialog after. `FydeSdk.deleteAccount` has the server check the
+  password and mark the account, then wipes this device as logout does: back to `WelcomeScreen`
+  with its `accountDeleted` note, until the user moves on. A wrong password
+  (`isInvalidCredentials`) empties and refocuses the field; an administrator (`FydeSdk.isAdmin`, or
+  the server's `isAccountDeletionRefused`) gets a warning instead of the form.
 - `WelcomeScreen` (O1 at Compact, DO1 at Medium/Expanded): the first screen without a session,
   and after logout; leads to `RegisterScreen` or `LoginScreen` (an expired session goes straight
   to `LoginScreen`). DO1 splits the window with `SignInSplitLayout` (`SignInBrandPanel`, an

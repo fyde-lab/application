@@ -745,6 +745,22 @@ fun TrashGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.error, str
     }
 }
 
+/** A head and shoulders: the account itself (proposal 003's Your account row). Traced from `i-user` in `icons.svg`. */
+@Composable
+fun UserGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) {
+    Canvas(modifier = modifier) {
+        val unit = size.minDimension / 24f
+        val stroke = Stroke(width = strokeWidth.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round)
+        drawCircle(color = tint, radius = 4f * unit, center = Offset(12f * unit, 8.5f * unit), style = stroke)
+        val path = Path().apply {
+            moveTo(4.5f * unit, 20.5f * unit)
+            cubicTo(4.5f * unit, 16.5f * unit, 7.9f * unit, 14f * unit, 12f * unit, 14f * unit)
+            cubicTo(16.1f * unit, 14f * unit, 19.5f * unit, 16.5f * unit, 19.5f * unit, 20.5f * unit)
+        }
+        drawPath(path, color = tint, style = stroke)
+    }
+}
+
 /** Two stacked server units — what the server sees (M2). Traced from `i-server` in `icons.svg`. */
 @Composable
 fun ServerGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) {

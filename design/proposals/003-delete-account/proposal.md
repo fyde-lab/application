@@ -1,6 +1,10 @@
 # 003 · Delete my account
 
-**Status:** Draft
+**Status:** Implemented (PR pending). Built as drawn except: Your account names the plan but
+not the username (the SDK has no getter for it: "On the Basic plan. Anyone can then take your
+username"); Your folders' caption reads "Their names and what you filed in them" until the folders
+load; the welcome note says "this device" rather than "this phone" on phones and tablets alike;
+an administrator is told from the role the SDK cached at login, and also when the server refuses.
 
 ## Why
 

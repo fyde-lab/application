@@ -975,4 +975,55 @@
     <string name="mcp_other_port_help">Un autre port change l’adresse : les applications déjà configurées ont besoin de la nouvelle.</string>
     <string name="mcp_disable_failed">Impossible de désactiver le serveur : %1$s</string>
     <string name="mcp_load_failed">Impossible de lire l’état du serveur : %1$s</string>
+
+    <!-- Réglages › Supprimer mon compte (proposition 003) -->
+    <string name="settings_delete_account">Supprimer mon compte</string>
+    <string name="delete_account_intro">Votre coffre est effacé définitivement, sur le serveur et sur chaque appareil. Personne ne peut le récupérer, même avec votre kit de récupération.</string>
+    <string name="delete_account_erased_title">Ce qui sera effacé</string>
+    <string name="delete_account_documents">Vos documents</string>
+    <string name="delete_account_documents_caption">Leurs fichiers, leur texte et leurs détails, sur le serveur et sur vos appareils</string>
+    <string name="delete_account_documents_none">Aucun document</string>
+    <string name="delete_account_documents_figure">%1$d · %2$s</string>
+    <string name="delete_account_folders">Vos dossiers</string>
+    <string name="delete_account_folders_caption">Leurs noms et ce que vous y avez rangé</string>
+    <string name="delete_account_folders_none">Aucun dossier</string>
+    <plurals name="delete_account_folders_more">
+        <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="other">%1$s et %2$d autres</item>
+    </plurals>
+    <string name="delete_account_sources">Vos sources</string>
+    <string name="delete_account_sources_caption">Leurs comptes et les mots de passe que vous y avez enregistrés</string>
+    <string name="delete_account_sources_none">Aucune source</string>
+    <string name="delete_account_devices">Vos appareils</string>
+    <string name="delete_account_devices_caption">Chaque appareil connecté au compte est déconnecté</string>
+    <plurals name="delete_account_devices_signed_out">
+        <item quantity="one">%2$s est déconnecté</item>
+        <item quantity="other">%2$s sont déconnectés</item>
+    </plurals>
+    <string name="delete_account_this_computer">Cet ordinateur</string>
+    <string name="delete_account_this_device">Cet appareil</string>
+    <string name="delete_account_list_and">%1$s et %2$s</string>
+    <string name="delete_account_kit">Votre kit de récupération</string>
+    <string name="delete_account_kit_created">Créé le %1$s. Il n’ouvrira plus rien</string>
+    <string name="delete_account_kit_missing">Vous n’en avez pas créé</string>
+    <string name="delete_account_kit_unknown">Il n’ouvrira plus rien</string>
+    <string name="delete_account_account">Votre compte</string>
+    <string name="delete_account_account_caption">Offre %1$s. Votre nom d’utilisateur pourra ensuite être repris</string>
+    <string name="delete_account_account_caption_no_plan">Votre nom d’utilisateur pourra ensuite être repris</string>
+    <string name="delete_account_kept_title">Ce qui n’est pas effacé</string>
+    <string name="delete_account_kept_saved">Ce que vous avez enregistré hors de Fyde : documents téléchargés, fichiers de sources, un kit imprimé</string>
+    <string name="delete_account_kept_reports">Les rapports d’exécution de vos sources, qui n’ont jamais été liés à vous</string>
+    <string name="delete_account_kept_offline">Un appareil hors ligne garde sa copie jusqu’à sa prochaine connexion, puis l’efface</string>
+    <string name="delete_account_before_you_go">Fyde ne peut pas encore exporter tout votre coffre : enregistrez d’abord les documents à garder depuis leur page.</string>
+    <string name="delete_account_export_link">Exporter mes sources (%1$s)</string>
+    <string name="delete_account_password">Votre mot de passe Fyde</string>
+    <string name="delete_account_password_help">Pour vérifier que c’est vous. Il ne quitte jamais cet appareil.</string>
+    <string name="delete_account_wrong_password">Mot de passe incorrect. Rien n’a été effacé.</string>
+    <string name="delete_account_acknowledge">Je comprends que mon coffre est effacé définitivement et ne peut pas être récupéré.</string>
+    <string name="delete_account_submitting">Suppression…</string>
+    <string name="delete_account_failed">Rien n’a été effacé. %1$s</string>
+    <string name="delete_account_admin_note">Un compte administrateur ne peut pas être supprimé depuis l’application. Demandez à un autre administrateur.</string>
+    <string name="welcome_account_deleted_lead">Votre compte est supprimé.</string>
+    <string name="welcome_account_deleted_computer">Votre coffre est effacé du serveur et de cet ordinateur.</string>
+    <string name="welcome_account_deleted_device">Votre coffre est effacé du serveur et de cet appareil.</string>
 </resources>

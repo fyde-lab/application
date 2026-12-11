@@ -3,6 +3,7 @@ package com.peltoche.fyde.components.feedback
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,7 +33,8 @@ enum class AppNoteKind { Info, Ok, Warning, Error }
  * (design-system.md § Patterns: "there is no full-width banner"): its
  * [kind]'s wash, an [icon] in the kind's colour, then [message]. The icon
  * is handed that colour, since the app's glyphs don't read
- * `LocalContentColor`. Announced politely when it appears.
+ * `LocalContentColor`. Announced politely when it appears. An [action]
+ * (a text button) sits under the message, inside the note.
  *
  * Replaces [AppBanner] for inline conditions; screens move over as they're
  * rebuilt to their reference screen.
@@ -43,8 +45,9 @@ fun AppNote(
     kind: AppNoteKind,
     icon: @Composable (tint: Color) -> Unit,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
-    AppNote(AnnotatedString(message), kind, icon, modifier)
+    AppNote(AnnotatedString(message), kind, icon, modifier, action)
 }
 
 /** An [AppNote] whose [message] carries its own styles, e.g. a SemiBold lead sentence (O3's key warning). */
@@ -54,6 +57,7 @@ fun AppNote(
     kind: AppNoteKind,
     icon: @Composable (tint: Color) -> Unit,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val (wash, accent) = when (kind) {
         AppNoteKind.Info -> MaterialTheme.colorScheme.surfaceVariant to AppColors.textMuted
@@ -72,6 +76,9 @@ fun AppNote(
         verticalAlignment = Alignment.Top,
     ) {
         Box(modifier = Modifier.size(AppIconSize.md), contentAlignment = Alignment.Center) { icon(accent) }
-        Text(text = message, style = AppTypography.body, color = AppColors.text, modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = message, style = AppTypography.body, color = AppColors.text)
+            action?.invoke()
+        }
     }
 }

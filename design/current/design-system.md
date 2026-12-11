@@ -247,7 +247,8 @@ Glyphs (default tint, stroke if not 1.6dp):
 | `SlidersGlyph` | textMuted | 1.6 | Plan limits |
 | `SunGlyph` | textMuted | 1.6 | Appearance |
 | `LogoutGlyph` | error | 1.6 | Log out |
-| `TrashGlyph` | error | 1.6 | Delete |
+| `TrashGlyph` | error | 1.6 | Delete; Delete my account |
+| `UserGlyph` | textMuted | 1.6 | The account itself (Delete my account's Your account row) |
 | `ServerGlyph` | textMuted | 1.6 | What the server sees |
 | `PencilGlyph` | textMuted | 1.6 | Change password |
 | `GlobeGlyph` | textMuted | 1.6 | Sites a source may reach |
@@ -345,7 +346,7 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 
 | Component | Draws | Variants / visual parameters | Tokens |
 |---|---|---|---|
-| `AppNote` | An inline note: 20dp icon box in the kind's colour, then the message | `Info` (`surfaceVariant` wash, `textMuted` icon), `Ok` (`primary` wash, `success` icon), `Warning` (`warning` wash and icon), `Error` (`error` wash and icon); text or `AnnotatedString` | `AppShapes.note` (4dp), `space4` padding, `space3` gap, `body` `text` |
+| `AppNote` | An inline note: 20dp icon box in the kind's colour, then the message | `Info` (`surfaceVariant` wash, `textMuted` icon), `Ok` (`primary` wash, `success` icon), `Warning` (`warning` wash and icon), `Error` (`error` wash and icon); text or `AnnotatedString`; an optional `action` (a text button) under the message, inside the note | `AppShapes.note` (4dp), `space4` padding, `space3` gap, `body` `text` |
 | `AppErrorNote` | `AppNote` `Error` with a 16dp `AlertGlyph` | none | As `AppNote` |
 | `AppBanner` *(catalogue only)* | A full-width strip with a message and optional dismiss text button | `Error` (`errorContainer`), `Warning` (`tintOf(warning)`) | `space5`×`space4` padding, `caption` `text` |
 | `AppEmptyState` | Centred: 96dp circle with an icon, title, description (max 280dp), optional button | `actionVariant` (Filled default, Outlined) | Circle `surfaceElevated`; title `section`, description `body` `textMuted`; `space8` side padding, `space5`/`space2`/`space6` gaps; page `background` |
@@ -990,6 +991,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | Screen | Design ID | What it shows | Code |
 |---|---|---|---|
 | `welcome` | O1 · DO1 | Seal, "Your documents, under seal.", three promises, "Create my vault" / "I already have a vault"; wider: "Welcome" and "Server: doc.halium.fr" beside the brand panel | `WelcomeScreen` (`WelcomeScreen.kt`) |
+| `welcome-deleted` | 003 | Right after deleting the account: the ok note "**Your account is deleted.** Your vault is erased from the server and from this computer." ("this device" on phones), above the actions at Compact and above "Welcome" wider | `WelcomeScreen` (`WelcomeScreen.kt`) |
 | `login` | O2 · DO2 | "Open my vault": back, Username, Password with its eye and "It never leaves this device, even encrypted.", "Open the vault", "No vault yet? Create a vault" | `LoginScreen` (`LoginScreen.kt`) |
 | `login-error` | O2 · DO2c | The same with a warning note "Your session has expired." over an error note "Incorrect username or password." | `LoginScreen` (`LoginScreen.kt`) |
 | `register` | O3 · DO3 | Compact: a plain form ("Create an account", the password warning, username, password, confirm, "Sign up", "Already have an account? Log in"), no back, meter or acknowledgement. Wider: "Your account" with the key warning, "I understand, I'll keep it somewhere safe." and Continue, beside the vault-creation stepper | `RegisterScreen` (`RegisterScreen.kt`) |
@@ -1060,7 +1062,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 
 | Screen | Design ID | What it shows | Code |
 |---|---|---|---|
-| `settings-menu` | M1 · D5 | Compact: the seal card, Security, Devices "2 of 3", Plan and usage "300 MB", Appearance and language "System", AI assistants "Off" (desktop only), Export my sources "4 accounts" in a group of its own, "Log out of this computer" in red. Wider: that menu as the list column with Security open beside it | `SettingsScreen` (`SettingsScreen.kt`) |
+| `settings-menu` | M1 · D5 | Compact: the seal card, Security, Devices "2 of 3", Plan and usage "300 MB", Appearance and language "System", AI assistants "Off" (desktop only), Export my sources "4 accounts" in a group of its own, "Log out of this computer" and "Delete my account" (with its chevron) in red in the last group. Wider: that menu as the list column with Security open beside it | `SettingsScreen` (`SettingsScreen.kt`) |
 | `settings-loading` | M5 | Devices while sessions and usage load: device-row skeletons, the menu without its figures | `SessionsSection` (`SessionsSection.kt`) |
 | `settings-security` | M2 | The seal hero, "Your vault is sealed", rows Recovery kit ("Created on Mar 14, 2026"), Change password, What the server sees | `SecurityPage` (`SettingsScreen.kt`) |
 | `settings-security-no-kit` | M2 | The same with Recovery kit "To create — your only way back…" and its key in `warning` | `SecurityPage` (`SettingsScreen.kt`) |
@@ -1074,6 +1076,11 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `settings-plan-loading` | M6 | The plan card and meters as skeletons | `PlanUsageSection` (`PlanUsageSection.kt`) |
 | `settings-plan-failed` | M6 | The error note "Couldn't load the plan." with Retry | `PlanUsageSection` (`PlanUsageSection.kt`) |
 | `settings-exportsources` | 001 | "Export my sources": the intro, Accounts (Ameli · Marie, Ameli · Pierre, EDF, Free, all ticked, with their folder; wider, their identifier and folder tile) with Deselect all, Include passwords on, the file password and its confirmation, the warning note, "Export 4 accounts" (pinned at Compact) | `ExportSourcesPage` (`ExportSourcesPage.kt`) |
+| `settings-deleteaccount` | 003 | "Delete my account": the intro, What will be erased (error-tinted tiles: Your documents "42 · 300 MB", Your folders with their names "5", Your sources "4 accounts", Your devices "This computer and Pixel 9 are signed out" "2", Your recovery kit with its date, Your account with its plan), the What isn't erased card, the info note on exporting with "Export my sources (4 accounts)", Your Fyde password with its help, the acknowledgement and the destructive "Delete my account" (beside the box at Expanded, full width below it otherwise; disabled until both are filled) | `DeleteAccountPage` (`DeleteAccountPage.kt`) |
+| `settings-deleteaccount-deleting` | 003 | The deletion under way: the field and box locked, the button spinning "Deleting…" | `DeleteAccountPage` (`DeleteAccountPage.kt`) |
+| `settings-deleteaccount-wrongpassword` | 003 | A wrong password: the field emptied and refocused, its helper "Wrong password. Nothing was erased." in `error`, the box still ticked | `DeleteAccountPage` (`DeleteAccountPage.kt`) |
+| `settings-deleteaccount-failed` | 003 | Any other failure: the error note "Nothing was erased." and the SDK's wording, above the box | `DeleteAccountPage` (`DeleteAccountPage.kt`) |
+| `settings-deleteaccount-admin` | 003 | An administrator: the list as for anyone, then the warning note "An administrator account can't be deleted from the app. Ask another administrator." instead of the form | `DeleteAccountPage` (`DeleteAccountPage.kt`) |
 | `settings-mcp` | 002 | "AI assistants": the intro, the Local MCP server switch off ("Starts by itself whenever Fyde opens on this computer."), What an assistant gets (It can / It can't, side by side at Expanded, stacked below), the warning note "What an assistant reads leaves your sealed vault…" | `McpServerPage` (`McpServerPage.kt`) |
 | `settings-mcp-running` | 002 | The switch on with Running, `http://127.0.0.1:40052/mcp` and Copy address; Connection key masked with its eye, Copy and New key; Set up an app's chips (Claude Code picked) over its command and Copy; the menu row "On" in `success` | `McpServerPage` (`McpServerPage.kt`) |
 | `settings-mcp-stopped` | 002 | Enabled but not running (its port taken as the app opened): the error note "The server isn't running. Port 40052 was taken…", Retry, Use another port and what that changes, the key; the menu row "Stopped" in `error` | `McpServerPage` (`McpServerPage.kt`) |
@@ -1160,6 +1167,9 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
   check finds the SDK signed out, any signed-in screen returns to `login` with the warning note
   "Your session has expired. Log in again to continue." (or the SDK's wording).
 - **Logout** (Settings, confirmed in M8) wipes this device's copy and returns to `welcome`.
+- **Deleting the account** (Settings › Delete my account, the page being the confirmation) has the
+  server mark it, wipes this device as logout does and returns to `welcome-deleted`; the note goes
+  once the user moves on. The account's other devices get the usual expired-session return to `login`.
 - A source's question dialog can open above any screen while one of its runs is going.
 
 ### Vault
@@ -1236,7 +1246,9 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
   `settings-mcp-running`, or `settings-mcp-port-taken`; off at once, no dialog; New key → a snackbar
   "New key made: set your apps up again.") (Export → the save
   dialog, then back to the menu with "Sources file saved · n accounts"); Log out of
-  this computer → M8, then `welcome`.
+  this computer → M8, then `welcome`; Delete my account → `settings-deleteaccount` (its
+  Export my sources → `settings-exportsources`; Delete my account → `-deleting`, then `welcome-deleted`,
+  or back to the page with `-wrongpassword`, `-failed` or, refused, `-admin`; leaving drops the password).
 - `settings-security`: Recovery kit → `settings-recoverykit` ("I've put it somewhere safe" →
   back to Security); Change password → `settings-changepassword` (success → Security with
   "Password changed"); What the server sees → `settings-serverview`.

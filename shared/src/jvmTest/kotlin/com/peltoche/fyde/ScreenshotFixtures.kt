@@ -246,6 +246,9 @@ internal object ScreenshotFixtures {
 
     val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         shot("welcome") { WelcomeScreen(serverName = "doc.halium.fr", onCreateVault = {}, onOpenVault = {}) },
+        shot("welcome-deleted") {
+            WelcomeScreen(serverName = "doc.halium.fr", onCreateVault = {}, onOpenVault = {}, accountDeleted = true)
+        },
         shot("login") { LoginScreen(onLogIn = { _, _ -> }, onNavigateToRegister = {}, onBack = {}) },
         shot("login-error") {
             LoginScreen(
@@ -422,6 +425,22 @@ internal object ScreenshotFixtures {
                     ),
                 ),
             )
+        },
+        // Delete my account (proposal 003): under way, refused, and for an administrator.
+        shot("settings-deleteaccount-deleting") {
+            settings(SettingsSection.DeleteAccount, deleteAccount = deleteAccountFigures.copy(isDeleting = true))
+        },
+        shot("settings-deleteaccount-wrongpassword") {
+            settings(SettingsSection.DeleteAccount, deleteAccount = deleteAccountFigures.copy(wrongPasswordAttempt = 1))
+        },
+        shot("settings-deleteaccount-failed") {
+            settings(
+                SettingsSection.DeleteAccount,
+                deleteAccount = deleteAccountFigures.copy(error = "Nothing was erased. The server can't be reached: check your connection."),
+            )
+        },
+        shot("settings-deleteaccount-admin") {
+            settings(SettingsSection.DeleteAccount, deleteAccount = deleteAccountFigures.copy(isAdmin = true))
         },
     ) + SettingsSection.entries.map { section -> shot("settings-${section.name.lowercase()}") { settings(section) } } +
         listOf(
@@ -637,6 +656,7 @@ internal object ScreenshotFixtures {
         recoveryKit: RecoveryKitUiState = RecoveryKitUiState.Idle,
         exportSources: ExportSourcesUiState = ExportSourcesUiState.Loaded(exportAccounts, folders),
         mcpServer: McpServerUiState = McpServerUiState.Loaded(null),
+        deleteAccount: DeleteAccountUiState = deleteAccountFigures,
     ) {
         SettingsScreen(
             openSection = section,
@@ -651,6 +671,16 @@ internal object ScreenshotFixtures {
             exportSourcesState = exportSources,
             mcpServer = mcpServer,
             mcpDefaultPort = 40052,
+            deleteAccount = deleteAccount,
+        )
+    }
+
+    // Delete my account's own figures: the vault's documents, its top-level folders and its accounts.
+    private val deleteAccountFigures by lazy {
+        DeleteAccountUiState(
+            documentCount = 42,
+            folderNames = folders.all.filter { it.parentId == null }.map { it.name }.sorted(),
+            accountCount = exportAccounts.size,
         )
     }
 
