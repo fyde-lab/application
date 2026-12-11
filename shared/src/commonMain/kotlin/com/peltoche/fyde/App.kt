@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.tooling.preview.Preview
 import com.peltoche.fyde.resources.Res
 import com.peltoche.fyde.resources.appearance_save_failed
+import com.peltoche.fyde.resources.delete_account_failed
 import com.peltoche.fyde.resources.auth_error_login_failed
 import com.peltoche.fyde.resources.auth_error_register_failed
 import com.peltoche.fyde.resources.change_password_done
@@ -306,6 +307,11 @@ private fun AppContent(
     // read as Settings opens and again after each change made there.
     var mcpServer by remember { mutableStateOf<McpServerUiState>(McpServerUiState.Loading) }
     var mcpServerAttempt by remember { mutableStateOf(0) }
+    // Settings › Delete my account: its figures, read as the page opens, and
+    // the deletion in flight or refused (proposal 003).
+    var deleteAccount by remember { mutableStateOf(DeleteAccountUiState()) }
+    // WelcomeScreen's note right after a deletion, until the user moves on.
+    var accountDeleted by remember { mutableStateOf(false) }
     // SourcesScreen's listing, and what's ticked there (in ticking order, the
     // order they'll be connected in) and searched for.
     var sources by remember { mutableStateOf<SourcesUiState>(SourcesUiState.Loading) }
@@ -361,6 +367,9 @@ private fun AppContent(
     // queued, and the upload in progress, go with it.
     LaunchedEffect(screen.isSignedOut) {
         if (screen.isSignedOut) importQueue.clear()
+    }
+    LaunchedEffect(screen) {
+        if (screen != Screen.Welcome) accountDeleted = false
     }
     // Bumped on every changelog event, whichever screen is open: the vault
     // reloads on it, and so does the sidebar on every destination.
@@ -501,13 +510,13 @@ private fun AppContent(
     }
 
     // ...or the session gone without any call failing (see
-    // SESSION_CHECK_INTERVAL_MS). Not while logging out from Settings, which
-    // clears it on purpose and navigates by itself.
+    // SESSION_CHECK_INTERVAL_MS). Not while logging out or deleting the
+    // account from Settings, which clear it on purpose and navigate by themselves.
     LaunchedEffect(screen) {
         if (screen.isSignedOut) return@LaunchedEffect
         while (true) {
             delay(SESSION_CHECK_INTERVAL_MS)
-            if (!isLoggingOut && FydeSdk.isConnected().getOrNull() == false) {
+            if (!isLoggingOut && !deleteAccount.isDeleting && FydeSdk.isConnected().getOrNull() == false) {
                 returnToLogin(null)
                 return@LaunchedEffect
             }
@@ -594,6 +603,25 @@ private fun AppContent(
         val now = FydeSdk.mcpServerStatus().getOrElse { if (result.isSuccess) null else before }
         mcpServer = McpServerUiState.Loaded(now, error = error)
         return result.isSuccess
+    }
+
+    // Delete my account's own figures, read each time it opens (the other
+    // rows reuse Settings' plan, devices, recovery kit). Leaving it drops a
+    // refusal, unless the deletion is still under way.
+    LaunchedEffect(screen, settingsSection) {
+        if (screen != Screen.Settings || settingsSection != SettingsSection.DeleteAccount) {
+            if (!deleteAccount.isDeleting) deleteAccount = DeleteAccountUiState()
+            return@LaunchedEffect
+        }
+        if (deleteAccount.isDeleting) return@LaunchedEffect
+        deleteAccount = DeleteAccountUiState(isAdmin = FydeSdk.isAdmin().getOrDefault(false))
+        val documents = FydeSdk.searchDocumentFacets("", FydeSearchFilters()).getOrNull()
+            // Every document has a content type, so that facet's counts add up to the vault's total.
+            ?.contentTypes?.sumOf { it.count }?.toInt()
+        val folders = FydeSdk.listFolders().getOrNull()
+            ?.filter { it.parentId == null }?.map { it.name }?.sortedBy { it.lowercase() }
+        val accounts = FydeSdk.listInstallations().getOrNull()?.size
+        deleteAccount = deleteAccount.copy(documentCount = documents, folderNames = folders, accountCount = accounts)
     }
 
     LaunchedEffect(settingsSection) {
@@ -1035,6 +1063,7 @@ private fun AppContent(
                 serverName = BuildConfig.SERVER_URL.substringAfter("://").substringBefore('/'),
                 onCreateVault = { screen = Screen.Register },
                 onOpenVault = { screen = Screen.Login },
+                accountDeleted = accountDeleted,
             )
             Screen.Login -> LoginScreen(
                 noticeMessage = sessionNotice,
@@ -1387,6 +1416,37 @@ private fun AppContent(
                         }
                     },
                 ),
+                deleteAccount = deleteAccount,
+                // One server call: it either happened or it didn't. Once it
+                // has, the SDK has wiped this device as logout does, so it's
+                // back to Welcome, saying so.
+                onDeleteAccount = { password ->
+                    deleteAccount = deleteAccount.copy(isDeleting = true, error = null)
+                    scope.launch {
+                        FydeSdk.deleteAccount(password)
+                            .onSuccess {
+                                deleteAccount = DeleteAccountUiState()
+                                authError = null
+                                sessionNotice = null
+                                accountDeleted = true
+                                screen = Screen.Welcome
+                            }
+                            .onFailure { failure ->
+                                val sdkFailure = failure as? FydeSdkException
+                                deleteAccount = when {
+                                    sdkFailure?.isInvalidCredentials == true -> deleteAccount.copy(
+                                        isDeleting = false,
+                                        wrongPasswordAttempt = deleteAccount.wrongPasswordAttempt + 1,
+                                    )
+                                    sdkFailure?.isAccountDeletionRefused == true -> deleteAccount.copy(isDeleting = false, isAdmin = true)
+                                    else -> deleteAccount.copy(
+                                        isDeleting = false,
+                                        error = getString(Res.string.delete_account_failed, failure.userMessage()),
+                                    )
+                                }
+                            }
+                    }
+                },
             )
             Screen.Scripts -> SourcesTabContainer(
                 scraperRuns = scraperRuns,

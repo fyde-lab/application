@@ -52,6 +52,10 @@ actual object FydeSdk {
 
     actual suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> = unsupported()
 
+    actual suspend fun deleteAccount(password: String): Result<Unit> = unsupported()
+
+    actual suspend fun isAdmin(): Result<Boolean> = unsupported()
+
     actual suspend fun syncProgress(): Result<FydeSyncProgress> = unsupported()
 
     // fyde-sdk's DEFAULT_MCP_SERVER_PORT; unused here, where there's no SDK.

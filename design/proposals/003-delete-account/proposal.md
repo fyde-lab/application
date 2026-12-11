@@ -1,6 +1,10 @@
 # 003 · Delete my account
 
-**Status:** Draft
+**Status:** Implemented (PR pending). Built as drawn except: Your account names the plan but
+not the username (the SDK has no getter for it: "On the Basic plan. Anyone can then take your
+username"); Your folders' caption reads "Their names and what you filed in them" until the folders
+load; the welcome note says "this device" rather than "this phone" on phones and tablets alike;
+an administrator is told from the role the SDK cached at login, and also when the server refuses.
 
 ## Why
 
@@ -92,8 +96,8 @@ Top to bottom:
 - **Wrong password**: the field empties and refocuses with an error border, as DO2c does, and the
   helper becomes "Wrong password. Nothing was erased." The box stays ticked.
 - **Any other failure** (offline, server error) shows the SDK's wording in an `AppNote` Error
-  above the button, also saying "Nothing was erased." The server deletes in one transaction, so
-  a failure never leaves half an account.
+  above the button, also saying "Nothing was erased." The server only marks the account until
+  the request succeeds, so a failure never leaves half an account.
 - **Admin account**: the server refuses an admin deleting itself (as `DeleteUser` already does).
   For an admin the page keeps the list but replaces the password, box and button with an
   `AppNote` Warning: "An administrator account can't be deleted from the app. Ask another
@@ -105,7 +109,7 @@ Top to bottom:
 |---|---|
 | ![](screens/welcome-deleted-compact.png) | ![](screens/welcome-deleted-expanded.png) |
 
-- Once the server has deleted the account, the SDK wipes this device exactly as logout does, and
+- Once the server has accepted the deletion, the SDK wipes this device exactly as logout does, and
   the app returns to `WelcomeScreen`, which shows an `AppNote` Success: "**Your account is
   deleted.** Your vault is erased from the server and from this phone." ("this computer" on
   desktop). It goes away when the user moves on; it's never shown again.
@@ -142,19 +146,23 @@ None of this exists yet.
 
 **Server** (`fyde-server`):
 
-- `users.v1`: **`StartDeleteAccount` / `FinishDeleteAccount`**, authenticated, an OPAQUE login
+- `account_deletion.v1`: **`StartDeleteAccount` / `FinishDeleteAccount`**, authenticated, an OPAQUE login
   exchange for the session's user (same messages as `StartLogin`/`FinishLogin`, the user taken
   from the session, never the request). `FinishDeleteAccount` verifies the finalization
-  (`ServerLogin::finish`) and only then deletes. The password is checked by the server, unlike
+  (`ServerLogin::finish`) and only then marks the account deleted: it can no longer sign in or
+  be recovered, and every session of it is refused (`UNAUTHENTICATED`), so each device wipes
+  itself at its next call. The password is checked by the server, unlike
   `change_password`'s client-side check: a stolen unlocked device, or a buggy client, must not be
   able to erase an account the way it can already read it.
-- The deletion is `admin::delete_user`'s cascade, moved out of `admin` into one service both call
+- A background purge job (a pass at server start, then every minute) erases each marked account
+  with `admin::delete_user`'s cascade, moved out of `admin` into one service both call
   (sessions revoked, `user_scripts`, changelog entries, attribute definitions, the user row with
   its OPAQUE record, wrapped master key and recovery key columns, its size released, then its
-  account), in one unit of work. Reports aren't touched (they hold no user). An admin is refused
+  account), in one unit of work per account, retried on the next pass if it fails. Until then
+  the username stays taken. Reports aren't touched (they hold no user). An admin is refused
   (`FailedPrecondition`), as `DeleteUser` refuses deleting oneself.
-- An open `ConsumeSince` stream of a deleted user ends within `SESSION_CHECK_INTERVAL`, as for a
-  revoked session.
+- An open `ConsumeSince` stream of a deleted user ends within `SESSION_CHECK_INTERVAL` of the
+  purge, as for a revoked session.
 - Logs: RPC spans carry `user_id`; how long logs are kept should be stated in "What the server
   sees" if it's more than days. (Open question below.)
 
