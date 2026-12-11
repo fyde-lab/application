@@ -72,6 +72,7 @@ import com.peltoche.fyde.icons.ServerGlyph
 import com.peltoche.fyde.icons.ShieldGlyph
 import com.peltoche.fyde.icons.SlidersGlyph
 import com.peltoche.fyde.icons.SunGlyph
+import com.peltoche.fyde.icons.TrashGlyph
 import com.peltoche.fyde.layout.AppContentContainer
 import com.peltoche.fyde.layout.AppContentWidth
 import com.peltoche.fyde.layout.AppTwoPaneLayout
@@ -117,6 +118,7 @@ import com.peltoche.fyde.resources.server_view_sees_times
 import com.peltoche.fyde.resources.server_view_sees_title
 import com.peltoche.fyde.resources.sessions_section_title
 import com.peltoche.fyde.resources.settings_appearance
+import com.peltoche.fyde.resources.settings_delete_account
 import com.peltoche.fyde.resources.settings_export_sources
 import com.peltoche.fyde.resources.settings_log_out_computer
 import com.peltoche.fyde.resources.settings_log_out_device
@@ -161,7 +163,7 @@ private enum class AppLanguage(val code: String, val displayName: String) {
 
 /**
  * The pages Settings opens onto: M1's rows ([Security], [Devices], [Plan],
- * [Appearance], [Mcp] on desktop, [ExportSources]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
+ * [Appearance], [Mcp] on desktop, [ExportSources], [DeleteAccount]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
  * [ChangePassword] (M11), reached from inside [Security].
  */
 enum class SettingsSection(val title: StringResource) {
@@ -174,6 +176,7 @@ enum class SettingsSection(val title: StringResource) {
     Appearance(Res.string.settings_appearance),
     Mcp(Res.string.settings_mcp),
     ExportSources(Res.string.settings_export_sources),
+    DeleteAccount(Res.string.settings_delete_account),
     ;
 
     /** The M1 row this page belongs to, and where its back button leads. */
@@ -229,6 +232,10 @@ enum class SettingsSection(val title: StringResource) {
  * AI assistants ([McpServerPage], proposal 002) is desktop only: its row
  * shows [mcpServer]'s state, and the page changes it through [mcpCallbacks],
  * its switch enabling the server on [mcpDefaultPort].
+ *
+ * Delete my account ([DeleteAccountPage], proposal 003) shows
+ * [deleteAccount]'s figures beside the plan, devices, recovery kit and
+ * sources already loaded here, and deletes through [onDeleteAccount].
  */
 @Composable
 fun SettingsScreen(
@@ -263,6 +270,8 @@ fun SettingsScreen(
     mcpServer: McpServerUiState = McpServerUiState.Loading,
     mcpDefaultPort: Int = 0,
     mcpCallbacks: McpServerCallbacks = McpServerCallbacks(),
+    deleteAccount: DeleteAccountUiState = DeleteAccountUiState(),
+    onDeleteAccount: (password: String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var confirmingLogout by remember { mutableStateOf(false) }
@@ -292,6 +301,8 @@ fun SettingsScreen(
         mcpServer = mcpServer,
         mcpDefaultPort = mcpDefaultPort,
         mcpCallbacks = mcpCallbacks,
+        deleteAccount = deleteAccount,
+        onDeleteAccount = onDeleteAccount,
         isLoggingOut = isLoggingOut,
         logoutError = logoutError,
         onLogOut = { confirmingLogout = true },
@@ -366,6 +377,8 @@ private class SettingsUi(
     val mcpServer: McpServerUiState,
     val mcpDefaultPort: Int,
     val mcpCallbacks: McpServerCallbacks,
+    val deleteAccount: DeleteAccountUiState,
+    val onDeleteAccount: (String) -> Unit,
     val isLoggingOut: Boolean,
     val logoutError: String?,
     val onLogOut: () -> Unit,
@@ -500,6 +513,15 @@ private fun ColumnScope.SettingsPage(ui: SettingsUi, section: SettingsSection) {
         SettingsSection.Appearance -> AppearancePage(ui)
         SettingsSection.ExportSources -> ExportSourcesPage(ui, pinnedButton = false)
         SettingsSection.Mcp -> McpServerPage(ui.mcpServer, ui.mcpDefaultPort, ui.mcpCallbacks)
+        SettingsSection.DeleteAccount -> DeleteAccountPage(
+            state = ui.deleteAccount,
+            planUsage = ui.planUsage,
+            sessions = ui.sessions,
+            recoveryKeyStatus = ui.recoveryKeyStatus,
+            exportableAccounts = ui.exportSourcesState.accountCount,
+            onExportSources = { ui.onOpen(SettingsSection.ExportSources) },
+            onDelete = ui.onDeleteAccount,
+        )
     }
 }
 
@@ -534,7 +556,8 @@ private fun DrillDownBar(parentTitle: String, onBack: () -> Unit) {
 
 /**
  * M1's content: the seal card, the four page rows (with the figure each
- * page leads with, once known) and, in a group of its own, logging out.
+ * page leads with, once known) and, in a group of its own, the ways out:
+ * logging out and deleting the account (proposal 003).
  * AI assistants joins the page rows on desktop. [selected] marks the open
  * page in the wide layouts' list column.
  */
@@ -602,7 +625,7 @@ private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
         }
     }
     Spacer(Modifier.height(AppSpacing.space4))
-    AppGroup {
+    AppGroup(modifier = if (selected != null) Modifier.selectableGroup() else Modifier) {
         SettingsLinkRow(
             label = stringResource(
                 if (getPlatform().isDesktop) Res.string.settings_log_out_computer else Res.string.settings_log_out_device,
@@ -612,6 +635,14 @@ private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
             labelColor = AppColors.error,
             showChevron = false,
             enabled = !ui.isLoggingOut,
+        )
+        AppDivider()
+        SettingsLinkRow(
+            label = stringResource(Res.string.settings_delete_account),
+            icon = { TrashGlyph(modifier = it) },
+            onClick = { ui.onOpen(SettingsSection.DeleteAccount) },
+            labelColor = AppColors.error,
+            selected = selected?.let { it == SettingsSection.DeleteAccount },
         )
     }
     ui.logoutError?.let { message ->

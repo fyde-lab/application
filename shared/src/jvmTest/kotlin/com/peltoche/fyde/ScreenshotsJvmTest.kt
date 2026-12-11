@@ -17,6 +17,8 @@ import org.jetbrains.skia.EncodedImageFormat
  * widths, so a refactor can be checked pixel for pixel against a baseline
  * (`compare -metric AE before/x.png after/x.png`). Skipped unless
  * `FYDE_SCREENSHOTS_DIR` is set: it renders ~190 frames in software.
+ * `FYDE_SCREENSHOTS_ONLY` (comma-separated name prefixes) renders only the
+ * screens whose name starts with one of them, to re-render a few quickly.
  * `FYDE_SCREENSHOTS_SCALE` (default 1) renders at that pixel density, the
  * same layout in more pixels: `design/capture.sh` uses 2 for
  * `design/current/screens/`.
@@ -36,11 +38,13 @@ class ScreenshotsJvmTest {
     fun renderScreens() {
         val dir = System.getenv("FYDE_SCREENSHOTS_DIR")?.let(::File) ?: return
         val scale = System.getenv("FYDE_SCREENSHOTS_SCALE")?.toFloat() ?: 1f
+        val only = System.getenv("FYDE_SCREENSHOTS_ONLY")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
         dir.mkdirs()
         applyPlatformLocale("en")
         Locale.setDefault(Locale.UK)
         val failures = mutableListOf<String>()
         for ((name, content) in ScreenshotFixtures.screens) {
+            if (only != null && only.none { name.startsWith(it) }) continue
             for (size in sizes) {
                 val file = File(dir, "$name-${size.name}.png")
                 runCatching { render(size, scale, content, file) }

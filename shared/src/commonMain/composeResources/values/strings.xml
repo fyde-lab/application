@@ -981,4 +981,55 @@
     <string name="mcp_other_port_help">Another port changes the address: apps already set up need the new one.</string>
     <string name="mcp_disable_failed">Couldn’t turn the server off: %1$s</string>
     <string name="mcp_load_failed">Couldn’t read the server’s state: %1$s</string>
+
+    <!-- Settings › Delete my account (proposal 003) -->
+    <string name="settings_delete_account">Delete my account</string>
+    <string name="delete_account_intro">Your vault is erased for good, on the server and on every device. No one can bring it back, not even with your recovery kit.</string>
+    <string name="delete_account_erased_title">What will be erased</string>
+    <string name="delete_account_documents">Your documents</string>
+    <string name="delete_account_documents_caption">Their files, text and details, on the server and on your devices</string>
+    <string name="delete_account_documents_none">No documents</string>
+    <string name="delete_account_documents_figure">%1$d · %2$s</string>
+    <string name="delete_account_folders">Your folders</string>
+    <string name="delete_account_folders_caption">Their names and what you filed in them</string>
+    <string name="delete_account_folders_none">No folders</string>
+    <plurals name="delete_account_folders_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="delete_account_sources">Your sources</string>
+    <string name="delete_account_sources_caption">Their accounts and the passwords you saved for them</string>
+    <string name="delete_account_sources_none">No sources</string>
+    <string name="delete_account_devices">Your devices</string>
+    <string name="delete_account_devices_caption">Every device signed in to it is signed out</string>
+    <plurals name="delete_account_devices_signed_out">
+        <item quantity="one">%2$s is signed out</item>
+        <item quantity="other">%2$s are signed out</item>
+    </plurals>
+    <string name="delete_account_this_computer">This computer</string>
+    <string name="delete_account_this_device">This device</string>
+    <string name="delete_account_list_and">%1$s and %2$s</string>
+    <string name="delete_account_kit">Your recovery kit</string>
+    <string name="delete_account_kit_created">Created on %1$s. It won’t open anything anymore</string>
+    <string name="delete_account_kit_missing">You haven’t made one</string>
+    <string name="delete_account_kit_unknown">It won’t open anything anymore</string>
+    <string name="delete_account_account">Your account</string>
+    <string name="delete_account_account_caption">On the %1$s plan. Anyone can then take your username</string>
+    <string name="delete_account_account_caption_no_plan">Anyone can then take your username</string>
+    <string name="delete_account_kept_title">What isn’t erased</string>
+    <string name="delete_account_kept_saved">What you saved out of Fyde: downloaded documents, sources files, a printed kit</string>
+    <string name="delete_account_kept_reports">Your sources’ run reports, which were never linked to you</string>
+    <string name="delete_account_kept_offline">A device that’s offline keeps its copy until it next connects, then erases it</string>
+    <string name="delete_account_before_you_go">Fyde can’t export your whole vault yet: save the documents you want to keep from their page first.</string>
+    <string name="delete_account_export_link">Export my sources (%1$s)</string>
+    <string name="delete_account_password">Your Fyde password</string>
+    <string name="delete_account_password_help">To check it’s you. It never leaves this device.</string>
+    <string name="delete_account_wrong_password">Wrong password. Nothing was erased.</string>
+    <string name="delete_account_acknowledge">I understand my vault is erased for good and can’t be recovered.</string>
+    <string name="delete_account_submitting">Deleting…</string>
+    <string name="delete_account_failed">Nothing was erased. %1$s</string>
+    <string name="delete_account_admin_note">An administrator account can’t be deleted from the app. Ask another administrator.</string>
+    <string name="welcome_account_deleted_lead">Your account is deleted.</string>
+    <string name="welcome_account_deleted_computer">Your vault is erased from the server and from this computer.</string>
+    <string name="welcome_account_deleted_device">Your vault is erased from the server and from this device.</string>
 </resources>

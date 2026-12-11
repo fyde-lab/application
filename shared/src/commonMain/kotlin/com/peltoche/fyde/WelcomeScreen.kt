@@ -20,12 +20,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.peltoche.fyde.components.action.AppButton
 import com.peltoche.fyde.components.action.AppButtonVariant
 import com.peltoche.fyde.components.action.AppTextButton
 import com.peltoche.fyde.components.content.AppIconTile
 import com.peltoche.fyde.components.content.SealHero
+import com.peltoche.fyde.components.feedback.AppNote
+import com.peltoche.fyde.components.feedback.AppNoteKind
+import com.peltoche.fyde.icons.CheckCircleGlyph
 import com.peltoche.fyde.icons.BoltGlyph
 import com.peltoche.fyde.icons.LockGlyph
 import com.peltoche.fyde.icons.SyncGlyph
@@ -33,6 +40,9 @@ import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.CenteredScrollColumn
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
 import com.peltoche.fyde.resources.Res
+import com.peltoche.fyde.resources.welcome_account_deleted_computer
+import com.peltoche.fyde.resources.welcome_account_deleted_device
+import com.peltoche.fyde.resources.welcome_account_deleted_lead
 import com.peltoche.fyde.resources.welcome_create_vault
 import com.peltoche.fyde.resources.welcome_have_vault
 import com.peltoche.fyde.resources.welcome_promise_devices
@@ -60,6 +70,10 @@ import org.jetbrains.compose.resources.stringResource
  * seal and promises move to [SignInBrandPanel] (a mark-only [AuthBrandBand]
  * at Medium), and the form pane greets, offers both ways in and names
  * [serverName], the server this build talks to.
+ *
+ * Right after deleting the account ([accountDeleted], proposal 003's
+ * `welcome-deleted`) a success note says so, above the actions at Compact
+ * and above the greeting wider.
  */
 @Composable
 fun WelcomeScreen(
@@ -67,13 +81,32 @@ fun WelcomeScreen(
     onCreateVault: () -> Unit,
     onOpenVault: () -> Unit,
     modifier: Modifier = Modifier,
+    accountDeleted: Boolean = false,
 ) {
     when (LocalAppWindowSizeClass.current) {
-        AppWindowSizeClass.Compact -> CompactWelcome(onCreateVault, onOpenVault, modifier)
+        AppWindowSizeClass.Compact -> CompactWelcome(onCreateVault, onOpenVault, accountDeleted, modifier)
         AppWindowSizeClass.Medium, AppWindowSizeClass.Expanded -> SignInSplitLayout(modifier) { formModifier ->
-            WideWelcomeForm(serverName, onCreateVault, onOpenVault, formModifier)
+            WideWelcomeForm(serverName, onCreateVault, onOpenVault, accountDeleted, formModifier)
         }
     }
+}
+
+/** "Your account is deleted. Your vault is erased from the server and from this computer." */
+@Composable
+private fun AccountDeletedNote() {
+    val lead = stringResource(Res.string.welcome_account_deleted_lead)
+    val rest = stringResource(
+        if (getPlatform().isDesktop) Res.string.welcome_account_deleted_computer else Res.string.welcome_account_deleted_device,
+    )
+    AppNote(
+        message = buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(lead) }
+            append(" ")
+            append(rest)
+        },
+        kind = AppNoteKind.Ok,
+        icon = { tint -> CheckCircleGlyph(modifier = Modifier.size(AppIconSize.md), tint = tint) },
+    )
 }
 
 /**
@@ -84,6 +117,7 @@ fun WelcomeScreen(
 private fun CompactWelcome(
     onCreateVault: () -> Unit,
     onOpenVault: () -> Unit,
+    accountDeleted: Boolean,
     modifier: Modifier,
 ) {
     Box(
@@ -126,6 +160,10 @@ private fun CompactWelcome(
                     .padding(bottom = AppSpacing.space5),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.space3),
             ) {
+                if (accountDeleted) {
+                    AccountDeletedNote()
+                    Spacer(Modifier.height(AppSpacing.space3))
+                }
                 AppButton(
                     text = stringResource(Res.string.welcome_create_vault),
                     onClick = onCreateVault,
@@ -150,6 +188,7 @@ private fun WideWelcomeForm(
     serverName: String,
     onCreateVault: () -> Unit,
     onOpenVault: () -> Unit,
+    accountDeleted: Boolean,
     modifier: Modifier,
 ) {
     CenteredScrollColumn(
@@ -162,6 +201,10 @@ private fun WideWelcomeForm(
                 .fillMaxWidth()
                 .padding(horizontal = AppSpacing.space7, vertical = AppSpacing.space8),
         ) {
+            if (accountDeleted) {
+                AccountDeletedNote()
+                Spacer(Modifier.height(AppSpacing.space8))
+            }
             Text(
                 text = stringResource(Res.string.welcome_wide_title),
                 style = AppTypography.display,

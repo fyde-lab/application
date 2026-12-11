@@ -1940,6 +1940,20 @@ impl FydeClient {
             .await
     }
 
+    /// Whether the account signed in on this device is an administrator,
+    /// whom `delete_account` refuses: the role cached at its last
+    /// `create_user`/`login`, `false` when none is. Local. Mirrors
+    /// [`fyde_sdk::UsersService::role`].
+    pub async fn is_admin(&self) -> Result<bool, FfiError> {
+        self.localized(async {
+            // `Role` isn't re-exported by the SDK; its `Display` is the
+            // server's own name for it.
+            let role = self.inner.users().role().await?;
+            Ok(role.is_some_and(|role| role.to_string() == "admin"))
+        })
+        .await
+    }
+
     /// Rates `password` for a strength meter, the same verdict
     /// `create_user`/`change_password` enforce. Local, never fails. Mirrors
     /// [`fyde_sdk::UsersService::analyze_password`].
