@@ -208,3 +208,10 @@ reaches through UniFFI bindings in `sdkBridge/`.
 - [`CLAUDE.md`](CLAUDE.md): architecture, conventions and build commands
 - [`design/`](design/README.md): the design system as built, every screen of the app, and the
   proposals for new ones
+
+## License
+
+Fyde's app is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version. The bundled fonts keep their
+own licenses (see [`shared/THIRD_PARTY_LICENSES.md`](shared/THIRD_PARTY_LICENSES.md)).
