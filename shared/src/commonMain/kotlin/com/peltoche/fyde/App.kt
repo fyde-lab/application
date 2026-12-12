@@ -1831,7 +1831,7 @@ private fun VaultContainer(
     LaunchedEffect(connected, changeKey, openDocumentId) {
         if (openDocumentId == null) documentSimilar = null
         if (!connected || openDocumentId == null) return@LaunchedEffect
-        FydeSdk.similarDocuments(openDocumentId, SIMILAR_SECTION_LIMIT)
+        FydeSdk.similarDocuments(openDocumentId, FydeSdk.defaultSimilarMinConfidence, SIMILAR_SECTION_LIMIT)
             .onSuccess { documentSimilar = VaultSimilarContents(openDocumentId, it) }
             .onFailure {
                 if (it is CancellationException) throw it
@@ -1839,15 +1839,24 @@ private fun VaultContainer(
             }
     }
 
-    // The similar page (V16, D11): reloaded on every change, so deleted
-    // documents leave it and moved ones show their new folder once synced.
-    val similarOf = (focus.page as? VaultPage.Similar)?.document?.id
-    LaunchedEffect(connected, changeKey, similarOf) {
+    // The similar page (V16, D11) at its minimum match: reloaded on every
+    // change, so deleted documents leave it and moved ones show their new
+    // folder once synced. The previous list stays while a new minimum is
+    // asked; its answer comes all ticked (the hand-made ticks last until then).
+    val similarPage = focus.page as? VaultPage.Similar
+    val similarOf = similarPage?.document?.id
+    val similarMinMatch = similarPage?.minMatch
+    LaunchedEffect(connected, changeKey, similarOf, similarMinMatch) {
         if (similarOf == null || similar?.documentId != similarOf) similar = null
-        if (!connected || similarOf == null) return@LaunchedEffect
-        runCatching { FydeSdk.similarDocuments(similarOf, SIMILAR_PAGE_LIMIT).getOrThrow() }
+        if (!connected || similarOf == null || similarMinMatch == null) return@LaunchedEffect
+        runCatching { FydeSdk.similarDocuments(similarOf, similarMinMatch / 100f, SIMILAR_PAGE_LIMIT).getOrThrow() }
             .onSuccess { documents ->
-                similar = VaultSimilarContents(similarOf, documents)
+                val fresh = similar?.documentId != similarOf || similar?.minMatch != similarMinMatch
+                similar = VaultSimilarContents(similarOf, documents, similarMinMatch)
+                val page = focus.page
+                if (fresh && page is VaultPage.Similar && page.document.id == similarOf && page.minMatch == similarMinMatch) {
+                    focus = focus.copy(page = page.copy(ticked = documents.mapTo(mutableSetOf()) { it.document.id }))
+                }
                 loadError = null
                 refreshOpenDocument(documents.map { it.document })
             }

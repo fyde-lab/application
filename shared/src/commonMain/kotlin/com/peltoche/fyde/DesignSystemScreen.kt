@@ -91,6 +91,7 @@ import com.peltoche.fyde.components.content.FolderFillTile
 import com.peltoche.fyde.components.form.AppCheckbox
 import com.peltoche.fyde.components.form.AppDropdown
 import com.peltoche.fyde.components.form.AppSearchField
+import com.peltoche.fyde.components.form.AppSlider
 import com.peltoche.fyde.components.form.AppSwitch
 import com.peltoche.fyde.components.form.AppTextField
 import com.peltoche.fyde.components.form.SourceFolderField
@@ -305,6 +306,18 @@ private fun FormsSection() {
                 AppSwitch(checked = switchOn, onCheckedChange = { switchOn = it }, label = "Sync over Wi-Fi only")
                 AppSwitch(checked = false, onCheckedChange = {}, label = "Disabled", enabled = false)
             }
+        }
+        CatalogueRow("AppSlider — 25 to 100 in steps of 5") {
+            var match by remember { mutableStateOf(85f) }
+            AppSlider(
+                value = match,
+                onValueChange = { match = it },
+                valueRange = 25f..100f,
+                steps = 14,
+                label = "Minimum match",
+                valueText = "${match.toInt()}%",
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         CatalogueRow("SourceFolderField — a folder / Rangement automatique / empty vault (S3, S3b, S3c)") {
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.space3)) {

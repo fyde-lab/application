@@ -176,13 +176,17 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   publishes the event: the document leaves the lists once sync consumes it. On success the
   document closes with a snackbar; on failure the dialog keeps the SDK's wording in its note.
   Similar documents (`VaultSimilarPage.kt`, design-system.md § Similar documents, § Selection):
-  `FydeSdk.similarDocuments` (the SDK's `similar` at its `DEFAULT_SIMILAR_MIN_CONFIDENCE`),
+  `FydeSdk.similarDocuments` (the SDK's `similar`, down to the `minConfidence` asked),
   shown as `similarityPercent` of its 0–1 confidence, never re-ranked or filtered here. A
-  document's page (V6c, D2) ends with the three closest (`documentSimilar`, hidden while loading,
-  when empty or when the SDK fails) and Tout voir, opening `VaultPage.Similar` (V16; D11 at
-  Expanded, in D2's list column with the document kept open beside): the document it started
-  from tagged Ce document, then up to 50 with checkboxes; the ticks live in the page
-  (`VaultPage.Similar.ticked`). The `SelectionBar`'s Déplacer / Supprimer open V9 / V10 for
+  document's page (V6c, D2) ends with the three closest (`documentSimilar`, at the SDK's floor,
+  `FydeSdk.defaultSimilarMinConfidence`; hidden while loading, when empty or when the SDK fails)
+  and Tout voir, opening `VaultPage.Similar` (V16; D11 at Expanded, in D2's list column with the
+  document kept open beside): the document it started from tagged Ce document, the minimum match
+  (proposal 006: an `AppSlider` from the SDK's floor to 100 % in 5 % steps, opening at 85 %,
+  `VaultPage.Similar.minMatch`, the SDK asked again once released), then up to 50 at that match
+  or more with checkboxes, all ticked each time the SDK answers for a new minimum (not the
+  starting document); the ticks live in the page (`VaultPage.Similar.ticked`), and a row's tap
+  opens it at every size. The `SelectionBar`'s Déplacer / Supprimer open V9 / V10 for
   several (`DocumentMove` and `DocumentDeletion` hold a list): `App.kt`'s `publishEach` sends one
   event per document in turn (the SDK has no batch call), going on past a refusal, and the
   sheet stays open on those refused. The starting document's row isn't refreshed after a

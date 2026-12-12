@@ -1030,10 +1030,18 @@ expect object FydeSdk {
     /**
      * The other documents cached locally whose text is close in meaning to
      * that of the document [id], most similar first, at most [limit], each
-     * with its [FydeSimilarDocument.confidence]; none for a document without
-     * text or not indexed yet. Mirrors [`crate::DocumentsService::similar`].
+     * with its [FydeSimilarDocument.confidence], none below [minConfidence]
+     * (0–1; [defaultSimilarMinConfidence] is the SDK's floor); none for a
+     * document without text or not indexed yet. Mirrors
+     * [`crate::DocumentsService::similar`].
      */
-    suspend fun similarDocuments(id: String, limit: Long): Result<List<FydeSimilarDocument>>
+    suspend fun similarDocuments(id: String, minConfidence: Float, limit: Long): Result<List<FydeSimilarDocument>>
+
+    /**
+     * The lowest confidence [similarDocuments] can be asked down to. Mirrors
+     * the SDK's `DEFAULT_SIMILAR_MIN_CONFIDENCE`.
+     */
+    val defaultSimilarMinConfidence: Float
 
     /**
      * The content of the document [id] previously cached locally, or `null`

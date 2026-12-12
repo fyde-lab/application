@@ -833,6 +833,9 @@
     <string name="vault_similar_this">This document</string>
     <string name="vault_similar_none_title">No similar documents</string>
     <string name="vault_similar_none">Fyde found no other document close enough to this one.</string>
+    <string name="vault_similar_min_match">Minimum match</string>
+    <string name="vault_similar_min_match_none_title">Nothing at %1$d%</string>
+    <string name="vault_similar_min_match_none">No other document is that close to this one. Lower the minimum match to see more.</string>
     <string name="similarity_percent">%1$d%</string>
     <string name="similarity_description">similarity %1$d%</string>
     <string name="select_all">Select all</string>
