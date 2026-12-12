@@ -3,6 +3,7 @@ name = "fyde-sdk-bridge"
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "AGPL-3.0-or-later"
 
 # Built as a native library for the Kotlin side of `sdkBridge`
 # (`../build.gradle.kts`): `cdylib` for Android/Desktop, `staticlib` for iOS.
