@@ -260,6 +260,8 @@ actual object FydeSdk {
 
     actual val defaultMcpServerPort: Int get() = uniffi.fyde_sdk.defaultMcpServerPort().toInt()
 
+    actual val defaultSimilarMinConfidence: Float get() = uniffi.fyde_sdk.defaultSimilarMinConfidence()
+
     actual suspend fun mcpServerStatus(): Result<FydeMcpServer?> = withClient("mcpServerStatus") { client ->
         client.mcpServerStatus()?.toFydeMcpServer()
     }
@@ -296,9 +298,9 @@ actual object FydeSdk {
             client.searchDocumentFacets(text, filters.toFfiSearchFilters()).toFydeSearchFacets()
         }
 
-    actual suspend fun similarDocuments(id: String, limit: Long): Result<List<FydeSimilarDocument>> =
+    actual suspend fun similarDocuments(id: String, minConfidence: Float, limit: Long): Result<List<FydeSimilarDocument>> =
         withClient("similarDocuments") { client ->
-            client.similarDocuments(id, limit).map { FydeSimilarDocument(it.metadata.toFydeDocument(), it.confidence) }
+            client.similarDocuments(id, minConfidence, limit).map { FydeSimilarDocument(it.metadata.toFydeDocument(), it.confidence) }
         }
 
     actual suspend fun getDocumentContent(id: String): Result<ByteArray?> = withClient("getDocumentContent") { client ->

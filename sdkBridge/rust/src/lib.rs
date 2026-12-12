@@ -830,6 +830,14 @@ pub fn default_mcp_server_port() -> u16 {
     fyde_sdk::DEFAULT_MCP_SERVER_PORT
 }
 
+/// The lowest confidence similar documents are found down to unless a
+/// caller asks for a higher one. Mirrors
+/// [`fyde_sdk::DEFAULT_SIMILAR_MIN_CONFIDENCE`].
+#[uniffi::export]
+pub fn default_similar_min_confidence() -> f32 {
+    DEFAULT_SIMILAR_MIN_CONFIDENCE
+}
+
 /// How far sync has got through the account's changelog since it started
 /// (at login, or at `init` with a session open), mirroring
 /// [`SyncProgress`] across the FFI boundary: counts changelog events (a
@@ -2178,11 +2186,12 @@ impl FydeClient {
 
     /// The other documents cached locally whose text is close in meaning
     /// to that of the document `id`, most similar first, at most `limit`,
-    /// down to the SDK's [`DEFAULT_SIMILAR_MIN_CONFIDENCE`]. Mirrors
-    /// [`fyde_sdk::DocumentsService::similar`].
+    /// down to `min_confidence` (0.0..=1.0; [`default_similar_min_confidence`]
+    /// is the SDK's floor). Mirrors [`fyde_sdk::DocumentsService::similar`].
     pub async fn similar_documents(
         &self,
         id: String,
+        min_confidence: f32,
         limit: i64,
     ) -> Result<Vec<FfiSimilarDocument>, FfiError> {
         self.localized(async {
@@ -2190,7 +2199,7 @@ impl FydeClient {
             let similar = self
                 .inner
                 .documents()
-                .similar(id, DEFAULT_SIMILAR_MIN_CONFIDENCE, limit)
+                .similar(id, min_confidence, limit)
                 .await?;
             Ok(similar.into_iter().map(FfiSimilarDocument::from).collect())
         })

@@ -827,6 +827,9 @@
     <string name="vault_similar_this">Ce document</string>
     <string name="vault_similar_none_title">Aucun document similaire</string>
     <string name="vault_similar_none">Fyde n’a trouvé aucun autre document assez proche de celui-ci.</string>
+    <string name="vault_similar_min_match">Ressemblance minimale</string>
+    <string name="vault_similar_min_match_none_title">Rien à %1$d&#8239;%</string>
+    <string name="vault_similar_min_match_none">Aucun autre document n’est aussi proche de celui-ci. Baissez la ressemblance minimale pour en voir plus.</string>
     <string name="similarity_percent">%1$d&#8239;%</string>
     <string name="similarity_description">ressemblance %1$d&#8239;%</string>
     <string name="select_all">Tout sélectionner</string>

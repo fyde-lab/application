@@ -135,14 +135,17 @@ sealed interface VaultPage {
     data class Search(val query: VaultQuery, val origin: VaultPage) : VaultPage
 
     /**
-     * V16 / D11: the documents similar to [document], opened from its page
-     * over [origin], where back returns with [document] open again. [ticked]
-     * is the selection, by document id (design-system.md § Selection).
+     * V16 / D11: the documents similar to [document] at [minMatch] % or
+     * more, opened from its page over [origin], where back returns with
+     * [document] open again. [ticked] is the selection, by document id:
+     * every listed document once the SDK answers for a new [minMatch]
+     * (design-system.md § Selection).
      */
     data class Similar(
         val document: FydeDocument,
         val origin: VaultPage,
         val ticked: Set<String> = emptySet(),
+        val minMatch: Int = SIMILAR_DEFAULT_MATCH,
     ) : VaultPage
 }
 
@@ -168,9 +171,14 @@ data class DocumentDeletion(val documents: List<FydeDocument>, val busy: Boolean
 
 /**
  * The documents similar to [documentId] the SDK found, most similar first:
- * the open document's section (V6c, D2) or the similar page (V16, D11).
+ * the open document's section (V6c, D2), or the similar page (V16, D11)
+ * at [minMatch] % or more.
  */
-data class VaultSimilarContents(val documentId: String, val documents: List<FydeSimilarDocument>)
+data class VaultSimilarContents(
+    val documentId: String,
+    val documents: List<FydeSimilarDocument>,
+    val minMatch: Int? = null,
+)
 
 /**
  * A folder card or row: how many documents [folder] holds, its subfolders'
@@ -436,6 +444,9 @@ internal class Vault(
 
     /** Ticks or unticks on V16 / D11, keeping the open document beside it. */
     fun tick(page: VaultPage.Similar, ticked: Set<String>) = onFocusChange(focus.copy(page = page.copy(ticked = ticked)))
+
+    /** Moves V16 / D11's minimum match: the SDK is asked again, and its answer ticked. */
+    fun setMinMatch(page: VaultPage.Similar, minMatch: Int) = onFocusChange(focus.copy(page = page.copy(minMatch = minMatch)))
 
     /** Back from a folder page: its parent folder's page, or home from the top level and À classer. */
     fun openParent(page: VaultPage.Folder) {

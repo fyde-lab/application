@@ -1,6 +1,6 @@
 # 006 · Similar documents: a minimum match
 
-**Status:** Draft
+**Status:** Implemented (fyde-lab/application#PR_NUMBER)
 
 ## Why
 

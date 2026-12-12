@@ -83,9 +83,14 @@ internal object ScreenshotFixtures {
         FydeSimilarDocument(water, 0.41f),
     )
     private val invoiceSimilar = VaultSimilarContents("d1", similarToInvoice)
-    private val similarPage = VaultPage.Similar(invoice, origin = VaultPage.Folder("housing"))
-    private val similarTicked = similarPage.copy(ticked = setOf("d1", "d8", "d9"))
-    private val ticked = listOf(invoice, invoiceCopy, invoiceFebruary)
+
+    // What the SDK answers the similar page at a minimum match of [min] %.
+    private fun similarAt(min: Int) =
+        VaultSimilarContents("d1", similarToInvoice.filter { similarityPercent(it.confidence) >= min }, min)
+
+    // V16 as it opens: at 85%, every listed document ticked.
+    private val ticked = listOf(invoiceCopy, invoiceFebruary, invoiceJanuary)
+    private val similarPage = VaultPage.Similar(invoice, origin = VaultPage.Folder("housing"), ticked = ticked.mapTo(mutableSetOf()) { it.id })
 
     private val sessions = listOf(
         FydeOpenSession("s1", "Pierre's MacBook Pro", T0 - 40 * DAY, isCurrent = true),
@@ -160,7 +165,7 @@ internal object ScreenshotFixtures {
         folder = housingContents,
         search = searchContents,
         documentSimilar = invoiceSimilar,
-        similar = invoiceSimilar,
+        similar = similarAt(SIMILAR_DEFAULT_MATCH),
         deviceCount = 2,
     )
     private val unsupported = ImportFileState.Failed("This file type isn't supported. Only PDF files can be added.", retryable = false)
@@ -358,17 +363,23 @@ internal object ScreenshotFixtures {
             )
         },
         shot("vault-similar") { vault(vaultLoaded, VaultFocus(page = similarPage)) },
-        shot("vault-similar-loading") { vault(vaultLoaded.copy(similar = null), VaultFocus(page = similarPage)) },
-        shot("vault-similar-selected") { vault(vaultLoaded, VaultFocus(page = similarTicked)) },
-        shot("vault-similar-beside") { vault(vaultLoaded, VaultFocus(page = similarTicked, document = invoice)) },
-        shot("vault-documents-move") { vault(vaultLoaded.copy(documentMove = DocumentMove(ticked)), VaultFocus(page = similarTicked)) },
+        shot("vault-similar-loading") { vault(vaultLoaded.copy(similar = null), VaultFocus(page = similarPage.copy(ticked = emptySet()))) },
+        shot("vault-similar-raised") {
+            vault(vaultLoaded.copy(similar = similarAt(95)), VaultFocus(page = similarPage.copy(minMatch = 95, ticked = setOf("d8", "d9"))))
+        },
+        shot("vault-similar-unticked") { vault(vaultLoaded, VaultFocus(page = similarPage.copy(ticked = setOf("d8", "d9")))) },
+        shot("vault-similar-none") {
+            vault(vaultLoaded.copy(similar = similarAt(100)), VaultFocus(page = similarPage.copy(minMatch = 100, ticked = emptySet())))
+        },
+        shot("vault-similar-beside") { vault(vaultLoaded, VaultFocus(page = similarPage, document = invoice)) },
+        shot("vault-documents-move") { vault(vaultLoaded.copy(documentMove = DocumentMove(ticked)), VaultFocus(page = similarPage)) },
         shot("vault-documents-delete") {
-            vault(vaultLoaded.copy(deletion = DocumentDeletion(ticked + invoiceJanuary + schedule)), VaultFocus(page = similarTicked))
+            vault(vaultLoaded.copy(deletion = DocumentDeletion(listOf(invoice) + ticked)), VaultFocus(page = similarPage.copy(ticked = setOf("d1", "d8", "d9", "d10"))))
         },
         shot("vault-documents-delete-failed") {
             vault(
                 vaultLoaded.copy(deletion = DocumentDeletion(listOf(invoiceCopy), error = "1 of 3 couldn't be deleted: the server can't be reached.")),
-                VaultFocus(page = similarTicked),
+                VaultFocus(page = similarPage),
             )
         },
         // The import panel (design proposal 001) over the vault's home.

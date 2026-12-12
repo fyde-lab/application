@@ -372,6 +372,7 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 | `AppSearchField` | A label-less outlined field with a leading icon and a clear (14dp `CloseGlyph`) button once it holds text | `leadingIcon`, `onClear` | `borderStrong` / `primary` focused, `AppShapes.input` |
 | `AppDropdown` | Laid out like `AppTextField`, a read-only field with a 12dp chevron pointing down (up while open) and an `AppDropdownMenu` | `placeholder`, `supportingText`, `errorText`, `enabled` | As `AppTextField` |
 | `AppCheckbox` | M3 checkbox, optionally with a label (the whole row is the target) | `label`, `enabled` | Checked `primary` / `onPrimary` check, unchecked `borderStrong`; label `body`, `space3` gap |
+| `AppSlider` | M3 discrete slider with its own thumb and track | `valueRange`, `steps`, `label` and `valueText` for screen readers, `onValueChangeFinished` | 4dp track, `primary` up to the thumb, `surfaceContainerHighest` past it; 20dp `primary` thumb ringed 4dp with `surface`, a 12dp `primary` halo at 16% while dragged or pressed; arrow keys move a step |
 | `AppSwitch` | M3 switch, optionally with a label | `label`, `enabled` | Checked: `primary` track, `onPrimary` thumb; unchecked: `surfaceElevated` track, `surface` thumb, `borderStrong` border |
 | `AppRadio` | A 22dp radio mark only (the row is the target) | `selected`: a `primary` disc with a `surface` dot (7dp inset); otherwise a 1.5dp ring; `enabled` (`border` ring) | `borderStrong` ring |
 | `SourceFolderField` | Label above a field-like box (min 56dp) holding a tile, the value and a text-button action, then helper text | `actionIcon`, `supportingText`, `enabled` | `surface`, 1dp `borderStrong`, `AppShapes.input`, value `body`, `space4` gaps |
@@ -671,29 +672,42 @@ shown in the SDK's order and never filtered or re-ranked by the app.
   place). Hidden while loading, when there's none, or when the SDK fails.
 - **The page** (V16; D11 at Expanded in D2's list column, the document kept open beside): back,
   "Similar documents", "Compared on this device, by their text.", the starting document first
-  with "This document" instead of a badge, then "5 documents" with **Select all** and up to 50
-  rows with checkboxes. Loading shows row skeletons; none left reads "No similar documents · Fyde
-  found no other document close enough to this one."
+  with "This document" instead of a badge, then the minimum match, then "3 documents" with
+  **Deselect all** and up to 50 rows with checkboxes. Loading shows row skeletons; nothing at all
+  reads "No similar documents · Fyde found no other document close enough to this one."
+- **Minimum match** (proposal 006): an `AppGroup` with "Minimum match" and its value in `data`,
+  `primary` ("85%"), an `AppSlider` from the SDK's floor (`FydeSdk.defaultSimilarMinConfidence`,
+  25%) to 100% in steps of 5%, and its two ends in `micro`. The page opens at **85%** every time
+  (held in `VaultPage.Similar.minMatch`, never saved). The SDK is asked for the documents at that
+  match or more (`FydeSdk.similarDocuments`' `minConfidence`); the app never filters them. The
+  value follows the thumb, and the SDK is asked once it's released (or moved a step by key), the
+  previous list staying until it answers. Nothing at that match reads "Nothing at 95% · No other
+  document is that close to this one. Lower the minimum match to see more." with `SlidersGlyph`,
+  the cursor staying.
 - The percentage is the SDK's 0–1 confidence rounded down ("similarity 99%" for screen readers).
 - Files: `VaultSimilarPage.kt`, `components/content/SimilarityBadge.kt`,
   `components/content/DocumentRow.kt`.
-- Fixtures: `vault-document`, `vault-similar`, `vault-similar-loading`, `vault-similar-beside`.
+- Fixtures: `vault-document`, `vault-similar`, `vault-similar-loading`, `vault-similar-raised`,
+  `vault-similar-none`, `vault-similar-beside`.
 
 ### Selection
 
 Only on the similar page (V16, D11): folder pages and search have no ticking.
 
-- The checkbox at a row's start ticks it. Below Expanded, once something is ticked, tapping a row
-  ticks or unticks it; with nothing ticked it opens the document. At Expanded a row's tap always
-  opens it beside the list. **Select all** ticks every row (the starting document included) and
+- **Every listed document starts ticked**: when the page opens, and each time the SDK answers for
+  a new minimum match, the ticks become every document it listed. The starting document isn't
+  among them (deleting it stays a choice). Ticks made by hand last until the cursor moves; a
+  reload on a changelog event keeps them, those of documents gone dropping out.
+- The checkbox at a row's start ticks it; tapping a row opens the document (beside the list at
+  Expanded), at every size. **Select all** ticks every row (the starting document included) and
   reads **Deselect all** once all are.
 - **Selection bar** (`SelectionBar`): a `surface` bar with a top hairline at the list's foot: a close
   circle (unticks all), "3 selected", then **Move** (filled) and **Delete** (outlined, red), the
   actions on a row of their own at Compact and in D11's column.
 - Move opens V9 for several: "Move 3 documents", "In Housing › Energy" or "From 2 folders", the
   picker on the first document's level (its folder tagged Current only if all share it), "Their
-  type (Invoice) doesn't change." when they share one. Delete opens V10b / D11b: "Delete 5
-  documents?", the first three names then "and 2 more". Both publish one event per document in
+  type (Invoice) doesn't change." when they share one. Delete opens V10b / D11b: "Delete 4
+  documents?", the first three names then "and 1 more". Both publish one event per document in
   turn, going on past a refusal; all sent, the sheet closes, the ticks clear and a snackbar says
   "3 documents moved" / "5 documents deleted"; otherwise it stays open on those refused with "1
   of 3 couldn't be deleted: <reason>". Deleting the starting document returns to the page the
@@ -701,7 +715,7 @@ Only on the similar page (V16, D11): folder pages and search have no ticking.
 - Files: `VaultSimilarPage.kt`, `components/action/SelectionBar.kt`, `VaultFolderSheets.kt`
   (`MoveDocumentSheet`), `VaultDocumentPage.kt` (`DeleteDocumentDialog`), `App.kt`
   (`publishEach`).
-- Fixtures: `vault-similar-selected`, `vault-similar-beside`, `vault-documents-move`,
+- Fixtures: `vault-similar`, `vault-similar-unticked`, `vault-similar-beside`, `vault-documents-move`,
   `vault-documents-delete`, `vault-documents-delete-failed`.
 
 ### Devices
@@ -1033,12 +1047,14 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `vault-document-move` | V9 | "Move the document" over the open bill (D2 behind it at Expanded): "“EDF bill March 2026” is in Housing › Energy.", the picker on Housing's level (Energy tagged Current), "Its type (Invoice) doesn't change.", Move | `MoveDocumentSheet` (`VaultFolderSheets.kt`) |
 | `vault-document-delete` | V10 · D2c | "Delete this document?", erased from the vault and the 2 devices, Delete in red · Cancel; at Expanded with the trash tile and Cancel focused | `DeleteDocumentDialog` (`VaultDocumentPage.kt`) |
 | `vault-document-delete-failed` | V10 · D2c | The same, kept open with the error note "Deleting documents isn't available yet." | `DeleteDocumentDialog` (`VaultDocumentPage.kt`) |
-| `vault-similar` | V16 | "Similar documents" for the bill: the on-device line, the bill tagged "This document", "5 documents" with Select all, five rows from 99% to 41%, all with checkboxes | `SimilarPage` (`VaultSimilarPage.kt`) |
-| `vault-similar-loading` | V16 | The same page while the SDK answers: the starting document, then row skeletons | `SimilarPage` (`VaultSimilarPage.kt`) |
-| `vault-similar-selected` | V16b | Three ticked: the selection bar "3 selected" with Move (filled) and Delete (outlined, red), stacked at Compact | `SimilarPage`, `SelectionBar` (`VaultSimilarPage.kt`) |
-| `vault-similar-beside` | D11 | Expanded: the similar list with three ticked in D2's list column, the bill's pass and preview beside it. Below Expanded the bill's own page (V6), since a document is open | `SimilarPage`, `DocumentBeside` (`VaultSimilarPage.kt`, `VaultDocumentPage.kt`) |
+| `vault-similar` | V16 | "Similar documents" for the bill as it opens: the on-device line, the bill tagged "This document", Minimum match at 85%, "3 documents" with Deselect all, the three rows from 99% to 93% all ticked, the selection bar "3 selected" with Move (filled) and Delete (outlined, red), stacked at Compact | `SimilarPage`, `SelectionBar` (`VaultSimilarPage.kt`) |
+| `vault-similar-loading` | V16 | The same page while the SDK answers: the starting document, the minimum match, then row skeletons | `SimilarPage` (`VaultSimilarPage.kt`) |
+| `vault-similar-raised` | V16 | Minimum match at 95%: the two bills at 99% and 96%, both ticked, "2 selected" | `SimilarPage`, `AppSlider` (`VaultSimilarPage.kt`) |
+| `vault-similar-unticked` | V16b | At 85% with the January bill unticked by hand: "2 selected", the action back to Select all | `SimilarPage`, `SelectionBar` (`VaultSimilarPage.kt`) |
+| `vault-similar-none` | V16 | Minimum match at 100%: "Nothing at 100%", lower it to see more; no selection bar | `SimilarPage` (`VaultSimilarPage.kt`) |
+| `vault-similar-beside` | D11 | Expanded: the similar list at 85%, its three ticked, in D2's list column, the bill's pass and preview beside it. Below Expanded the bill's own page (V6), since a document is open | `SimilarPage`, `DocumentBeside` (`VaultSimilarPage.kt`, `VaultDocumentPage.kt`) |
 | `vault-documents-move` | V9b | "Move 3 documents", "From 2 folders", the picker on Housing's level with no Current tag, "Their type (Invoice) doesn't change." | `MoveDocumentSheet` (`VaultFolderSheets.kt`) |
-| `vault-documents-delete` | V10b · D11b | "Delete 5 documents?", erased from the 2 devices, three names and "and 2 more", Delete · Cancel | `DeleteDocumentDialog` (`VaultDocumentPage.kt`) |
+| `vault-documents-delete` | V10b · D11b | "Delete 4 documents?", erased from the 2 devices, three names and "and 1 more", Delete · Cancel | `DeleteDocumentDialog` (`VaultDocumentPage.kt`) |
 | `vault-documents-delete-failed` | V10b · D11b | What's left after a partial failure: one document, its single-document dialog with "1 of 3 couldn't be deleted: the server can't be reached." | `DeleteDocumentDialog` (`VaultDocumentPage.kt`) |
 
 ### Sources
@@ -1199,8 +1215,9 @@ How `App.kt` moves between screens (`Screen` in `App.kt`), and what each screen 
   "Document deleted"; on failure the dialog keeps the reason (`vault-document-delete-failed`).
   A similar row opens that document; See all → `vault-similar` (`vault-similar-beside` at
   Expanded, the document kept open).
-- `vault-similar`: back → the page it was opened from, the starting document open again. Ticking
-  → `vault-similar-selected`; Move → `vault-documents-move`; Delete → `vault-documents-delete`
+- `vault-similar`: back → the page it was opened from, the starting document open again. Moving
+  the minimum match → `vault-similar-raised` (`vault-similar-none` when nothing reaches it);
+  unticking → `vault-similar-unticked`; Move → `vault-documents-move`; Delete → `vault-documents-delete`
   (`vault-documents-delete-failed` when some are refused).
 - **Keyboard at Expanded** (on the open document, else the open folder; Ctrl for ⌘ off macOS):
   ⌘O import files and ⇧⌘O a folder (into the open one), ⇧⌘N new folder (a subfolder of the open one), F2 rename the open folder, ⇧⌘M move (V9 or D8),

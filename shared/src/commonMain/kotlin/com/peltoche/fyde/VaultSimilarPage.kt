@@ -1,6 +1,7 @@
 package com.peltoche.fyde
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +12,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.peltoche.fyde.components.action.AppButton
 import com.peltoche.fyde.components.action.AppButtonVariant
 import com.peltoche.fyde.components.action.SelectionBar
@@ -20,8 +27,10 @@ import com.peltoche.fyde.components.content.AppGroup
 import com.peltoche.fyde.components.content.DocumentRow
 import com.peltoche.fyde.components.content.SimilarityBadge
 import com.peltoche.fyde.components.feedback.AppEmptyState
+import com.peltoche.fyde.components.form.AppSlider
 import com.peltoche.fyde.components.navigation.AppPageBar
 import com.peltoche.fyde.icons.FolderGlyph
+import com.peltoche.fyde.icons.SlidersGlyph
 import com.peltoche.fyde.icons.TrashGlyph
 import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
@@ -37,6 +46,9 @@ import com.peltoche.fyde.resources.similarity_percent
 import com.peltoche.fyde.resources.vault_delete_confirm
 import com.peltoche.fyde.resources.vault_similar
 import com.peltoche.fyde.resources.vault_similar_local
+import com.peltoche.fyde.resources.vault_similar_min_match
+import com.peltoche.fyde.resources.vault_similar_min_match_none
+import com.peltoche.fyde.resources.vault_similar_min_match_none_title
 import com.peltoche.fyde.resources.vault_similar_none
 import com.peltoche.fyde.resources.vault_similar_none_title
 import com.peltoche.fyde.resources.vault_similar_see_all
@@ -47,6 +59,7 @@ import com.peltoche.fyde.theme.AppIconSize
 import com.peltoche.fyde.theme.AppSpacing
 import com.peltoche.fyde.theme.AppTypography
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -55,6 +68,19 @@ internal const val SIMILAR_SECTION_LIMIT = 3L
 
 /** How many the similar page (V16, D11) asks the SDK for. */
 internal const val SIMILAR_PAGE_LIMIT = 50L
+
+/** The similar page's minimum match as it opens, in % (design-system.md § Similar documents). */
+internal const val SIMILAR_DEFAULT_MATCH = 85
+
+/** The step the minimum match moves by, in %. */
+internal const val SIMILAR_MATCH_STEP = 5
+
+/**
+ * The lowest minimum match the cursor offers, in %: the SDK's floor
+ * ([FydeSdk.defaultSimilarMinConfidence]), so its left end lists what the
+ * SDK finds at all.
+ */
+internal fun similarMatchFloor(): Int = (FydeSdk.defaultSimilarMinConfidence * 100).roundToInt().coerceIn(0, SIMILAR_DEFAULT_MATCH)
 
 /**
  * The SDK's confidence as a whole percentage, rounded down so that only
@@ -96,15 +122,14 @@ internal fun SimilarSection(vault: Vault, document: FydeDocument, keepOpen: Bool
  */
 @Composable
 internal fun SimilarPage(vault: Vault, page: VaultPage.Similar, selected: FydeDocument? = null) {
-    val wide = LocalAppWindowSizeClass.current == AppWindowSizeClass.Expanded
     val contents = vault.state.similar?.takeIf { it.documentId == page.document.id }
     val rows = listOf(page.document) + contents?.documents.orEmpty().map { it.document }
     // Ticks of documents gone meanwhile (deleted, here or elsewhere) don't count.
     val ticked = page.ticked.filterTo(mutableSetOf()) { id -> rows.any { it.id == id } }
     fun toggle(document: FydeDocument) =
         vault.tick(page, if (document.id in ticked) ticked - document.id else ticked + document.id)
-    // Below Expanded a tap ticks once something is; at Expanded it always opens (D11).
-    fun onRowClick(document: FydeDocument) = if (!wide && ticked.isNotEmpty()) toggle(document) else vault.openDocument(document)
+    // Rows start ticked, so a row's tap always opens it; its checkbox ticks.
+    fun onRowClick(document: FydeDocument) = vault.openDocument(document)
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -132,15 +157,23 @@ internal fun SimilarPage(vault: Vault, page: VaultPage.Similar, selected: FydeDo
                     onCheckedChange = { toggle(page.document) },
                 )
             }
+            SimilarMatchCard(minMatch = page.minMatch, onMinMatchChange = { vault.setMinMatch(page, it) })
             when {
                 contents == null -> {
                     Spacer(Modifier.height(AppSpacing.space7))
                     DocumentRowSkeletons()
                 }
-                contents.documents.isEmpty() -> AppEmptyState(
+                // Nothing at all, or nothing at the minimum asked.
+                contents.documents.isEmpty() && (contents.minMatch ?: 0) <= similarMatchFloor() -> AppEmptyState(
                     modifier = Modifier.padding(top = AppSpacing.space9),
                     title = stringResource(Res.string.vault_similar_none_title),
                     description = stringResource(Res.string.vault_similar_none),
+                )
+                contents.documents.isEmpty() -> AppEmptyState(
+                    modifier = Modifier.padding(top = AppSpacing.space9),
+                    icon = { SlidersGlyph(modifier = Modifier.size(AppIconSize.xl), tint = AppColors.textMuted, strokeWidth = 2.dp) },
+                    title = stringResource(Res.string.vault_similar_min_match_none_title, contents.minMatch ?: page.minMatch),
+                    description = stringResource(Res.string.vault_similar_min_match_none),
                 )
                 else -> {
                     val count = contents.documents.size
@@ -190,6 +223,47 @@ internal fun SimilarPage(vault: Vault, page: VaultPage.Similar, selected: FydeDo
                     destructive = true,
                     leadingIcon = { TrashGlyph(modifier = Modifier.size(AppIconSize.sm), tint = AppColors.error) },
                 )
+            }
+        }
+    }
+}
+
+/**
+ * V16 / D11's minimum match: "Minimum match" and its value, then the
+ * cursor from the SDK's floor to 100 % in [SIMILAR_MATCH_STEP]s. The value
+ * follows the thumb; [onMinMatchChange] only once it's released (or moved
+ * a step by key), so the SDK is asked once per setting.
+ */
+@Composable
+private fun SimilarMatchCard(minMatch: Int, onMinMatchChange: (Int) -> Unit) {
+    val floor = similarMatchFloor()
+    var shown by remember(minMatch) { mutableStateOf(minMatch) }
+    val valueText = stringResource(Res.string.similarity_percent, shown)
+    Spacer(Modifier.height(AppSpacing.space4))
+    AppGroup {
+        Column(modifier = Modifier.padding(start = AppSpacing.space5, end = AppSpacing.space5, top = AppSpacing.space4, bottom = AppSpacing.space3)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(Res.string.vault_similar_min_match),
+                    style = AppTypography.bodyEmphasis,
+                    color = AppColors.text,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(text = valueText, style = AppTypography.data, color = AppColors.primary)
+            }
+            AppSlider(
+                value = shown.toFloat(),
+                onValueChange = { shown = it.roundToInt() },
+                onValueChangeFinished = { if (shown != minMatch) onMinMatchChange(shown) },
+                valueRange = floor.toFloat()..100f,
+                steps = ((100 - floor) / SIMILAR_MATCH_STEP - 1).coerceAtLeast(0),
+                label = stringResource(Res.string.vault_similar_min_match),
+                valueText = valueText,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row {
+                Text(text = stringResource(Res.string.similarity_percent, floor), style = AppTypography.micro, color = AppColors.textMuted, modifier = Modifier.weight(1f))
+                Text(text = stringResource(Res.string.similarity_percent, 100), style = AppTypography.micro, color = AppColors.textMuted)
             }
         }
     }

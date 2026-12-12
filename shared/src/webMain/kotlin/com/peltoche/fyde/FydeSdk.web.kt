@@ -61,6 +61,9 @@ actual object FydeSdk {
     // fyde-sdk's DEFAULT_MCP_SERVER_PORT; unused here, where there's no SDK.
     actual val defaultMcpServerPort: Int = 40052
 
+    // fyde-sdk's DEFAULT_SIMILAR_MIN_CONFIDENCE (Web has no SDK).
+    actual val defaultSimilarMinConfidence: Float = 0.25f
+
     actual suspend fun mcpServerStatus(): Result<FydeMcpServer?> = unsupported()
 
     actual suspend fun enableMcpServer(port: Int): Result<FydeMcpServer> = unsupported()
@@ -82,7 +85,7 @@ actual object FydeSdk {
     actual suspend fun searchDocumentFacets(text: String, filters: FydeSearchFilters): Result<FydeSearchFacets> =
         unsupported()
 
-    actual suspend fun similarDocuments(id: String, limit: Long): Result<List<FydeSimilarDocument>> = unsupported()
+    actual suspend fun similarDocuments(id: String, minConfidence: Float, limit: Long): Result<List<FydeSimilarDocument>> = unsupported()
 
     actual suspend fun getDocumentContent(id: String): Result<ByteArray?> = unsupported()
 
