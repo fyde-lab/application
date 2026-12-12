@@ -1,0 +1,42 @@
+/* Pieces of today's components for this proposal (values from ../../../kit/tokens.css). */
+.c { position: absolute; }
+.pane { position: absolute; background: var(--bg); }
+.rowx { display: flex; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+svg.ic.s16 { width: 16px; height: 16px; } svg.ic.s20 { width: 20px; height: 20px; }
+.section { font: var(--t-section); }
+.be { font: var(--t-body-emphasis); } .body { font: var(--t-body); }
+.cap { font: var(--t-caption); letter-spacing: var(--t-caption-ls); color: var(--muted); }
+.muted { color: var(--muted); }
+.link { color: var(--primary); font: var(--t-label); letter-spacing: var(--t-label-ls); }
+.group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.drow { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 65px; }
+.drow + .drow { border-top: 1px solid var(--border); }
+.drow.sel { background: var(--c-housing); }
+.dtile { width: 44px; height: 44px; border-radius: var(--r-tile); display: grid; place-items: center; flex: none; }
+.dtile svg { width: 20px; height: 20px; }
+.drow .t { font: var(--t-body-emphasis); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drow .cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pct { font: var(--t-data); font-feature-settings: "tnum"; color: var(--text); padding: 4px 12px; border-radius: var(--r-full); }
+.cb { width: 20px; height: 20px; border: 2px solid var(--bstrong); border-radius: 2px; flex: none; display: grid; place-items: center; }
+.cb.on { background: var(--primary); border-color: var(--primary); color: var(--onp); }
+.cb svg { width: 16px; height: 16px; stroke-width: 2.5; }
+.btn { height: 48px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center;
+       gap: 8px; font: var(--t-label); letter-spacing: var(--t-label-ls); padding: 0 24px; white-space: nowrap; flex: 1; }
+.btn.f { background: var(--primary); color: var(--onp); }
+.btn.od { border: 1px solid var(--err); color: var(--err); }
+.circ { width: 44px; height: 44px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border);
+        display: grid; place-items: center; color: var(--text); flex: none; }
+.selbar { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 16px 8px; }
+/* 006: the match cursor (AppSlider in an AppGroup). */
+.match { padding: 12px 16px 14px; }
+.match .v { font: 500 13px/18px var(--mono); font-feature-settings: "tnum"; color: var(--primary); }
+.slider { position: relative; height: 28px; margin-top: 6px; }
+.slider .track { position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--highest); }
+.slider .fill { position: absolute; top: 12px; height: 4px; border-radius: 2px; background: var(--primary); }
+.slider .thumb { position: absolute; top: 4px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
+                 background: var(--primary); box-shadow: 0 0 0 4px var(--surface), 0 1px 3px rgb(0 0 0 / .25); }
+.slider .thumb.drag { box-shadow: 0 0 0 4px var(--surface), 0 0 0 12px color-mix(in srgb, var(--primary) 16%, transparent); }
+.ends { display: flex; justify-content: space-between; font: var(--t-micro); letter-spacing: var(--t-micro-ls); color: var(--muted); margin-top: 2px; }
+.circle { width: 72px; height: 72px; border-radius: 50%; background: var(--elevated); display: grid; place-items: center; color: var(--muted); margin: 0 auto; }
+.circle svg { width: 32px; height: 32px; }
