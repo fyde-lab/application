@@ -79,7 +79,9 @@ unset), the Rust toolchain `sdkBridge` needs to build `../sdk`, and desktop's na
   `expect`/`actual` (template: `Platform.kt`). Android namespace `com.peltoche.fyde.shared`.
 - `sdkBridge/` — UniFFI bindings to `../sdk` (`ch.ubique.uniffi.plugin`), generated from
   `sdkBridge/rust/` (`fyde-sdk-bridge`): a `cdylib`/`staticlib` crate depending on `fyde-sdk`
-  from the remote `master` of `github.com/fyde-lab/sdk` (not the local `../sdk` checkout;
+  from the remote `master` of `github.com/fyde-lab/sdk` (for now its `user-deletion` branch,
+  until that lands; building it needs `FYDE_PROTO_DIR` pointed at the server's `protos/` while
+  the BSR lacks `user_deletion.v1`. Not the local `../sdk` checkout;
   `Cargo.lock` pins the commit, `cargo update -p fyde-sdk` bumps it), holding `FydeClient` and the `Ffi*` mirror types. Test it with `cargo test` from
   `sdkBridge/rust/` (it dev-depends on the SDK's `testing` feature for `Fake*` fixtures).
   `FydeSdk.kt` is an `expect object` with per-platform `actual`s; Web is stubbed (`fyde-sdk`
@@ -258,15 +260,18 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   running (its port taken at launch) or `isPortUnavailable` offers another port (`enableMcpServer(0)`).
   No list of connected apps: the SDK doesn't report them. Logout
   (M8, confirmed in an `AppDialog` that stays busy until it's done) ends this device's session
-  and clears local state. Delete my account (`DeleteAccountPage.kt`, proposal 003, its row under
-  logout): what will be erased with this account's figures (documents from the facets' total,
-  top-level folders from `listFolders`, accounts from `listInstallations`, read as the page opens;
-  plan, devices and recovery kit from what Settings already loads), what isn't, then the password
-  and an acknowledgement; no dialog after. `FydeSdk.deleteAccount` has the server check the
-  password and mark the account, then wipes this device as logout does: back to `WelcomeScreen`
-  with its `accountDeleted` note, until the user moves on. A wrong password
+  and clears local state. Delete my profile (`DeleteUserPage.kt`, proposal 003, its row under
+  logout): deletes the signed-in **user**, never its account: accounts and their plans are
+  managed outside the app and the SDK, by admins, so the page never says the account or plan is
+  erased (they're the first item of what isn't). What will be erased with this user's figures
+  (documents from the facets' total, top-level folders from `listFolders`, accounts from
+  `listInstallations`, read as the page opens; devices and recovery kit from what Settings
+  already loads; the username), what isn't (the account and its plan, from `getUsage`), then the
+  password and an acknowledgement; no dialog after. `FydeSdk.deleteUser` has the server check the
+  password and mark the user, then wipes this device as logout does: back to `WelcomeScreen`
+  with its `userDeleted` note, until the user moves on. A wrong password
   (`isInvalidCredentials`) empties and refocuses the field; an administrator (`FydeSdk.isAdmin`, or
-  the server's `isAccountDeletionRefused`) gets a warning instead of the form.
+  the server's `isUserDeletionRefused`) gets a warning instead of the form.
 - `WelcomeScreen` (O1 at Compact, DO1 at Medium/Expanded): the first screen without a session,
   and after logout; leads to `RegisterScreen` or `LoginScreen` (an expired session goes straight
   to `LoginScreen`). DO1 splits the window with `SignInSplitLayout` (`SignInBrandPanel`, an

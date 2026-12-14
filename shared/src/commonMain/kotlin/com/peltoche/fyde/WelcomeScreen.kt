@@ -40,9 +40,9 @@ import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.CenteredScrollColumn
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
 import com.peltoche.fyde.resources.Res
-import com.peltoche.fyde.resources.welcome_account_deleted_computer
-import com.peltoche.fyde.resources.welcome_account_deleted_device
-import com.peltoche.fyde.resources.welcome_account_deleted_lead
+import com.peltoche.fyde.resources.welcome_user_deleted_computer
+import com.peltoche.fyde.resources.welcome_user_deleted_device
+import com.peltoche.fyde.resources.welcome_user_deleted_lead
 import com.peltoche.fyde.resources.welcome_create_vault
 import com.peltoche.fyde.resources.welcome_have_vault
 import com.peltoche.fyde.resources.welcome_promise_devices
@@ -71,7 +71,7 @@ import org.jetbrains.compose.resources.stringResource
  * at Medium), and the form pane greets, offers both ways in and names
  * [serverName], the server this build talks to.
  *
- * Right after deleting the account ([accountDeleted], proposal 003's
+ * Right after deleting the user ([userDeleted], proposal 003's
  * `welcome-deleted`) a success note says so, above the actions at Compact
  * and above the greeting wider.
  */
@@ -81,22 +81,22 @@ fun WelcomeScreen(
     onCreateVault: () -> Unit,
     onOpenVault: () -> Unit,
     modifier: Modifier = Modifier,
-    accountDeleted: Boolean = false,
+    userDeleted: Boolean = false,
 ) {
     when (LocalAppWindowSizeClass.current) {
-        AppWindowSizeClass.Compact -> CompactWelcome(onCreateVault, onOpenVault, accountDeleted, modifier)
+        AppWindowSizeClass.Compact -> CompactWelcome(onCreateVault, onOpenVault, userDeleted, modifier)
         AppWindowSizeClass.Medium, AppWindowSizeClass.Expanded -> SignInSplitLayout(modifier) { formModifier ->
-            WideWelcomeForm(serverName, onCreateVault, onOpenVault, accountDeleted, formModifier)
+            WideWelcomeForm(serverName, onCreateVault, onOpenVault, userDeleted, formModifier)
         }
     }
 }
 
-/** "Your account is deleted. Your vault is erased from the server and from this computer." */
+/** "Your profile is deleted. Your vault is erased from the server and from this computer." */
 @Composable
-private fun AccountDeletedNote() {
-    val lead = stringResource(Res.string.welcome_account_deleted_lead)
+private fun UserDeletedNote() {
+    val lead = stringResource(Res.string.welcome_user_deleted_lead)
     val rest = stringResource(
-        if (getPlatform().isDesktop) Res.string.welcome_account_deleted_computer else Res.string.welcome_account_deleted_device,
+        if (getPlatform().isDesktop) Res.string.welcome_user_deleted_computer else Res.string.welcome_user_deleted_device,
     )
     AppNote(
         message = buildAnnotatedString {
@@ -117,7 +117,7 @@ private fun AccountDeletedNote() {
 private fun CompactWelcome(
     onCreateVault: () -> Unit,
     onOpenVault: () -> Unit,
-    accountDeleted: Boolean,
+    userDeleted: Boolean,
     modifier: Modifier,
 ) {
     Box(
@@ -160,8 +160,8 @@ private fun CompactWelcome(
                     .padding(bottom = AppSpacing.space5),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.space3),
             ) {
-                if (accountDeleted) {
-                    AccountDeletedNote()
+                if (userDeleted) {
+                    UserDeletedNote()
                     Spacer(Modifier.height(AppSpacing.space3))
                 }
                 AppButton(
@@ -188,7 +188,7 @@ private fun WideWelcomeForm(
     serverName: String,
     onCreateVault: () -> Unit,
     onOpenVault: () -> Unit,
-    accountDeleted: Boolean,
+    userDeleted: Boolean,
     modifier: Modifier,
 ) {
     CenteredScrollColumn(
@@ -201,8 +201,8 @@ private fun WideWelcomeForm(
                 .fillMaxWidth()
                 .padding(horizontal = AppSpacing.space7, vertical = AppSpacing.space8),
         ) {
-            if (accountDeleted) {
-                AccountDeletedNote()
+            if (userDeleted) {
+                UserDeletedNote()
                 Spacer(Modifier.height(AppSpacing.space8))
             }
             Text(
