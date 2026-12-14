@@ -40,7 +40,7 @@ actual object FydeSdk {
 
     actual suspend fun isServerReachable(): Result<Boolean> = unsupported()
 
-    actual suspend fun getUsage(): Result<FydePlanUsage> = unsupported()
+    actual suspend fun getUsage(): Result<FydeUsage> = unsupported()
 
     actual suspend fun listSessions(): Result<List<FydeOpenSession>> = unsupported()
 

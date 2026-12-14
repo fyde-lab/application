@@ -3,7 +3,7 @@ package com.peltoche.fyde
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class PlanUsageTest {
+class UsageTest {
 
     @Test
     fun usageLevelWarnsNearTheLimitAndFlagsGoingPastIt() {

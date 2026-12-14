@@ -79,9 +79,8 @@ unset), the Rust toolchain `sdkBridge` needs to build `../sdk`, and desktop's na
   `expect`/`actual` (template: `Platform.kt`). Android namespace `com.peltoche.fyde.shared`.
 - `sdkBridge/` — UniFFI bindings to `../sdk` (`ch.ubique.uniffi.plugin`), generated from
   `sdkBridge/rust/` (`fyde-sdk-bridge`): a `cdylib`/`staticlib` crate depending on `fyde-sdk`
-  from the remote `master` of `github.com/fyde-lab/sdk` (for now its `user-deletion` branch,
-  until that lands; building it needs `FYDE_PROTO_DIR` pointed at the server's `protos/` while
-  the BSR lacks `user_deletion.v1`. Not the local `../sdk` checkout;
+  from the remote `master` of `github.com/fyde-lab/sdk` (for now its `remove-plans` branch,
+  until that lands; not the local `../sdk` checkout;
   `Cargo.lock` pins the commit, `cargo update -p fyde-sdk` bumps it), holding `FydeClient` and the `Ffi*` mirror types. Test it with `cargo test` from
   `sdkBridge/rust/` (it dev-depends on the SDK's `testing` feature for `Fake*` fixtures).
   `FydeSdk.kt` is an `expect object` with per-platform `actual`s; Web is stubbed (`fyde-sdk`
@@ -205,7 +204,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   others by installation id). Connect = install (a new installation) + enable, then
   `ScraperRuns.runOnceInstalled` with the values just installed (it waits until they've synced)
   and S4; Ajouter un autre compte (S5/S5c/D4) and S2's Autre compte open the same form for one
-  more account (S3b, with Nom du compte; the plan counts sources, so it's never dimmed at the
+  more account (S3b, with Nom du compte; the quota counts sources, so it's never dimmed at the
   limit). Editing credentials reinstalls the same installation, a blank secret keeping the
   installed one (`validatedCredentials`) and its folder. Each account files into a folder
   (design-system.md § A source's folder, `SourceFolders.kt`): the connect form's Ranger dans
@@ -229,7 +228,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   `ScraperRunOutcome.Stopped` (from `FydeSdkException.isRunStopped`), shown muted, never as a
   failure (S4b's note, a snackbar with Relancer). The question dialog's dismiss stops the run.
 - Settings (`SettingsScreen.kt`, the design's Moi M1–M3 and M5–M8): a menu (seal card,
-  Sécurité, Appareils, Offre et usage, Apparence et langue, logout) whose pages push inside the
+  Sécurité, Appareils, Utilisation, Apparence et langue, logout) whose pages push inside the
   tab at Compact and open beside it at Medium/Expanded; which page is open is screen state.
   Pages: Sécurité and Ce que voit le serveur (static), Kit de récupération (`RecoveryKitPage.kt`,
   O6's content reached from Sécurité, whose row shows `FydeSdk.recoveryKeyStatus` as "À créer" or its
@@ -243,7 +242,8 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   takes the username it stored at login, so a session opened before it did must log in again),
   `SessionsSection.kt` (M5, `listSessions`;
   revoke another device via `revokeSession` after confirmation, then re-fetch sessions and
-  usage), `PlanUsageSection.kt` (M6, `FydeSdk.getUsage`, re-fetched each time Settings opens),
+  usage), `UsageSection.kt` (M6, `FydeSdk.getUsage`, re-fetched each time Settings opens: the
+  user's own quotas and what they use of each, set by admins outside the app; there are no plans),
   appearance and language (M7; the light/dark `theme/AppAppearance.kt` is held in `App()` above
   `AppTheme`, saved on this device with `FydeSdk.setSetting` (the SDK's `Client::settings`) and restored at startup with the language; no theme picker while `AppThemeOption` has one entry), Export my sources (`ExportSourcesPage.kt`,
   proposal 001's `settings-export-sources`: its menu row, in a group of its own above logout, hides
@@ -261,13 +261,11 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   No list of connected apps: the SDK doesn't report them. Logout
   (M8, confirmed in an `AppDialog` that stays busy until it's done) ends this device's session
   and clears local state. Delete my profile (`DeleteUserPage.kt`, proposal 003, its row under
-  logout): deletes the signed-in **user**, never its account: accounts and their plans are
-  managed outside the app and the SDK, by admins, so the page never says the account or plan is
-  erased (they're the first item of what isn't). What will be erased with this user's figures
+  logout): deletes the signed-in **user**. What will be erased with this user's figures
   (documents from the facets' total, top-level folders from `listFolders`, accounts from
   `listInstallations`, read as the page opens; devices and recovery kit from what Settings
-  already loads; the username), what isn't (the account and its plan, from `getUsage`), then the
-  password and an acknowledgement; no dialog after. `FydeSdk.deleteUser` has the server check the
+  already loads; the username), what isn't (what was saved out of Fyde, run reports, offline
+  devices), then the password and an acknowledgement; no dialog after. `FydeSdk.deleteUser` has the server check the
   password and mark the user, then wipes this device as logout does: back to `WelcomeScreen`
   with its `userDeleted` note, until the user moves on. A wrong password
   (`isInvalidCredentials`) empties and refocuses the field; an administrator (`FydeSdk.isAdmin`, or
@@ -298,8 +296,8 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   `VaultStepDots`: list only steps that have screens (notifications doesn't yet).
 - `SourcesScreen` (O7/O7b at Compact, DO7/DO7h at Medium/Expanded in `VaultCreationSplitLayout`):
   the public scrapers (`listPublicScripts`, `SCRAPER` only) to tick, searched with
-  `filterScripts`. `App.kt` holds the selection (in ticking order) and the plan counter
-  (`AppPlanQuota`, from `getUsage` via `sourceQuotaOf`; hidden without a limit or if `getUsage`
+  `filterScripts`. `App.kt` holds the selection (in ticking order) and the quota counter
+  (`AppQuota`, from `getUsage` via `sourceQuotaOf`; hidden without a limit or if `getUsage`
   fails): at the limit unticked sources dim and can't be ticked. On desktop the cards scroll inside a
   fixed-height grid so the connect button stays under them. No back button (the account
   behind it is already created) and no category chips (scripts have no category yet). Passer →
@@ -307,7 +305,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
 - `SourcesImportScreen` (proposal 001's `onboarding-import-*`, `SourcesImport.kt` for its state and
   rules, tested in `SourcesImportTest`): `SourcesScreen`'s Import a sources file row picks a file,
   then `Screen.ImportSources` asks its password (`FydeSdk.openSourcesFile`; a refusal empties the
-  field under the SDK's wording), reviews its accounts (ticks start at what fits the plan, which
+  field under the SDK's wording), reviews its accounts (ticks start at what fits the quota, which
   counts sources not accounts; those the SDK marks no longer offered or already installed dim;
   the New folder / In your vault tags and the folders-to-create note come from the SDK's
   `FydeImportFolder.existingLevels`), imports them (`FydeSdk.importSources`: the SDK creates the
@@ -351,8 +349,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   credentials in `Screen.SessionLimit` only while it's open, and re-runs login with the picked
   session as `replaceSessionId` (the server's login exchange is single-use). `SessionLimitScreen`
   is O5 at Compact and DO5 at Medium/Expanded (in `SignInSplitLayout`): a radio group of the
-  sessions, a phone or laptop glyph guessed from the session's device name. Its "See plans"
-  shows only given `onSeePlans`, which `App.kt` doesn't pass yet (no plans page before sign-in).
+  sessions, a phone or laptop glyph guessed from the session's device name.
 
 Toolchain versions are pinned in `gradle/libs.versions.toml` (Kotlin 2.4.20, Compose MP 1.12.0,
 AGP 9.1.1); JDK 21 via Foojay (`gradle/gradle-daemon-jvm.properties`).

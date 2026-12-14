@@ -64,8 +64,6 @@ import com.peltoche.fyde.resources.delete_user_folders_caption
 import com.peltoche.fyde.resources.delete_user_folders_more
 import com.peltoche.fyde.resources.delete_user_folders_none
 import com.peltoche.fyde.resources.delete_user_intro
-import com.peltoche.fyde.resources.delete_user_kept_account
-import com.peltoche.fyde.resources.delete_user_kept_account_no_plan
 import com.peltoche.fyde.resources.delete_user_kept_offline
 import com.peltoche.fyde.resources.delete_user_kept_reports
 import com.peltoche.fyde.resources.delete_user_kept_saved
@@ -101,7 +99,7 @@ private const val NAMED_FOLDERS = 5
 
 /**
  * What Settings' Delete my profile page knows beyond what Settings already
- * loads (plan, devices, recovery kit, sources), read by `App.kt` as the page
+ * loads (usage, devices, recovery kit, sources), read by `App.kt` as the page
  * opens. A figure still `null` is loading or failed to load: its row stays,
  * without it (proposal 003).
  */
@@ -123,13 +121,11 @@ data class DeleteUserUiState(
 
 /**
  * Settings' Delete my profile (proposal 003's `settings-deleteuser`): what
- * will be erased, with this user's own figures, then what isn't (the account
- * the user belongs to and its plan among it: the SDK deletes the user, never
- * its account, which admins manage outside the app), Before you go (with
- * Export my sources while the vault has an account), and the form: the
- * password, which the server checks, the acknowledgement and Delete my
- * profile, enabled once both are there. No dialog after it: the
- * page is the confirmation. While [DeleteUserUiState.isDeleting] the field
+ * will be erased, with this user's own figures, then what isn't, Before you
+ * go (with Export my sources while the vault has an account), and the form:
+ * the password, which the server checks, the acknowledgement and Delete my
+ * profile, enabled once both are there. No dialog after it: the page is the
+ * confirmation. While [DeleteUserUiState.isDeleting] the field
  * and box lock and the button spins (`-deleting`); a wrong password empties
  * and refocuses the field under "Wrong password. Nothing was erased."
  * (`-wrongpassword`), the box staying ticked. An administrator gets a warning
@@ -138,7 +134,7 @@ data class DeleteUserUiState(
 @Composable
 internal fun DeleteUserPage(
     state: DeleteUserUiState,
-    planUsage: PlanUsageUiState,
+    usageState: UsageUiState,
     sessions: SessionsUiState,
     recoveryKeyStatus: RecoveryKeyStatus,
     exportableAccounts: Int?,
@@ -147,9 +143,9 @@ internal fun DeleteUserPage(
 ) {
     Text(stringResource(Res.string.delete_user_intro), style = AppTypography.body, color = AppColors.textMuted)
     AppSectionTitle(stringResource(Res.string.delete_user_erased_title))
-    ErasedRows(state, planUsage, sessions, recoveryKeyStatus)
+    ErasedRows(state, usageState, sessions, recoveryKeyStatus)
     Spacer(Modifier.height(AppSpacing.space4))
-    KeptCard(planUsage)
+    KeptCard()
     Spacer(Modifier.height(AppSpacing.space4))
     AppNote(
         message = stringResource(Res.string.delete_user_before_you_go),
@@ -257,11 +253,11 @@ private fun DeleteUserForm(state: DeleteUserUiState, onDelete: (String) -> Unit)
 @Composable
 private fun ErasedRows(
     state: DeleteUserUiState,
-    planUsage: PlanUsageUiState,
+    usageState: UsageUiState,
     sessions: SessionsUiState,
     recoveryKeyStatus: RecoveryKeyStatus,
 ) {
-    val usage = (planUsage as? PlanUsageUiState.Loaded)?.usage
+    val usage = (usageState as? UsageUiState.Loaded)?.usage
     AppGroup {
         val documents = state.documentCount
         ErasedRow(
@@ -363,20 +359,13 @@ private fun ErasedRow(label: String, caption: String, glyph: @Composable (Modifi
     }
 }
 
-/**
- * What isn't erased, since "everything" would be a promise the app can't
- * keep: first the account the user belongs to and its plan, named once
- * [planUsage] has loaded.
- */
+/** What isn't erased, since "everything" would be a promise the app can't keep. */
 @Composable
-private fun KeptCard(planUsage: PlanUsageUiState) {
-    val usage = (planUsage as? PlanUsageUiState.Loaded)?.usage
+private fun KeptCard() {
     AppGroupCard {
         Text(stringResource(Res.string.delete_user_kept_title), style = AppTypography.bodyEmphasis, color = AppColors.text)
         Spacer(Modifier.height(AppSpacing.space3))
         listOf(
-            usage?.let { stringResource(Res.string.delete_user_kept_account, planName(it.planId)) }
-                ?: stringResource(Res.string.delete_user_kept_account_no_plan),
             stringResource(Res.string.delete_user_kept_saved),
             stringResource(Res.string.delete_user_kept_reports),
             stringResource(Res.string.delete_user_kept_offline),

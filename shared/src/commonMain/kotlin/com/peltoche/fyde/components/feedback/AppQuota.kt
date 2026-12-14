@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,9 +30,9 @@ import com.peltoche.fyde.theme.AppSpacing
 import com.peltoche.fyde.theme.AppTypography
 
 /**
- * `PlanQuota` from the design system: how many of the plan's [max] sources
- * a selection uses ([used]), wherever sources are picked (O7, DO7, S2). One
- * row on `surface` with a `border` hairline: [label] (the plan in words),
+ * `Quota` from the design system: how many of the user's [max] sources a
+ * selection uses ([used]), wherever sources are picked (O7, DO7, S2). One
+ * row on `surface` with a `border` hairline: [label] (the quota in words),
  * one 16×6 segment per allowed source (`primary` when used), and "n / max"
  * in Plex Mono. Past [MAX_SEGMENTS] the segments are left out and the
  * count says it alone.
@@ -44,8 +43,8 @@ import com.peltoche.fyde.theme.AppTypography
  * sources chosen of 5"), announced again as it changes.
  */
 @Composable
-fun AppPlanQuota(
-    label: AnnotatedString,
+fun AppQuota(
+    label: String,
     used: Int,
     max: Int,
     description: String,
@@ -104,5 +103,5 @@ fun AppPlanQuota(
     }
 }
 
-/** The most segments [AppPlanQuota] draws: beyond, they'd crowd out the label on a phone. */
+/** The most segments [AppQuota] draws: beyond, they'd crowd out the label on a phone. */
 private const val MAX_SEGMENTS = 10

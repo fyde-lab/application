@@ -42,12 +42,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.peltoche.fyde.components.action.AppButton
 import com.peltoche.fyde.components.action.AppButtonVariant
@@ -55,7 +51,7 @@ import com.peltoche.fyde.components.action.AppTextButton
 import com.peltoche.fyde.components.content.AppDivider
 import com.peltoche.fyde.components.feedback.AppNote
 import com.peltoche.fyde.components.feedback.AppNoteKind
-import com.peltoche.fyde.components.feedback.AppPlanQuota
+import com.peltoche.fyde.components.feedback.AppQuota
 import com.peltoche.fyde.components.form.AppCheckbox
 import com.peltoche.fyde.components.form.AppSearchField
 import com.peltoche.fyde.icons.AlertGlyph
@@ -65,17 +61,16 @@ import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.CenteredScrollColumn
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
 import com.peltoche.fyde.resources.Res
-import com.peltoche.fyde.resources.plan_quota_description
-import com.peltoche.fyde.resources.plan_quota_short
-import com.peltoche.fyde.resources.plan_quota_short_full
-import com.peltoche.fyde.resources.plan_quota_wide
-import com.peltoche.fyde.resources.plan_quota_wide_full
+import com.peltoche.fyde.resources.quota_description
+import com.peltoche.fyde.resources.quota_short
+import com.peltoche.fyde.resources.quota_short_full
+import com.peltoche.fyde.resources.quota_wide
+import com.peltoche.fyde.resources.quota_wide_full
 import com.peltoche.fyde.resources.retry
 import com.peltoche.fyde.resources.sources_connect
 import com.peltoche.fyde.resources.sources_connect_none
 import com.peltoche.fyde.resources.sources_empty
 import com.peltoche.fyde.resources.sources_limit_compact
-import com.peltoche.fyde.resources.sources_limit_compact_more
 import com.peltoche.fyde.resources.sources_limit_wide
 import com.peltoche.fyde.resources.sources_load_failed
 import com.peltoche.fyde.resources.sources_no_match
@@ -94,11 +89,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The plan's source limit, as [SourcesScreen]'s counter reads it: the
- * [active] sources already enabled on the account, out of [max]. `App.kt`
- * builds it from [FydeSdk.getUsage] ([sourceQuotaOf]).
+ * The user's source quota, as [SourcesScreen]'s counter reads it: the
+ * [active] sources already enabled, out of [max]. `App.kt` builds it from
+ * [FydeSdk.getUsage] ([sourceQuotaOf]).
  */
-data class SourceQuota(val planId: String, val active: Int, val max: Int) {
+data class SourceQuota(val active: Int, val max: Int) {
     /** Sources used once [selected] more are added to the [active] ones. */
     fun used(selected: Int): Int = active + selected
 
@@ -107,18 +102,18 @@ data class SourceQuota(val planId: String, val active: Int, val max: Int) {
 }
 
 /**
- * The plan's source limit, or `null` when it has none (`maxScripts` ≤ 0),
+ * The user's source quota, or `null` when there's no limit (`maxScripts` ≤ 0),
  * which hides the counter.
  */
-fun sourceQuotaOf(usage: FydePlanUsage): SourceQuota? =
-    if (usage.maxScripts <= 0) null else SourceQuota(usage.planId, usage.enabledScripts, usage.maxScripts)
+fun sourceQuotaOf(usage: FydeUsage): SourceQuota? =
+    if (usage.maxScripts <= 0) null else SourceQuota(usage.enabledScripts, usage.maxScripts)
 
 /** What [SourcesScreen] shows while `App.kt` lists the public scrapers. */
 sealed interface SourcesUiState {
     data object Loading : SourcesUiState
 
     /**
-     * The scrapers on offer and the plan's [quota] — `null` when the plan has
+     * The scrapers on offer and the user's [quota] — `null` when there's
      * no limit or [FydeSdk.getUsage] failed, which hides the counter (the
      * server's own refusal then shows when the source is connected).
      */
@@ -129,13 +124,13 @@ sealed interface SourcesUiState {
 
 /**
  * Choisir ses sources, the vault-creation step after the account: the
- * public scrapers to tick, within the plan's limit, before each is
+ * public scrapers to tick, within the user's source quota, before each is
  * connected in turn. Pure presentation: `App.kt` lists the scrapers, holds
  * [selected] (in ticking order, the order they'll be connected in) and
  * [query], and moves on through [onConnect] or [onSkip].
  *
  * At Compact it's O7 (`design/proposals/000-original-design/assets/screens/O7-sources.png`): the step dots
- * and "Passer" on top, the plan counter, the search, the sources as rows of
+ * and "Passer" on top, the quota counter, the search, the sources as rows of
  * one card, the connect button pinned at the bottom. Once the title scrolls
  * away the bar names the step and the counter stays pinned under it (O7b).
  * At Medium and Expanded it's DO7
@@ -144,7 +139,7 @@ sealed interface SourcesUiState {
  * a 600dp column, the sources as two columns of cards scrolling in a
  * fixed-height box, so the connect button stays close under them.
  *
- * At the plan's limit (O7b, DO7h) the counter turns `warning`, unticked
+ * At the quota's limit (O7b, DO7h) the counter turns `warning`, unticked
  * sources dim and stop taking a tick, ticked ones stay editable so
  * unticking frees a slot at once, and a note says how to swap.
  *
@@ -188,10 +183,10 @@ private class SourcesContent(
 ) {
     val quota: SourceQuota? = (state as? SourcesUiState.Loaded)?.quota
 
-    /** Whether the selection fills the plan (O7b, DO7h). */
+    /** Whether the selection fills the quota (O7b, DO7h). */
     val atLimit: Boolean = quota != null && !quota.allowsAnother(selected.size)
 
-    /** Whether [script] can be ticked or unticked now: ticked ones always, unticked ones while the plan has room. */
+    /** Whether [script] can be ticked or unticked now: ticked ones always, unticked ones while the quota has room. */
     fun canToggle(script: FydeScript): Boolean = script.id in selected || !atLimit
 }
 
@@ -258,7 +253,6 @@ private fun CompactSources(
                                 text = pluralStringResource(
                                     Res.plurals.sources_limit_compact,
                                     quota.max,
-                                    planName(quota.planId),
                                     quota.max,
                                 ),
                                 style = AppTypography.body,
@@ -351,16 +345,6 @@ private fun LazyListScope.compactSourceList(content: SourcesContent) {
                             onToggle = { content.onToggle(script) },
                         )
                     }
-                }
-            }
-            if (content.atLimit) {
-                item(key = "more") {
-                    Text(
-                        text = stringResource(Res.string.sources_limit_compact_more),
-                        style = AppTypography.caption,
-                        color = AppColors.textMuted,
-                        modifier = Modifier.padding(horizontal = AppSpacing.space6, vertical = AppSpacing.space4),
-                    )
                 }
             }
         }
@@ -494,38 +478,25 @@ private fun SourcesHeading() {
 }
 
 /**
- * The plan counter: "Offre Gratuit" / "Limite atteinte" on phones, "Votre
- * offre Gratuit inclut 5 sources" / "Limite de l'offre Gratuit atteinte"
- * when [wide], the plan's name in SemiBold.
+ * The quota counter: "Vos sources" / "Limite atteinte" on phones, "Vous
+ * pouvez connecter jusqu'à 5 sources" / "Limite de sources atteinte" when
+ * [wide].
  */
 @Composable
 private fun SourcesQuota(quota: SourceQuota, selected: Int, wide: Boolean) {
-    val plan = planName(quota.planId)
     val used = quota.used(selected)
     val label = when {
-        used >= quota.max && wide -> AnnotatedString(stringResource(Res.string.plan_quota_wide_full, plan))
-        used >= quota.max -> AnnotatedString(stringResource(Res.string.plan_quota_short_full))
-        wide -> withPlanEmphasized(pluralStringResource(Res.plurals.plan_quota_wide, quota.max, plan, quota.max), plan)
-        else -> withPlanEmphasized(stringResource(Res.string.plan_quota_short, plan), plan)
+        used >= quota.max && wide -> stringResource(Res.string.quota_wide_full)
+        used >= quota.max -> stringResource(Res.string.quota_short_full)
+        wide -> pluralStringResource(Res.plurals.quota_wide, quota.max, quota.max)
+        else -> stringResource(Res.string.quota_short)
     }
-    AppPlanQuota(
+    AppQuota(
         label = label,
         used = used,
         max = quota.max,
-        description = stringResource(Res.string.plan_quota_description, used, quota.max),
+        description = stringResource(Res.string.quota_description, used, quota.max),
     )
-}
-
-/** [text] with its first [plan] in SemiBold, as the mockups set the plan's name. */
-private fun withPlanEmphasized(text: String, plan: String): AnnotatedString = buildAnnotatedString {
-    val start = text.indexOf(plan)
-    if (start < 0) {
-        append(text)
-        return@buildAnnotatedString
-    }
-    append(text.substring(0, start))
-    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(plan) }
-    append(text.substring(start + plan.length))
 }
 
 @Composable
@@ -544,7 +515,7 @@ private fun SourcesSearch(content: SourcesContent) {
 /**
  * One source: its icon, name and what it fetches, and its checkbox. The
  * whole row toggles it and reads out as one checkbox; when it can't take a
- * tick (the plan is full) it dims to 45% and stays disabled.
+ * tick (the quota is full) it dims to 45% and stays disabled.
  */
 @Composable
 private fun SourceRow(
@@ -594,7 +565,7 @@ private fun SourceRow(
     }
 }
 
-/** How much an unticked source fades once the plan is full (the design system's 45%). */
+/** How much an unticked source fades once the quota is full (the design system's 45%). */
 private const val DISABLED_SOURCE_ALPHA = 0.45f
 
 @Composable

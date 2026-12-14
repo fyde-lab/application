@@ -151,8 +151,8 @@ private sealed interface Screen {
     data object Register : Screen
 
     /**
-     * The credentials checked out, but the account is at its plan's session
-     * limit: [SessionLimitScreen] lists its [sessions] so the user picks one
+     * The credentials checked out, but the user is at their session
+     * quota: [SessionLimitScreen] lists its [sessions] so the user picks one
      * to disconnect. Holds the credentials to rerun the login with, since
      * the server's login exchange is single-use — dropped again as soon as
      * the user leaves this screen. A plain class, not a data class, so the
@@ -169,7 +169,7 @@ private sealed interface Screen {
     /**
      * Vault creation's sources step, right after the account is created
      * (the vault starts with no folder):
-     * [SourcesScreen] picks the public scrapers to connect, within the plan.
+     * [SourcesScreen] picks the public scrapers to connect, within the user's source quota.
      */
     data object Sources : Screen
 
@@ -288,8 +288,8 @@ private fun AppContent(
     // Settings' open page, held above `key(language)` so picking a language
     // there doesn't bounce back to its menu.
     var settingsSection by remember { mutableStateOf<SettingsSection?>(null) }
-    var planUsage by remember { mutableStateOf<PlanUsageUiState>(PlanUsageUiState.Loading) }
-    var planUsageAttempt by remember { mutableStateOf(0) }
+    var usageState by remember { mutableStateOf<UsageUiState>(UsageUiState.Loading) }
+    var usageAttempt by remember { mutableStateOf(0) }
     var sessions by remember { mutableStateOf<SessionsUiState>(SessionsUiState.Loading) }
     var sessionsAttempt by remember { mutableStateOf(0) }
     var disconnectingSessionId by remember { mutableStateOf<String?>(null) }
@@ -433,8 +433,8 @@ private fun AppContent(
         return true
     }
 
-    // Shows SessionLimitScreen instead of signing in when the account is at
-    // its plan's session limit; [replaceSessionId] is the session picked
+    // Shows SessionLimitScreen instead of signing in when the user is at
+    // their session quota; [replaceSessionId] is the session picked
     // there to disconnect in favor of this device.
     fun logIn(username: String, password: String, allowInsecureStorage: Boolean, replaceSessionId: String? = null) {
         authError = null
@@ -542,12 +542,12 @@ private fun AppContent(
         onFailure = { RecoveryKeyStatus.Unknown },
     )
 
-    suspend fun fetchPlanUsage(): PlanUsageUiState = FydeSdk.getUsage().fold(
-        onSuccess = { PlanUsageUiState.Loaded(it) },
+    suspend fun fetchUsage(): UsageUiState = FydeSdk.getUsage().fold(
+        onSuccess = { UsageUiState.Loaded(it) },
         onFailure = {
-            PlanUsageUiState.Failed(
+            UsageUiState.Failed(
                 message = getString(Res.string.usage_load_failed, it.userMessage()),
-                onRetry = { planUsageAttempt++ },
+                onRetry = { usageAttempt++ },
             )
         },
     )
@@ -564,10 +564,10 @@ private fun AppContent(
 
     // Re-fetched every time Settings opens (and on retry): the account's
     // other devices change these figures, so a cached copy would go stale.
-    LaunchedEffect(screen, planUsageAttempt) {
+    LaunchedEffect(screen, usageAttempt) {
         if (screen != Screen.Settings) return@LaunchedEffect
-        planUsage = PlanUsageUiState.Loading
-        planUsage = fetchPlanUsage()
+        usageState = UsageUiState.Loading
+        usageState = fetchUsage()
     }
 
     // Settings' notes have no dismiss button: a failure is cleared by trying
@@ -606,7 +606,7 @@ private fun AppContent(
     }
 
     // Delete my profile's own figures, read each time it opens (the other
-    // rows reuse Settings' plan, devices, recovery kit). Leaving it drops a
+    // rows reuse Settings' usage, devices, recovery kit). Leaving it drops a
     // refusal, unless the deletion is still under way.
     LaunchedEffect(screen, settingsSection) {
         if (screen != Screen.Settings || settingsSection != SettingsSection.DeleteUser) {
@@ -763,10 +763,10 @@ private fun AppContent(
     }
 
     // Listed as the sources step opens (and on retry): the public scrapers
-    // (parsers never show in the UI), then the plan's limit. During
+    // (parsers never show in the UI), then the source quota. During
     // onboarding nothing is ticked yet, so a fresh visit starts empty.
     // Kept while a sources file is imported from there: its pages show the
-    // scrapers' icons and count against the same plan.
+    // scrapers' icons and count against the same quota.
     val onSourcesStep = screen == Screen.Sources || screen == Screen.ImportSources
     LaunchedEffect(onSourcesStep, sourcesAttempt) {
         if (!onSourcesStep) {
@@ -780,7 +780,7 @@ private fun AppContent(
         }
         val scrapers = listed.filter { it.type == FydeScriptType.SCRAPER }.sortedBy { it.name.lowercase() }
         // Without the usage the counter is hidden; the server still refuses
-        // a source past the plan when it's connected.
+        // a source past the quota when it's connected.
         val quota = FydeSdk.getUsage().getOrNull()?.let(::sourceQuotaOf)
         sources = SourcesUiState.Loaded(scrapers, quota)
         fetchScriptIcons(scrapers) { scriptId, icon ->
@@ -791,7 +791,7 @@ private fun AppContent(
 
     val importScripts = (sources as? SourcesUiState.Loaded)?.sources.orEmpty().associateBy { it.id }
     val importQuota = (sources as? SourcesUiState.Loaded)?.quota
-    // Sources connected earlier in this onboarding: already counted by the plan, so their accounts take no slot.
+    // Sources connected earlier in this onboarding: already counted by the quota, so their accounts take no slot.
     val importEnabledScriptIds = onboardingAccounts.keys
     // The folders the connect form for an imported account shows; those created from it are kept
     // until sync brings them back, as onboarding's are.
@@ -1143,7 +1143,7 @@ private fun AppContent(
                     sourcesQuery = ""
                     screen = Screen.Vault
                 },
-                // Only once the scrapers are listed: the import's pages and runs need them, and the plan.
+                // Only once the scrapers are listed: the import's pages and runs need them, and the quota.
                 onImportFile = if (sources is SourcesUiState.Loaded) ::startImport else null,
             )
             Screen.ImportSources -> {
@@ -1326,9 +1326,9 @@ private fun AppContent(
                 logoutError = logoutError,
                 languageError = languageError,
                 appearanceError = appearanceError,
-                planUsage = planUsage,
+                usageState = usageState,
                 sessions = sessions,
-                // Refreshes the list and the plan's device count in place,
+                // Refreshes the list and the device count in place,
                 // without going back through their loading skeletons.
                 onDisconnectSession = { session ->
                     disconnectSessionError = null
@@ -1339,7 +1339,7 @@ private fun AppContent(
                                 disconnectSessionError = getString(Res.string.sessions_disconnect_failed, it.userMessage())
                             }
                         sessions = fetchSessions()
-                        planUsage = fetchPlanUsage()
+                        usageState = fetchUsage()
                         accountChanged++
                         disconnectingSessionId = null
                         // Last: showSnackbar suspends until the message is gone.
@@ -1453,8 +1453,8 @@ private fun AppContent(
                 changelogChanges = documentChanges,
                 onSourcesChange = { accountChanged++ },
                 navigation = navigation,
-                onOpenPlan = {
-                    settingsSection = SettingsSection.Plan
+                onOpenUsage = {
+                    settingsSection = SettingsSection.Usage
                     screen = Screen.Settings
                 },
             )
@@ -1701,7 +1701,7 @@ private fun VaultContainer(
     val pickDocuments = rememberDocumentPicker { paths ->
         importQueue?.addFiles(paths.map(::LocalImportSource), ImportTarget.Within(pageFolderId()))
     }
-    // What the plan has left, for the review's warning; `null` without a limit or if it can't say.
+    // What storage the user has left, for the review's warning; `null` without a limit or if it can't say.
     fun fetchRoom(name: String) {
         scope.launch {
             val usage = FydeSdk.getUsage().getOrNull() ?: return@launch
@@ -2072,7 +2072,7 @@ private fun VaultContainer(
  * offer ([FydeSdk.listPublicScripts] + [FydeSdk.listUserScripts], parsers
  * left out), the user's accounts ([FydeSdk.listInstallations], re-read on
  * every changelog event, [changelogChanges], so accounts added or removed
- * on another device show up), and the plan's source quota
+ * on another device show up), and the user's source quota
  * ([FydeSdk.getUsage]). Scripts and quota are fetched once per visit
  * (plus [retryKey] bumps).
  */
@@ -2082,7 +2082,7 @@ private fun SourcesTabContainer(
     changelogChanges: Int,
     onSourcesChange: () -> Unit,
     navigation: TopLevelNavigation,
-    onOpenPlan: () -> Unit,
+    onOpenUsage: () -> Unit,
 ) {
     var retryKey by remember { mutableStateOf(0) }
     var uiState by remember { mutableStateOf<SourcesTabUiState>(SourcesTabUiState.Connecting) }
@@ -2280,7 +2280,7 @@ private fun SourcesTabContainer(
         onStop = { account -> scraperRuns.stop(account.installationId) },
         // Uninstalling erases the account's credentials and sign-in on every
         // device; its source is disabled with its last account, freeing its
-        // place in the plan.
+        // place in the quota.
         onRemove = { account ->
             val current = uiState as? SourcesTabUiState.Loaded
             val id = account.installationId
@@ -2311,7 +2311,7 @@ private fun SourcesTabContainer(
                 }
             }
         },
-        onOpenPlan = onOpenPlan,
+        onOpenUsage = onOpenUsage,
         navigation = navigation,
     )
 }

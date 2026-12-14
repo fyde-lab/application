@@ -651,7 +651,7 @@ fun ShieldGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.success, 
     }
 }
 
-/** Two slider tracks with their knobs — the plan's limits (M1's Offre et usage). Traced from `i-sliders` in `icons.svg`. */
+/** Two slider tracks with their knobs — the user's limits (M1's Usage). Traced from `i-sliders` in `icons.svg`. */
 @Composable
 fun SlidersGlyph(modifier: Modifier = Modifier, tint: Color = AppColors.textMuted, strokeWidth: Dp = 1.6.dp) {
     Canvas(modifier = modifier) {

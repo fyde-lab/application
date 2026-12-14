@@ -758,11 +758,10 @@ impl From<FfiSearchOrder> for SearchOrder {
     }
 }
 
-/// The signed-in account's plan and current usage, mirroring [`Usage`]
+/// The signed-in user's quotas and current usage, mirroring [`Usage`]
 /// across the FFI boundary.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiUsage {
-    pub plan_id: String,
     pub max_scripts: u32,
     pub max_sessions: u32,
     pub max_size: u64,
@@ -774,7 +773,6 @@ pub struct FfiUsage {
 impl From<Usage> for FfiUsage {
     fn from(usage: Usage) -> Self {
         Self {
-            plan_id: usage.plan_id().to_string(),
             max_scripts: usage.max_scripts(),
             max_sessions: usage.max_sessions(),
             max_size: usage.max_size(),
@@ -1426,8 +1424,8 @@ impl From<OpenSession> for FfiOpenSession {
 pub enum FfiLoginOutcome {
     /// A session was opened.
     LoggedIn { session_token: String },
-    /// The account's plan allows no more open sessions, so none was opened:
-    /// show `sessions` and let the user pick one to close, then call
+    /// The user has as many open sessions as their quota allows, so none was
+    /// opened: show `sessions` and let the user pick one to close, then call
     /// `login` again with its id as `replace_session_id`.
     SessionLimitReached {
         max_sessions: u32,
@@ -1853,7 +1851,7 @@ impl FydeClient {
 
     /// Verifies `username`/`password` and opens a session for the device
     /// named `device_name`, returning its session token — or, if the
-    /// account's plan allows no more open sessions, the sessions to pick
+    /// user's quota allows no more open sessions, the sessions to pick
     /// one from to close, passed back here as `replace_session_id`.
     /// `allow_insecure_storage` lets the session's secrets fall back to the
     /// local database on a device without secure storage, as for
@@ -1939,7 +1937,7 @@ impl FydeClient {
     }
 
     /// Deletes the signed-in user for good (its vault, sources, sessions
-    /// and recovery key; never its account or plan, which admins manage)
+    /// and recovery key)
     /// once `password` checks out with the server, then wipes this device
     /// like `logout`. Fails with `InvalidCredentials` for a wrong password
     /// and `UserDeletionRefused` for an administrator, deleting nothing.
@@ -1987,7 +1985,7 @@ impl FydeClient {
         self.localized(self.inner.is_connected()).await
     }
 
-    /// Fetches the signed-in account's plan, limits and current usage.
+    /// Fetches the signed-in user's quotas and current usage.
     /// Mirrors [`fyde_sdk::UsageService::get_usage`].
     pub async fn get_usage(&self) -> Result<FfiUsage, FfiError> {
         self.localized(async { Ok(FfiUsage::from(self.inner.usage().get_usage().await?)) })
