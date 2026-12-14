@@ -56,7 +56,7 @@ import com.peltoche.fyde.components.content.FolderFillTile
 import com.peltoche.fyde.components.feedback.AppErrorNote
 import com.peltoche.fyde.components.feedback.AppNote
 import com.peltoche.fyde.components.feedback.AppNoteKind
-import com.peltoche.fyde.components.feedback.AppPlanQuota
+import com.peltoche.fyde.components.feedback.AppQuota
 import com.peltoche.fyde.components.feedback.SourceStatus
 import com.peltoche.fyde.components.feedback.SourceStatusKind
 import com.peltoche.fyde.components.form.AppCheckbox
@@ -109,9 +109,9 @@ import com.peltoche.fyde.resources.import_unlock_password_help
 import com.peltoche.fyde.resources.import_unlock_submit
 import com.peltoche.fyde.resources.import_unlock_submitting
 import com.peltoche.fyde.resources.import_unlock_title
-import com.peltoche.fyde.resources.plan_quota_description
-import com.peltoche.fyde.resources.plan_quota_wide
-import com.peltoche.fyde.resources.plan_quota_wide_full
+import com.peltoche.fyde.resources.quota_description
+import com.peltoche.fyde.resources.quota_wide
+import com.peltoche.fyde.resources.quota_wide_full
 import com.peltoche.fyde.resources.retry
 import com.peltoche.fyde.resources.select_all
 import com.peltoche.fyde.resources.source_folder_automatic
@@ -127,7 +127,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The sources step's other way through (proposal 001's
- * `onboarding-sources`): a row outlined in `primary` above the plan counter,
+ * `onboarding-sources`): a row outlined in `primary` above the quota counter,
  * opening the platform's file picker; [onPicked] gets the file chosen.
  */
 @Composable
@@ -162,7 +162,7 @@ internal fun importFileAt(path: String): SourcesImportFile =
  * after), the brand panel listing the imported accounts.
  *
  * [scripts] gives each source's icon (by script id), [quota] and
- * [enabledScriptIds] the plan's limit, [fetchStatus] each imported
+ * [enabledScriptIds] the quota's limit, [fetchStatus] each imported
  * account's run.
  */
 @Composable
@@ -411,7 +411,7 @@ private fun UnlockContent(
     )
 }
 
-/** `onboarding-import-review`: the plan counter, a row per account, the folders to create. */
+/** `onboarding-import-review`: the quota counter, a row per account, the folders to create. */
 @Composable
 private fun ReviewContent(
     step: SourcesImportStep.Review,
@@ -429,20 +429,15 @@ private fun ReviewContent(
     quota?.let {
         Spacer(Modifier.height(AppSpacing.space5))
         val used = it.used(importSlotsTaken(accounts, step.ticked, enabledScriptIds))
-        val plan = planName(it.planId)
-        AppPlanQuota(
-            label = buildAnnotatedString {
-                append(
-                    if (used >= it.max) {
-                        stringResource(Res.string.plan_quota_wide_full, plan)
-                    } else {
-                        pluralStringResource(Res.plurals.plan_quota_wide, it.max, plan, it.max)
-                    },
-                )
+        AppQuota(
+            label = if (used >= it.max) {
+                stringResource(Res.string.quota_wide_full)
+            } else {
+                pluralStringResource(Res.plurals.quota_wide, it.max, it.max)
             },
             used = used,
             max = it.max,
-            description = stringResource(Res.string.plan_quota_description, used, it.max),
+            description = stringResource(Res.string.quota_description, used, it.max),
         )
     }
     step.error?.let {

@@ -29,7 +29,7 @@ import com.peltoche.fyde.icons.LaptopGlyph
 import com.peltoche.fyde.icons.PhoneGlyph
 import com.peltoche.fyde.resources.Res
 import com.peltoche.fyde.resources.cancel
-import com.peltoche.fyde.resources.devices_count_of_plan
+import com.peltoche.fyde.resources.devices_count_of_limit
 import com.peltoche.fyde.resources.devices_intro
 import com.peltoche.fyde.resources.devices_lost_note
 import com.peltoche.fyde.resources.devices_this_device_since
@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * What [SettingsScreen]'s devices page shows. The caller (see `App.kt`'s
  * `Screen.Settings` branch) owns the [FydeSdk.listSessions] call and maps its
- * result into this state, same split as [PlanUsageUiState] — and, like it,
+ * result into this state, same split as [UsageUiState] — and, like it,
  * re-fetches every time Settings opens, since the account's other devices
  * connect and disconnect too.
  */
@@ -60,8 +60,8 @@ sealed interface SessionsUiState {
 }
 
 /**
- * M5, Appareils: how many devices the plan allows (from [planUsage], once
- * loaded), then every session open on the account, oldest first. This
+ * M5, Appareils: how many devices the user's quota allows (from [usageState],
+ * once loaded), then every session open on the account, oldest first. This
  * device's own says so and can't be disconnected from here — logging out is
  * what ends it, since that also clears this device's local copy. Any other
  * can be disconnected through [onDisconnect], after confirming: that device
@@ -74,19 +74,18 @@ sealed interface SessionsUiState {
 @Composable
 internal fun SessionsSection(
     state: SessionsUiState,
-    planUsage: PlanUsageUiState,
+    usageState: UsageUiState,
     onDisconnect: (FydeOpenSession) -> Unit,
     disconnectingId: String? = null,
     disconnectError: String? = null,
 ) {
     var confirming by remember { mutableStateOf<FydeOpenSession?>(null) }
 
-    val intro = (planUsage as? PlanUsageUiState.Loaded)?.usage?.let { usage ->
+    val intro = (usageState as? UsageUiState.Loaded)?.usage?.let { usage ->
         stringResource(
-            Res.string.devices_count_of_plan,
+            Res.string.devices_count_of_limit,
             usage.openSessions.toString(),
             usage.maxSessions.toString(),
-            planName(usage.planId),
         ) + " " + stringResource(Res.string.devices_intro)
     } ?: stringResource(Res.string.devices_intro)
     Text(text = intro, style = AppTypography.body, color = AppColors.textMuted)

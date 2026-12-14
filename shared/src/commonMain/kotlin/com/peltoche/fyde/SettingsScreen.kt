@@ -123,7 +123,7 @@ import com.peltoche.fyde.resources.settings_export_sources
 import com.peltoche.fyde.resources.settings_log_out_computer
 import com.peltoche.fyde.resources.settings_log_out_device
 import com.peltoche.fyde.resources.settings_mcp
-import com.peltoche.fyde.resources.settings_plan
+import com.peltoche.fyde.resources.settings_usage
 import com.peltoche.fyde.resources.settings_seal_subtitle
 import com.peltoche.fyde.resources.settings_seal_title
 import com.peltoche.fyde.resources.settings_security
@@ -162,7 +162,7 @@ private enum class AppLanguage(val code: String, val displayName: String) {
 }
 
 /**
- * The pages Settings opens onto: M1's rows ([Security], [Devices], [Plan],
+ * The pages Settings opens onto: M1's rows ([Security], [Devices], [Usage],
  * [Appearance], [Mcp] on desktop, [ExportSources], [DeleteUser]), and [RecoveryKit] (O6's content), [ServerView] (M3) and
  * [ChangePassword] (M11), reached from inside [Security].
  */
@@ -172,7 +172,7 @@ enum class SettingsSection(val title: StringResource) {
     ServerView(Res.string.security_server_view),
     ChangePassword(Res.string.change_password_title),
     Devices(Res.string.sessions_section_title),
-    Plan(Res.string.settings_plan),
+    Usage(Res.string.settings_usage),
     Appearance(Res.string.settings_appearance),
     Mcp(Res.string.settings_mcp),
     ExportSources(Res.string.settings_export_sources),
@@ -193,7 +193,7 @@ enum class SettingsSection(val title: StringResource) {
  * At Compact it's M1: the seal card, then one row per page — Sécurité (M2,
  * leading to the recovery kit, O6's content, Changer le mot de passe, M11,
  * and Ce que voit le serveur, M3),
- * Appareils (M5), Offre et usage
+ * Appareils (M5), Usage
  * (M6), Apparence et langue (M7) — and logging out (M8). Each page pushes
  * inside the tab, under a bar with the 44 back circle. At Medium and Expanded
  * the same menu is the list column of a master–detail split and the page
@@ -203,7 +203,7 @@ enum class SettingsSection(val title: StringResource) {
  *
  * Left out until the SDK can back them: the profile card (no username
  * getter), M2's device tiles and last-sync times, the password-check row,
- * O6b's check of the kit, Aide, and Voir les offres.
+ * O6b's check of the kit, and Aide.
  *
  * M2's recovery kit row reads [recoveryKeyStatus]; its page
  * ([RecoveryKitPage]) shows [recoveryKit], asks for a new key through
@@ -217,8 +217,8 @@ enum class SettingsSection(val title: StringResource) {
  * [AppAppearance]), which `App.kt` saves on this device, reporting a failure
  * as [appearanceError]; [currentLanguage] by [onLanguageChange], which `App.kt`
  * saves through `fyde-sdk`'s `set_language`, reporting a failure as
- * [languageError]. [planUsage] and [sessions] feed M6 and M5 (see
- * [PlanUsageSection], [SessionsSection]).
+ * [languageError]. [usageState] and [sessions] feed M6 and M5 (see
+ * [UsageSection], [SessionsSection]).
  *
  * Logging out wipes this device's copy of the account (see
  * [FydeSdk.logout]), so it asks first (M8); the dialog stays up, busy, while
@@ -234,7 +234,7 @@ enum class SettingsSection(val title: StringResource) {
  * its switch enabling the server on [mcpDefaultPort].
  *
  * Delete my profile ([DeleteUserPage], proposal 003) shows
- * [deleteUser]'s figures beside the plan, devices, recovery kit and
+ * [deleteUser]'s figures beside the usage, devices, recovery kit and
  * sources already loaded here, and deletes through [onDeleteUser].
  */
 @Composable
@@ -251,7 +251,7 @@ fun SettingsScreen(
     logoutError: String? = null,
     languageError: String? = null,
     appearanceError: String? = null,
-    planUsage: PlanUsageUiState = PlanUsageUiState.Loading,
+    usageState: UsageUiState = UsageUiState.Loading,
     sessions: SessionsUiState = SessionsUiState.Loading,
     onDisconnectSession: (FydeOpenSession) -> Unit = {},
     disconnectingSessionId: String? = null,
@@ -282,7 +282,7 @@ fun SettingsScreen(
         onLanguageChange = onLanguageChange,
         languageError = languageError,
         appearanceError = appearanceError,
-        planUsage = planUsage,
+        usageState = usageState,
         sessions = sessions,
         onDisconnectSession = onDisconnectSession,
         disconnectingSessionId = disconnectingSessionId,
@@ -358,7 +358,7 @@ private class SettingsUi(
     val onLanguageChange: (String) -> Unit,
     val languageError: String?,
     val appearanceError: String?,
-    val planUsage: PlanUsageUiState,
+    val usageState: UsageUiState,
     val sessions: SessionsUiState,
     val onDisconnectSession: (FydeOpenSession) -> Unit,
     val disconnectingSessionId: String?,
@@ -504,18 +504,18 @@ private fun ColumnScope.SettingsPage(ui: SettingsUi, section: SettingsSection) {
         SettingsSection.ChangePassword -> ChangePasswordPage(ui, pinnedButton = false)
         SettingsSection.Devices -> SessionsSection(
             state = ui.sessions,
-            planUsage = ui.planUsage,
+            usageState = ui.usageState,
             onDisconnect = ui.onDisconnectSession,
             disconnectingId = ui.disconnectingSessionId,
             disconnectError = ui.disconnectSessionError,
         )
-        SettingsSection.Plan -> PlanUsageSection(ui.planUsage)
+        SettingsSection.Usage -> UsageSection(ui.usageState)
         SettingsSection.Appearance -> AppearancePage(ui)
         SettingsSection.ExportSources -> ExportSourcesPage(ui, pinnedButton = false)
         SettingsSection.Mcp -> McpServerPage(ui.mcpServer, ui.mcpDefaultPort, ui.mcpCallbacks)
         SettingsSection.DeleteUser -> DeleteUserPage(
             state = ui.deleteUser,
-            planUsage = ui.planUsage,
+            usageState = ui.usageState,
             sessions = ui.sessions,
             recoveryKeyStatus = ui.recoveryKeyStatus,
             exportableAccounts = ui.exportSourcesState.accountCount,
@@ -557,7 +557,7 @@ private fun DrillDownBar(parentTitle: String, onBack: () -> Unit) {
 /**
  * M1's content: the seal card, the four page rows (with the figure each
  * page leads with, once known) and, in a group of its own, the ways out:
- * logging out and deleting the account (proposal 003).
+ * logging out and deleting the profile (proposal 003).
  * AI assistants joins the page rows on desktop. [selected] marks the open
  * page in the wide layouts' list column.
  */
@@ -565,7 +565,7 @@ private fun DrillDownBar(parentTitle: String, onBack: () -> Unit) {
 private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
     SealCard(onClick = { ui.onOpen(SettingsSection.Security) })
     Spacer(Modifier.height(AppSpacing.space4))
-    val usage = (ui.planUsage as? PlanUsageUiState.Loaded)?.usage
+    val usage = (ui.usageState as? UsageUiState.Loaded)?.usage
     AppGroup(modifier = if (selected != null) Modifier.selectableGroup() else Modifier) {
         SettingsLinkRow(
             label = stringResource(Res.string.settings_security),
@@ -583,11 +583,11 @@ private fun SettingsMenu(ui: SettingsUi, selected: SettingsSection?) {
         )
         AppDivider()
         SettingsLinkRow(
-            label = stringResource(Res.string.settings_plan),
+            label = stringResource(Res.string.settings_usage),
             icon = { SlidersGlyph(modifier = it) },
-            onClick = { ui.onOpen(SettingsSection.Plan) },
+            onClick = { ui.onOpen(SettingsSection.Usage) },
             value = usage?.let { localizedSize(it.totalSize) },
-            selected = selected?.let { it == SettingsSection.Plan },
+            selected = selected?.let { it == SettingsSection.Usage },
         )
         AppDivider()
         SettingsLinkRow(

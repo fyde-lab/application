@@ -96,8 +96,7 @@ internal object ScreenshotFixtures {
         FydeOpenSession("s1", "Pierre's MacBook Pro", T0 - 40 * DAY, isCurrent = true),
         FydeOpenSession("s2", "Pixel 9", T0 - 10 * DAY),
     )
-    private val usage = FydePlanUsage(
-        planId = "free",
+    private val usage = FydeUsage(
         maxScripts = 3,
         maxSessions = 3,
         maxSize = 1_073_741_824,
@@ -240,7 +239,7 @@ internal object ScreenshotFixtures {
             FydeInstallation("ameli-pierre", ameli.id, "Pierre", emptyMap(), folderId = "health"),
             FydeInstallation("ameli-marie", ameli.id, "Marie", emptyMap()),
         ),
-        quota = SourceQuota("free", 2, 3),
+        quota = SourceQuota(2, 3),
         folders = folders,
     )
     private val statuses = mapOf(
@@ -268,7 +267,7 @@ internal object ScreenshotFixtures {
         shot("register-error") { RegisterScreen(onRegister = { _, _ -> }, onNavigateToLogin = {}, onBack = {}, errorMessage = "This username is already taken.") },
         shot("onboarding-sources") {
             SourcesScreen(
-                state = SourcesUiState.Loaded(scripts, SourceQuota("free", 0, 3)),
+                state = SourcesUiState.Loaded(scripts, SourceQuota(0, 3)),
                 selected = setOf(edf.id),
                 onToggle = {},
                 query = "",
@@ -283,7 +282,7 @@ internal object ScreenshotFixtures {
             sourcesImport(SourcesImportStep.Unlock(importFile, error = "This password doesn’t open this file. Check it, or ask whoever exported it.", failures = 1))
         },
         shot("onboarding-import-review") {
-            sourcesImport(SourcesImportStep.Review(importFile, importAccounts, initialImportTicks(importAccounts, SourceQuota("free", 0, 3))))
+            sourcesImport(SourcesImportStep.Review(importFile, importAccounts, initialImportTicks(importAccounts, SourceQuota(0, 3))))
         },
         shot("onboarding-import-done") { sourcesImport(SourcesImportStep.Done(importedRows, createdFolders = 5)) },
         shot("onboarding-import-fetching") { sourcesImport(SourcesImportStep.Fetching(importedRows)) },
@@ -414,15 +413,15 @@ internal object ScreenshotFixtures {
         shot("sources-tab-folder-new") { sourceFolderSheet(SourceFolderSheet.Create(parentId = null, fromPicker = true), current = null) },
         shot("settings-menu") { settings(null) },
         shot("settings-loading") {
-            settings(SettingsSection.Devices, planUsage = PlanUsageUiState.Loading, sessions = SessionsUiState.Loading)
+            settings(SettingsSection.Devices, usageState = UsageUiState.Loading, sessions = SessionsUiState.Loading)
         },
-        shot("settings-plan-loading") { settings(SettingsSection.Plan, planUsage = PlanUsageUiState.Loading) },
+        shot("settings-usage-loading") { settings(SettingsSection.Usage, usageState = UsageUiState.Loading) },
         shot("settings-security-no-kit") { settings(SettingsSection.Security, recoveryKeyStatus = RecoveryKeyStatus.Missing) },
         shot("settings-recoverykit-missing") { settings(SettingsSection.RecoveryKit, recoveryKeyStatus = RecoveryKeyStatus.Missing) },
         shot("settings-recoverykit-ready") {
             settings(SettingsSection.RecoveryKit, recoveryKit = RecoveryKitUiState.Ready(List(24) { "word${it + 1}" }))
         },
-        shot("settings-plan-failed") { settings(SettingsSection.Plan, planUsage = PlanUsageUiState.Failed("Couldn't load the plan.", onRetry = {})) },
+        shot("settings-usage-failed") { settings(SettingsSection.Usage, usageState = UsageUiState.Failed("Couldn't load your usage.", onRetry = {})) },
         shot("settings-mcp-running") { settings(SettingsSection.Mcp, mcpServer = McpServerUiState.Loaded(mcpServer)) },
         shot("settings-mcp-stopped") { settings(SettingsSection.Mcp, mcpServer = McpServerUiState.Loaded(mcpServer.copy(running = false))) },
         shot("settings-mcp-port-taken") {
@@ -566,7 +565,7 @@ internal object ScreenshotFixtures {
             onRun = {},
             onStop = {},
             onRemove = {},
-            onOpenPlan = {},
+            onOpenUsage = {},
             navigation = navigation,
         )
     }
@@ -607,7 +606,7 @@ internal object ScreenshotFixtures {
     private val healthLook = FydeFolderAppearance(FydeFolderColor.ROSE, FydeFolderIcon.HEART)
     private val housingLook = FydeFolderAppearance(FydeFolderColor.SAND, FydeFolderIcon.HOME)
 
-    // A file exported from another vault: past the Free plan's three sources, Impôts dims; Pajemploi is gone.
+    // A file exported from another vault: past the three-source quota, Impôts dims; Pajemploi is gone.
     private val importAccounts = listOf(
         importAccount(ameli, "Marie", "marie.durand@example.com", FydeImportFolder(listOf("Health", "Marie"), healthLook, 0)),
         importAccount(ameli, "Pierre", "pierre.durand@example.com", FydeImportFolder(listOf("Health", "Pierre"), healthLook, 0)),
@@ -637,7 +636,7 @@ internal object ScreenshotFixtures {
         SourcesImportScreen(
             step = step,
             scripts = scripts.associateBy { it.id },
-            quota = SourceQuota("free", 0, 3),
+            quota = SourceQuota(0, 3),
             fetchStatus = { id ->
                 when (id) {
                     "imported-0" -> SourceFetchStatus.Running(FydeScraperStep.DOWNLOADING_DOCUMENTS, FydeScraperProgress.Update(3, 10), 10)
@@ -661,7 +660,7 @@ internal object ScreenshotFixtures {
     @Composable
     private fun settings(
         section: SettingsSection?,
-        planUsage: PlanUsageUiState = PlanUsageUiState.Loaded(usage),
+        usageState: UsageUiState = UsageUiState.Loaded(usage),
         sessions: SessionsUiState = SessionsUiState.Loaded(this.sessions),
         recoveryKeyStatus: RecoveryKeyStatus = RecoveryKeyStatus.Created(T0),
         recoveryKit: RecoveryKitUiState = RecoveryKitUiState.Idle,
@@ -675,7 +674,7 @@ internal object ScreenshotFixtures {
             currentLanguage = "en",
             onLanguageChange = {},
             navigation = navigation,
-            planUsage = planUsage,
+            usageState = usageState,
             sessions = sessions,
             recoveryKeyStatus = recoveryKeyStatus,
             recoveryKit = recoveryKit,

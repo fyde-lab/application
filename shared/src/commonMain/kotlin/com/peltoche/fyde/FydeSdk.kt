@@ -733,15 +733,12 @@ data class FydeSyncProgress(
 )
 
 /**
- * The plan the signed-in account is on, its limits and what the account
- * currently uses of each, mirroring the SDK's `FfiUsage`. Every figure is
- * shared by all the account's devices. A usage figure can exceed its limit
- * after the account moved to a smaller plan: what it stores is kept, only
- * further writes are refused.
+ * The signed-in user's quotas and what the user currently uses of each,
+ * mirroring the SDK's `FfiUsage`. Every figure is shared by all the user's
+ * devices. A usage figure can exceed its limit after an admin lowered it:
+ * what the user stores is kept, only further writes are refused.
  */
-data class FydePlanUsage(
-    /** A stable identifier, e.g. "free", "basic" — not display text. */
-    val planId: String,
+data class FydeUsage(
     val maxScripts: Int,
     val maxSessions: Int,
     /** In bytes. */
@@ -775,7 +772,7 @@ sealed interface FydeLoginOutcome {
     data object LoggedIn : FydeLoginOutcome
 
     /**
-     * The account already has as many open sessions as its plan allows
+     * The user already has as many open sessions as their quota allows
      * ([maxSessions]), so none was opened and nothing was stored. Log in
      * again with one of [sessions]' ids as `replaceSessionId` to close it in
      * favor of this device.
@@ -833,7 +830,7 @@ expect object FydeSdk {
      * called yet.
      *
      * Succeeds with [FydeLoginOutcome.SessionLimitReached] instead, opening
-     * no session, when the account's plan allows no more open sessions:
+     * no session, when the user's quota allows no more open sessions:
      * calling this again with one of the listed sessions' ids as
      * [replaceSessionId] closes that session in favor of this device.
      */
@@ -890,11 +887,11 @@ expect object FydeSdk {
     suspend fun isServerReachable(): Result<Boolean>
 
     /**
-     * Fetches the signed-in account's plan, limits and current usage from
+     * Fetches the signed-in user's quotas and current usage from
      * the server. Mirrors [`crate::UsageService::get_usage`]; fails if
      * [initialize] hasn't been called yet.
      */
-    suspend fun getUsage(): Result<FydePlanUsage>
+    suspend fun getUsage(): Result<FydeUsage>
 
     /**
      * How far sync has got through the account's changelog (see
@@ -979,8 +976,7 @@ expect object FydeSdk {
      * wipes this device exactly as [logout] does. The server marks the
      * user at once and erases it (vault, sources, sessions, recovery key)
      * in the background; its other devices are refused at their next call.
-     * Never the account it belongs to, nor that account's plan: accounts
-     * are managed outside the app, by administrators. Fails, deleting nothing, with
+     * Fails, deleting nothing, with
      * [FydeSdkException.isInvalidCredentials] for a wrong password and
      * [FydeSdkException.isUserDeletionRefused] for an administrator.
      * Mirrors [`crate::UsersService::delete_user`].

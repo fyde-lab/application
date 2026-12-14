@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,10 +19,6 @@ import com.peltoche.fyde.components.feedback.AppErrorNote
 import com.peltoche.fyde.components.feedback.AppProgressBar
 import com.peltoche.fyde.components.feedback.AppSkeleton
 import com.peltoche.fyde.resources.Res
-import com.peltoche.fyde.resources.plan_name_admin
-import com.peltoche.fyde.resources.plan_name_basic
-import com.peltoche.fyde.resources.plan_name_free
-import com.peltoche.fyde.resources.plan_your_plan
 import com.peltoche.fyde.resources.usage_at_limit
 import com.peltoche.fyde.resources.usage_devices_label
 import com.peltoche.fyde.resources.usage_fraction
@@ -37,25 +32,25 @@ import com.peltoche.fyde.theme.AppTypography
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What [SettingsScreen]'s plan section shows. The caller (see `App.kt`'s
+ * What [SettingsScreen]'s usage section shows. The caller (see `App.kt`'s
  * `Screen.Settings` branch) owns the [FydeSdk.getUsage] call and maps its
  * result into this state, same split as [SourcesTabUiState]. Fetched every time
- * Settings opens rather than cached: the account's other devices move these
+ * Settings opens rather than cached: the user's other devices move these
  * figures too.
  */
-sealed interface PlanUsageUiState {
-    data object Loading : PlanUsageUiState
+sealed interface UsageUiState {
+    data object Loading : UsageUiState
 
-    data class Failed(val message: String, val onRetry: () -> Unit) : PlanUsageUiState
+    data class Failed(val message: String, val onRetry: () -> Unit) : UsageUiState
 
-    data class Loaded(val usage: FydePlanUsage) : PlanUsageUiState
+    data class Loaded(val usage: FydeUsage) : UsageUiState
 }
 
 /**
- * How close one figure is to its plan's limit, deciding its meter's color:
+ * How close one figure is to its limit, deciding its meter's color:
  * `primary` while there's room, `warning` from [NEAR_LIMIT_RATIO] and at the
- * limit, `error` past it — which only happens after a move to a smaller plan
- * (see [FydePlanUsage]).
+ * limit, `error` past it — which only happens after an admin lowered the
+ * limit (see [FydeUsage]).
  */
 internal enum class UsageLevel { NORMAL, NEAR, FULL, OVER }
 
@@ -73,26 +68,19 @@ internal fun usageFraction(used: Long, limit: Long): Float =
     if (limit <= 0) 1f else (used.toDouble() / limit).coerceIn(0.0, 1.0).toFloat()
 
 /**
- * M6, Offre et usage: the plan's name on a card of its own, then one meter
- * per limit on another. No "see plans" button: there's no plans page, nor
- * any way to change plan from the app.
+ * M6, Usage: one meter per limit, on a card. The limits are the user's own,
+ * set by admins outside the app: nothing here changes them.
  */
 @Composable
-internal fun PlanUsageSection(state: PlanUsageUiState) {
+internal fun UsageSection(state: UsageUiState) {
     when (state) {
-        PlanUsageUiState.Loading -> PlanUsageSkeleton()
-        is PlanUsageUiState.Failed -> {
+        UsageUiState.Loading -> UsageSkeleton()
+        is UsageUiState.Failed -> {
             AppErrorNote(state.message)
             AppRetryButton(onClick = state.onRetry)
         }
-        is PlanUsageUiState.Loaded -> {
+        is UsageUiState.Loaded -> {
             val usage = state.usage
-            AppGroupCard {
-                Text(text = stringResource(Res.string.plan_your_plan), style = AppTypography.caption, color = AppColors.textMuted)
-                Spacer(Modifier.height(AppSpacing.space1))
-                Text(text = planName(usage.planId), style = AppTypography.title, color = AppColors.text)
-            }
-            Spacer(Modifier.height(AppSpacing.space4))
             AppGroupCard {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.space6)) {
                     UsageMeter(
@@ -117,24 +105,9 @@ internal fun PlanUsageSection(state: PlanUsageUiState) {
     }
 }
 
-/** The server's plan ids are identifiers, not display text: known ones get translated names. */
+/** Shaped like the loaded page (three meters), so it doesn't jump on load. */
 @Composable
-internal fun planName(planId: String): String = when (planId) {
-    "free" -> stringResource(Res.string.plan_name_free)
-    "basic" -> stringResource(Res.string.plan_name_basic)
-    "admin" -> stringResource(Res.string.plan_name_admin)
-    else -> planId.replaceFirstChar { it.uppercase() }
-}
-
-/** Shaped like the loaded page (the plan card, three meters), so it doesn't jump on load. */
-@Composable
-private fun PlanUsageSkeleton() {
-    AppGroupCard {
-        AppSkeleton(Modifier.width(80.dp).height(14.dp))
-        Spacer(Modifier.height(AppSpacing.space2))
-        AppSkeleton(Modifier.width(120.dp).height(22.dp))
-    }
-    Spacer(Modifier.height(AppSpacing.space4))
+private fun UsageSkeleton() {
     AppGroupCard {
         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.space6)) {
             repeat(3) {

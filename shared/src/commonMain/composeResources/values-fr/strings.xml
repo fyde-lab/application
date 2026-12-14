@@ -38,18 +38,17 @@
     <!-- Session limit screen -->
     <string name="session_limit_title">Trop d’appareils connectés</string>
     <plurals name="session_limit_explanation_computer">
-        <item quantity="one">Votre offre permet %1$d appareil à la fois. Déconnectez-le pour ouvrir votre coffre sur cet ordinateur.</item>
-        <item quantity="other">Votre offre permet %1$d appareils à la fois. Choisissez celui à déconnecter pour ouvrir votre coffre sur cet ordinateur.</item>
+        <item quantity="one">Vous pouvez utiliser %1$d appareil à la fois. Déconnectez-le pour ouvrir votre coffre sur cet ordinateur.</item>
+        <item quantity="other">Vous pouvez utiliser %1$d appareils à la fois. Choisissez celui à déconnecter pour ouvrir votre coffre sur cet ordinateur.</item>
     </plurals>
     <plurals name="session_limit_explanation_device">
-        <item quantity="one">Votre offre permet %1$d appareil à la fois. Déconnectez-le pour ouvrir votre coffre ici.</item>
-        <item quantity="other">Votre offre permet %1$d appareils à la fois. Choisissez celui à déconnecter pour ouvrir votre coffre ici.</item>
+        <item quantity="one">Vous pouvez utiliser %1$d appareil à la fois. Déconnectez-le pour ouvrir votre coffre ici.</item>
+        <item quantity="other">Vous pouvez utiliser %1$d appareils à la fois. Choisissez celui à déconnecter pour ouvrir votre coffre ici.</item>
     </plurals>
     <string name="session_limit_connected_since">Connecté depuis le %1$s</string>
     <string name="session_limit_reconnect_note">Il pourra se reconnecter plus tard avec votre mot de passe. Vos documents ne bougent pas.</string>
     <string name="session_limit_disconnect">Déconnecter %1$s</string>
     <string name="session_limit_pick">Choisissez un appareil</string>
-    <string name="session_limit_see_plans">Voir les offres</string>
     <string name="session_limit_failed">Échec de la déconnexion de l’appareil</string>
 
     <!-- Opening screen (O9, DO9): the account's history arriving on a device just signed into -->
@@ -105,20 +104,19 @@
         <item quantity="other">Connecter %1$d sources</item>
     </plurals>
     <string name="sources_connect_none">Choisissez une source</string>
-    <string name="plan_quota_short">Offre %1$s</string>
-    <string name="plan_quota_short_full">Limite atteinte</string>
-    <plurals name="plan_quota_wide">
-        <item quantity="one">Votre offre %1$s inclut %2$d source</item>
-        <item quantity="other">Votre offre %1$s inclut %2$d sources</item>
+    <string name="quota_short">Vos sources</string>
+    <string name="quota_short_full">Limite atteinte</string>
+    <plurals name="quota_wide">
+        <item quantity="one">Vous pouvez connecter %1$d source</item>
+        <item quantity="other">Vous pouvez connecter jusqu’à %1$d sources</item>
     </plurals>
-    <string name="plan_quota_wide_full">Limite de l’offre %1$s atteinte</string>
-    <string name="plan_quota_description">%1$d sources choisies sur %2$d</string>
+    <string name="quota_wide_full">Limite de sources atteinte</string>
+    <string name="quota_description">%1$d sources choisies sur %2$d</string>
     <plurals name="sources_limit_compact">
-        <item quantity="one">Votre offre %1$s inclut %2$d source. Décochez-la pour en choisir une autre.</item>
-        <item quantity="other">Votre offre %1$s inclut %2$d sources. Décochez-en une pour en choisir une autre.</item>
+        <item quantity="one">Vous pouvez connecter %1$d source. Décochez-la pour en choisir une autre.</item>
+        <item quantity="other">Vous pouvez connecter jusqu’à %1$d sources. Décochez-en une pour en choisir une autre.</item>
     </plurals>
-    <string name="sources_limit_compact_more">Plus de sources : Moi › Offre et usage, une fois votre coffre créé.</string>
-    <string name="sources_limit_wide">Décochez une source pour en choisir une autre. Vous pourrez passer à une offre supérieure plus tard, depuis Moi › Offre et usage.</string>
+    <string name="sources_limit_wide">Décochez une source pour en choisir une autre.</string>
 
     <!-- Connecter une source (S3 dans l’accueil, DO7b) -->
     <string name="connect_source_position">Source %1$d sur %2$d</string>
@@ -172,9 +170,9 @@
     <string name="sources_tab_add">Ajouter une source</string>
     <string name="sources_tab_needs_you">Ont besoin de vous</string>
     <string name="sources_tab_connected">Connectées</string>
-    <string name="sources_tab_plan">%1$d sources sur %2$d avec l’offre %3$s</string>
-    <string name="sources_tab_plan_full">%1$d sources sur %2$d : votre offre %3$s est complète.</string>
-    <string name="sources_tab_see_plan">Voir mon offre</string>
+    <string name="sources_tab_quota">%1$d sources sur %2$d</string>
+    <string name="sources_tab_quota_full">%1$d sources sur %2$d : vous avez atteint votre limite.</string>
+    <string name="sources_tab_see_usage">Voir mon utilisation</string>
     <string name="sources_tab_empty_title">Aucune source</string>
     <string name="sources_tab_empty_description">Connectez un fournisseur, une banque ou une administration : Fyde récupère ses documents pour vous.</string>
     <string name="sources_tab_pick_hint">Choisissez une source pour voir son détail.</string>
@@ -194,7 +192,7 @@
     <string name="catalogue_own">Vos scripts</string>
     <string name="catalogue_add">Ajouter</string>
     <string name="catalogue_added">Déjà ajoutée</string>
-    <string name="catalogue_limit">Votre offre %1$s est complète : retirez une source pour en ajouter une autre.</string>
+    <string name="catalogue_limit">Vous avez atteint votre limite de sources : retirez une source pour en ajouter une autre.</string>
     <string name="source_fetching_title">Récupération en cours</string>
     <string name="source_fetching_background">Continuer en arrière-plan</string>
     <string name="source_fetching_stop">Arrêter la récupération</string>
@@ -371,7 +369,7 @@
         <item quantity="one">Importer %1$d fichier</item>
         <item quantity="other">Importer %1$d fichiers</item>
     </plurals>
-    <string name="folder_import_over_plan">Ces fichiers font environ %1$s et votre offre n’a plus que %2$s. Fyde arrêtera de les ajouter une fois pleine.</string>
+    <string name="folder_import_over_quota">Ces fichiers font environ %1$s et il ne vous reste que %2$s. Fyde arrêtera de les ajouter une fois votre stockage plein.</string>
     <string name="folder_import_pick_parent">Où garder ses dossiers</string>
     <string name="folder_import_pick_one">Choisir le dossier</string>
     <string name="folder_import_pick_confirm">Choisir</string>
@@ -567,7 +565,7 @@
     <string name="settings_seal_title">Coffre scellé</string>
     <string name="settings_seal_subtitle">Seuls vos appareils ont la clé</string>
     <string name="settings_security">Sécurité</string>
-    <string name="settings_plan">Offre et usage</string>
+    <string name="settings_usage">Utilisation</string>
     <string name="settings_appearance">Apparence et langue</string>
     <string name="settings_log_out_device">Se déconnecter de cet appareil</string>
     <string name="settings_log_out_computer">Se déconnecter de cet ordinateur</string>
@@ -592,15 +590,14 @@
     <string name="server_view_never_credentials">Vos identifiants de sources (EDF, Ameli…)</string>
     <string name="server_view_never_password">Votre mot de passe Fyde</string>
     <string name="server_view_sees_title">Voit</string>
-    <string name="server_view_sees_account">Votre identifiant et votre offre</string>
+    <string name="server_view_sees_account">Votre identifiant et vos limites</string>
     <string name="server_view_sees_size">La taille de vos données chiffrées</string>
     <string name="server_view_sees_times">L’heure des envois et des synchronisations</string>
     <string name="server_view_sees_devices">Le nom de vos appareils connectés</string>
-    <string name="devices_count_of_plan">%1$s sur %2$s avec l’offre %3$s.</string>
+    <string name="devices_count_of_limit">%1$s appareils connectés sur %2$s.</string>
     <string name="devices_intro">Chaque appareil garde une copie chiffrée de votre coffre.</string>
     <string name="devices_this_device_since">Cet appareil · connecté depuis le %1$s</string>
     <string name="devices_lost_note">Un appareil perdu ? Déconnectez-le : il sera déconnecté et devra saisir votre mot de passe pour revenir.</string>
-    <string name="plan_your_plan">Votre offre</string>
     <string name="usage_fraction">%1$s / %2$s</string>
     <string name="appearance_text_size_note">La taille du texte suit le réglage de votre appareil.</string>
     <string name="language_section_title">Langue</string>
@@ -611,16 +608,13 @@
     <string name="appearance_system">Système</string>
     <string name="appearance_light">Clair</string>
     <string name="appearance_dark">Sombre</string>
-    <string name="plan_name_free">Gratuit</string>
-    <string name="plan_name_basic">Essentiel</string>
-    <string name="plan_name_admin">Administrateur</string>
     <string name="usage_storage_label">Stockage</string>
     <string name="usage_devices_label">Appareils connectés</string>
     <string name="usage_scripts_label">Scripts actifs</string>
     <string name="usage_of_limit">%1$s sur %2$s</string>
     <string name="usage_at_limit">Limite atteinte</string>
-    <string name="usage_over_limit">Au-delà de la limite de votre forfait</string>
-    <string name="usage_load_failed">Impossible de charger votre forfait : %1$s</string>
+    <string name="usage_over_limit">Au-delà de votre limite</string>
+    <string name="usage_load_failed">Impossible de charger votre utilisation : %1$s</string>
     <string name="sessions_section_title">Appareils</string>
     <string name="sessions_disconnect">Déconnecter</string>
     <string name="sessions_disconnect_confirm_title">Déconnecter « %1$s » ?</string>
@@ -979,7 +973,7 @@
     <string name="mcp_disable_failed">Impossible de désactiver le serveur : %1$s</string>
     <string name="mcp_load_failed">Impossible de lire l’état du serveur : %1$s</string>
 
-    <!-- Réglages › Supprimer mon profil (proposition 003) : l’utilisateur est supprimé, jamais son compte ni son offre -->
+    <!-- Réglages › Supprimer mon profil (proposition 003) -->
     <string name="settings_delete_user">Supprimer mon profil</string>
     <string name="delete_user_intro">Votre profil et votre coffre sont effacés définitivement, sur le serveur et sur chaque appareil. Personne ne peut les récupérer, même avec votre kit de récupération.</string>
     <string name="delete_user_erased_title">Ce qui sera effacé</string>
@@ -1013,8 +1007,6 @@
     <string name="delete_user_username">Votre nom d’utilisateur</string>
     <string name="delete_user_username_caption">Vous ne pourrez plus vous connecter avec, et il pourra ensuite être repris</string>
     <string name="delete_user_kept_title">Ce qui n’est pas effacé</string>
-    <string name="delete_user_kept_account">Votre compte et son offre %1$s, gérés en dehors de l’application</string>
-    <string name="delete_user_kept_account_no_plan">Votre compte et son offre, gérés en dehors de l’application</string>
     <string name="delete_user_kept_saved">Ce que vous avez enregistré hors de Fyde : documents téléchargés, fichiers de sources, un kit imprimé</string>
     <string name="delete_user_kept_reports">Les rapports d’exécution de vos sources, qui n’ont jamais été liés à vous</string>
     <string name="delete_user_kept_offline">Un appareil hors ligne garde sa copie jusqu’à sa prochaine connexion, puis l’efface</string>

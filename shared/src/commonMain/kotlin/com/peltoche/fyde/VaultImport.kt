@@ -74,7 +74,7 @@ import com.peltoche.fyde.resources.folder_import_more_folders
 import com.peltoche.fyde.resources.folder_import_none
 import com.peltoche.fyde.resources.folder_import_one
 import com.peltoche.fyde.resources.folder_import_one_detail
-import com.peltoche.fyde.resources.folder_import_over_plan
+import com.peltoche.fyde.resources.folder_import_over_quota
 import com.peltoche.fyde.resources.folder_import_pdfs
 import com.peltoche.fyde.resources.folder_import_pick_confirm
 import com.peltoche.fyde.resources.folder_import_pick_one
@@ -261,7 +261,7 @@ internal fun FolderImportSheet(vault: Vault) {
             }
             if (summary != null && summary.exceeds(review.roomBytes)) {
                 AppNote(
-                    message = stringResource(Res.string.folder_import_over_plan, localizedSize(summary.totalBytes), localizedSize(review.roomBytes ?: 0)),
+                    message = stringResource(Res.string.folder_import_over_quota, localizedSize(summary.totalBytes), localizedSize(review.roomBytes ?: 0)),
                     kind = AppNoteKind.Warning,
                     icon = { tint -> AlertTriangleGlyph(tint = tint) },
                 )

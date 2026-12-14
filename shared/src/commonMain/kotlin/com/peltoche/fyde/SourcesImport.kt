@@ -4,7 +4,7 @@ package com.peltoche.fyde
  * Importing a sources file (proposal 001), as `App.kt` holds it: the file
  * picked, then each step of [SourcesImportScreen]. The SDK opens the file and
  * says what each account is ([FydeSdk.openSourcesFile]); the rules here only
- * decide what the review ticks and dims, under the plan's limit.
+ * decide what the review ticks and dims, under the user's source quota.
  */
 data class SourcesImportFile(val path: String, val name: String)
 
@@ -66,9 +66,9 @@ internal val FydeImportAccount.isImportable: Boolean
     get() = status == FydeImportAccountStatus.READY || status == FydeImportAccountStatus.MISSING_PARAMETERS
 
 /**
- * How many plan slots [ticked] take on top of the plan's: one per source
- * among them not already enabled on the account ([enabledScriptIds]), since
- * the plan counts sources, not accounts.
+ * How many quota slots [ticked] take on top of those already used: one per
+ * source among them not already enabled ([enabledScriptIds]), since the
+ * quota counts sources, not accounts.
  */
 internal fun importSlotsTaken(accounts: List<FydeImportAccount>, ticked: Set<Int>, enabledScriptIds: Set<String>): Int =
     ticked.mapNotNull { accounts.getOrNull(it)?.scriptId }.filter { it !in enabledScriptIds }.toSet().size
@@ -93,7 +93,7 @@ internal fun canTickImport(
     return quota.allowsAnother(importSlotsTaken(accounts, ticked, enabledScriptIds))
 }
 
-/** The review's first ticks: every importable account, in the file's order, while the plan has room. */
+/** The review's first ticks: every importable account, in the file's order, while the quota has room. */
 internal fun initialImportTicks(
     accounts: List<FydeImportAccount>,
     quota: SourceQuota?,

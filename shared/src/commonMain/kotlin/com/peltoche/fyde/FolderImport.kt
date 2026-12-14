@@ -27,7 +27,7 @@ enum class FolderImportPick { Parent, OneFolder }
  * container. [folder] is `null` while its files are listed. [destination] is
  * the open folder Import was started from (`null` from the home or À
  * classer): where Keep its folders starts and Let Fyde file them stays
- * within. [roomBytes] is what the plan has left, `null` when unknown or
+ * within. [roomBytes] is what storage the user has left, `null` when unknown or
  * unlimited. [picking] opens the folder picker in its place.
  */
 data class FolderImportReview(
@@ -84,7 +84,7 @@ data class FolderImportSummary(
     val shownTree: List<FolderImportNode> get() = tree.filter { it.depth < TREE_DEPTH }
     val hiddenTreeCount: Int get() = tree.count { it.depth >= TREE_DEPTH }
 
-    /** Whether the files are larger than what the plan has left. */
+    /** Whether the files are larger than what storage the user has left. */
     fun exceeds(roomBytes: Long?): Boolean = roomBytes != null && totalBytes > roomBytes
 
     companion object {

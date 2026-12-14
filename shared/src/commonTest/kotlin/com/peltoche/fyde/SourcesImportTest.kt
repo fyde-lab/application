@@ -25,10 +25,10 @@ class SourcesImportTest {
 
     private fun folder(vararg path: String, existing: Int = 0) = FydeImportFolder(path.toList(), housing, existing)
 
-    private val freePlan = SourceQuota(planId = "free", active = 0, max = 2)
+    private val twoSources = SourceQuota(active = 0, max = 2)
 
     @Test
-    fun initialTicksFillThePlanInTheFilesOrderCountingSourcesNotAccounts() {
+    fun initialTicksFillTheQuotaInTheFilesOrderCountingSourcesNotAccounts() {
         val accounts = listOf(
             account("ameli"),
             account("ameli"),
@@ -37,7 +37,7 @@ class SourcesImportTest {
             account("impots"),
         )
 
-        assertEquals(setOf(0, 1, 2), initialImportTicks(accounts, freePlan))
+        assertEquals(setOf(0, 1, 2), initialImportTicks(accounts, twoSources))
     }
 
     @Test
@@ -57,15 +57,15 @@ class SourcesImportTest {
         val accounts = listOf(account("ameli"), account("edf"), account("free"), account("ameli"))
         val ticked = setOf(0, 1)
 
-        assertFalse(canTickImport(accounts, ticked, 2, freePlan))
-        assertTrue(canTickImport(accounts, ticked, 3, freePlan))
-        assertTrue(canTickImport(accounts, ticked, 0, freePlan), "a ticked account can always be unticked")
+        assertFalse(canTickImport(accounts, ticked, 2, twoSources))
+        assertTrue(canTickImport(accounts, ticked, 3, twoSources))
+        assertTrue(canTickImport(accounts, ticked, 0, twoSources), "a ticked account can always be unticked")
     }
 
     @Test
     fun aSourceAlreadyEnabledTakesNoSlot() {
         val accounts = listOf(account("ameli"), account("edf"))
-        val quota = SourceQuota(planId = "free", active = 1, max = 2)
+        val quota = SourceQuota(active = 1, max = 2)
 
         assertEquals(setOf(0, 1), initialImportTicks(accounts, quota, enabledScriptIds = setOf("ameli")))
         assertEquals(1, importSlotsTaken(accounts, setOf(0, 1), enabledScriptIds = setOf("ameli")))

@@ -117,7 +117,7 @@ spells out exactly what that means:
       </ul>
       <strong>The server does see</strong>
       <ul>
-        <li>your username and your plan</li>
+        <li>your username and your limits</li>
         <li>how much encrypted data you store</li>
         <li>when you upload and sync</li>
         <li>the names of your signed-in devices</li>

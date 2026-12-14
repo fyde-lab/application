@@ -38,18 +38,17 @@
     <!-- Session limit screen -->
     <string name="session_limit_title">Too many connected devices</string>
     <plurals name="session_limit_explanation_computer">
-        <item quantity="one">Your plan allows %1$d device at a time. Disconnect it to open your vault on this computer.</item>
-        <item quantity="other">Your plan allows %1$d devices at a time. Choose the one to disconnect to open your vault on this computer.</item>
+        <item quantity="one">You can use %1$d device at a time. Disconnect it to open your vault on this computer.</item>
+        <item quantity="other">You can use %1$d devices at a time. Choose the one to disconnect to open your vault on this computer.</item>
     </plurals>
     <plurals name="session_limit_explanation_device">
-        <item quantity="one">Your plan allows %1$d device at a time. Disconnect it to open your vault here.</item>
-        <item quantity="other">Your plan allows %1$d devices at a time. Choose the one to disconnect to open your vault here.</item>
+        <item quantity="one">You can use %1$d device at a time. Disconnect it to open your vault here.</item>
+        <item quantity="other">You can use %1$d devices at a time. Choose the one to disconnect to open your vault here.</item>
     </plurals>
     <string name="session_limit_connected_since">Connected since %1$s</string>
     <string name="session_limit_reconnect_note">It can sign back in later with your password. Your documents stay where they are.</string>
     <string name="session_limit_disconnect">Disconnect %1$s</string>
     <string name="session_limit_pick">Choose a device</string>
-    <string name="session_limit_see_plans">See plans</string>
     <string name="session_limit_failed">Failed to disconnect the device</string>
 
     <!-- Opening screen (O9, DO9): the account's history arriving on a device just signed into -->
@@ -105,20 +104,19 @@
         <item quantity="other">Connect %1$d sources</item>
     </plurals>
     <string name="sources_connect_none">Pick a source</string>
-    <string name="plan_quota_short">%1$s plan</string>
-    <string name="plan_quota_short_full">Limit reached</string>
-    <plurals name="plan_quota_wide">
-        <item quantity="one">Your %1$s plan includes %2$d source</item>
-        <item quantity="other">Your %1$s plan includes %2$d sources</item>
+    <string name="quota_short">Your sources</string>
+    <string name="quota_short_full">Limit reached</string>
+    <plurals name="quota_wide">
+        <item quantity="one">You can connect %1$d source</item>
+        <item quantity="other">You can connect up to %1$d sources</item>
     </plurals>
-    <string name="plan_quota_wide_full">%1$s plan limit reached</string>
-    <string name="plan_quota_description">%1$d sources chosen of %2$d</string>
+    <string name="quota_wide_full">Source limit reached</string>
+    <string name="quota_description">%1$d sources chosen of %2$d</string>
     <plurals name="sources_limit_compact">
-        <item quantity="one">Your %1$s plan includes %2$d source. Untick it to choose another.</item>
-        <item quantity="other">Your %1$s plan includes %2$d sources. Untick one to choose another.</item>
+        <item quantity="one">You can connect %1$d source. Untick it to choose another.</item>
+        <item quantity="other">You can connect up to %1$d sources. Untick one to choose another.</item>
     </plurals>
-    <string name="sources_limit_compact_more">More sources: Me › Plan and usage, once your vault is created.</string>
-    <string name="sources_limit_wide">Untick a source to choose another. You can move to a bigger plan later, from Me › Plan and usage.</string>
+    <string name="sources_limit_wide">Untick a source to choose another.</string>
 
     <!-- Connect a source (S3 in onboarding, DO7b) -->
     <string name="connect_source_position">Source %1$d of %2$d</string>
@@ -172,9 +170,9 @@
     <string name="sources_tab_add">Add a source</string>
     <string name="sources_tab_needs_you">Need you</string>
     <string name="sources_tab_connected">Connected</string>
-    <string name="sources_tab_plan">%1$d of %2$d sources on the %3$s plan</string>
-    <string name="sources_tab_plan_full">%1$d of %2$d sources: your %3$s plan is full.</string>
-    <string name="sources_tab_see_plan">See my plan</string>
+    <string name="sources_tab_quota">%1$d of %2$d sources</string>
+    <string name="sources_tab_quota_full">%1$d of %2$d sources: you’ve reached your limit.</string>
+    <string name="sources_tab_see_usage">See my usage</string>
     <string name="sources_tab_empty_title">No source yet</string>
     <string name="sources_tab_empty_description">Connect a supplier, bank or administration and Fyde fetches its documents for you.</string>
     <string name="sources_tab_pick_hint">Pick a source to see its details.</string>
@@ -194,7 +192,7 @@
     <string name="catalogue_own">Your scripts</string>
     <string name="catalogue_add">Add</string>
     <string name="catalogue_added">Already added</string>
-    <string name="catalogue_limit">Your %1$s plan is full: remove a source to add another.</string>
+    <string name="catalogue_limit">You’ve reached your source limit: remove a source to add another.</string>
     <string name="source_fetching_title">Fetching in progress</string>
     <string name="source_fetching_background">Continue in background</string>
     <string name="source_fetching_stop">Stop fetching</string>
@@ -371,7 +369,7 @@
         <item quantity="one">Import %1$d file</item>
         <item quantity="other">Import %1$d files</item>
     </plurals>
-    <string name="folder_import_over_plan">These files are about %1$s and your plan has %2$s left. Fyde will stop adding them once it’s full.</string>
+    <string name="folder_import_over_quota">These files are about %1$s and you have %2$s left. Fyde will stop adding them once your storage is full.</string>
     <string name="folder_import_pick_parent">Where to keep its folders</string>
     <string name="folder_import_pick_one">Choose the folder</string>
     <string name="folder_import_pick_confirm">Choose</string>
@@ -573,7 +571,7 @@
     <string name="settings_seal_title">Vault sealed</string>
     <string name="settings_seal_subtitle">Only your devices hold the key</string>
     <string name="settings_security">Security</string>
-    <string name="settings_plan">Plan and usage</string>
+    <string name="settings_usage">Usage</string>
     <string name="settings_appearance">Appearance and language</string>
     <string name="settings_log_out_device">Log out of this device</string>
     <string name="settings_log_out_computer">Log out of this computer</string>
@@ -598,15 +596,14 @@
     <string name="server_view_never_credentials">Your source credentials (EDF, Ameli…)</string>
     <string name="server_view_never_password">Your Fyde password</string>
     <string name="server_view_sees_title">Sees</string>
-    <string name="server_view_sees_account">Your username and your plan</string>
+    <string name="server_view_sees_account">Your username and your limits</string>
     <string name="server_view_sees_size">The size of your encrypted data</string>
     <string name="server_view_sees_times">When you upload and sync</string>
     <string name="server_view_sees_devices">The names of your connected devices</string>
-    <string name="devices_count_of_plan">%1$s of %2$s with the %3$s plan.</string>
+    <string name="devices_count_of_limit">%1$s of %2$s devices connected.</string>
     <string name="devices_intro">Each device keeps an encrypted copy of your vault.</string>
     <string name="devices_this_device_since">This device · connected since %1$s</string>
     <string name="devices_lost_note">Lost a device? Disconnect it: it’s signed out and needs your password to come back.</string>
-    <string name="plan_your_plan">Your plan</string>
     <string name="usage_fraction">%1$s / %2$s</string>
     <string name="appearance_text_size_note">Text size follows your device’s setting.</string>
     <string name="language_section_title">Language</string>
@@ -617,16 +614,13 @@
     <string name="appearance_system">System</string>
     <string name="appearance_light">Light</string>
     <string name="appearance_dark">Dark</string>
-    <string name="plan_name_free">Free</string>
-    <string name="plan_name_basic">Basic</string>
-    <string name="plan_name_admin">Administrator</string>
     <string name="usage_storage_label">Storage</string>
     <string name="usage_devices_label">Connected devices</string>
     <string name="usage_scripts_label">Active scripts</string>
     <string name="usage_of_limit">%1$s of %2$s</string>
     <string name="usage_at_limit">Limit reached</string>
-    <string name="usage_over_limit">Over your plan’s limit</string>
-    <string name="usage_load_failed">Couldn’t load your plan: %1$s</string>
+    <string name="usage_over_limit">Over your limit</string>
+    <string name="usage_load_failed">Couldn’t load your usage: %1$s</string>
     <string name="sessions_section_title">Devices</string>
     <string name="sessions_disconnect">Disconnect</string>
     <string name="sessions_disconnect_confirm_title">Disconnect “%1$s”?</string>
@@ -985,7 +979,7 @@
     <string name="mcp_disable_failed">Couldn’t turn the server off: %1$s</string>
     <string name="mcp_load_failed">Couldn’t read the server’s state: %1$s</string>
 
-    <!-- Settings › Delete my profile (proposal 003): the user is deleted, never its account or plan -->
+    <!-- Settings › Delete my profile (proposal 003) -->
     <string name="settings_delete_user">Delete my profile</string>
     <string name="delete_user_intro">Your profile and your vault are erased for good, on the server and on every device. No one can bring them back, not even with your recovery kit.</string>
     <string name="delete_user_erased_title">What will be erased</string>
@@ -1019,8 +1013,6 @@
     <string name="delete_user_username">Your username</string>
     <string name="delete_user_username_caption">You can’t sign in with it anymore, and anyone can then take it</string>
     <string name="delete_user_kept_title">What isn’t erased</string>
-    <string name="delete_user_kept_account">Your account and its %1$s plan, which are managed outside the app</string>
-    <string name="delete_user_kept_account_no_plan">Your account and its plan, which are managed outside the app</string>
     <string name="delete_user_kept_saved">What you saved out of Fyde: downloaded documents, sources files, a printed kit</string>
     <string name="delete_user_kept_reports">Your sources’ run reports, which were never linked to you</string>
     <string name="delete_user_kept_offline">A device that’s offline keeps its copy until it next connects, then erases it</string>

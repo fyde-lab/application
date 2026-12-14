@@ -8,8 +8,7 @@ import kotlin.test.assertTrue
 
 class SourceQuotaTest {
 
-    private fun usage(maxScripts: Int, enabledScripts: Int) = FydePlanUsage(
-        planId = "free",
+    private fun usage(maxScripts: Int, enabledScripts: Int) = FydeUsage(
         maxScripts = maxScripts,
         maxSessions = 2,
         maxSize = 0,
@@ -30,12 +29,12 @@ class SourceQuotaTest {
         val quota = sourceQuotaOf(usage(maxScripts = 5, enabledScripts = 0))!!
         assertTrue(quota.allowsAnother(selected = 4))
         assertFalse(quota.allowsAnother(selected = 5))
-        // A plan moved below what's already active is full from the start.
+        // A limit lowered below what's already active is full from the start.
         assertFalse(sourceQuotaOf(usage(maxScripts = 2, enabledScripts = 3))!!.allowsAnother(selected = 0))
     }
 
     @Test
-    fun aPlanWithoutALimitHasNoQuota() {
+    fun noLimitMeansNoQuota() {
         assertNull(sourceQuotaOf(usage(maxScripts = 0, enabledScripts = 4)))
     }
 }

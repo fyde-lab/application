@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import com.peltoche.fyde.components.action.AppBackButton
 import com.peltoche.fyde.components.action.AppButton
-import com.peltoche.fyde.components.action.AppTextButton
 import com.peltoche.fyde.components.content.AppDivider
 import com.peltoche.fyde.components.feedback.AppNote
 import com.peltoche.fyde.components.feedback.AppNoteKind
@@ -53,7 +52,6 @@ import com.peltoche.fyde.resources.session_limit_explanation_computer
 import com.peltoche.fyde.resources.session_limit_explanation_device
 import com.peltoche.fyde.resources.session_limit_pick
 import com.peltoche.fyde.resources.session_limit_reconnect_note
-import com.peltoche.fyde.resources.session_limit_see_plans
 import com.peltoche.fyde.resources.session_limit_title
 import com.peltoche.fyde.theme.AppColors
 import com.peltoche.fyde.theme.AppDimensions
@@ -66,8 +64,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Trop d'appareils: shown instead of signing in when the account already has
- * as many open sessions as its plan allows ([maxSessions]). Lists them
+ * Trop d'appareils: shown instead of signing in when the user already has
+ * as many open sessions as their quota allows ([maxSessions]). Lists them
  * ([sessions], oldest first) as a radio group so the user picks one to
  * disconnect in favor of this device, with a note that it can sign back in
  * later. Pure presentation, like [LoginScreen] — [App] reruns the login with
@@ -80,9 +78,6 @@ import org.jetbrains.compose.resources.stringResource
  * brand panel beside the list centred in an [AppDimensions.authFormColumn]
  * column, back at the pane's top left and the actions side by side. The
  * selection lives here, above both, so resizing across Compact keeps it.
- *
- * "See plans" only shows given [onSeePlans]: nothing in the app presents the
- * plans before signing in yet.
  */
 @Composable
 fun SessionLimitScreen(
@@ -91,7 +86,6 @@ fun SessionLimitScreen(
     onReplace: (sessionId: String) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    onSeePlans: (() -> Unit)? = null,
     errorMessage: String? = null,
     isSubmitting: Boolean = false,
 ) {
@@ -109,9 +103,9 @@ fun SessionLimitScreen(
     )
 
     when (LocalAppWindowSizeClass.current) {
-        AppWindowSizeClass.Compact -> CompactSessionLimit(state, onCancel, onSeePlans, modifier)
+        AppWindowSizeClass.Compact -> CompactSessionLimit(state, onCancel, modifier)
         AppWindowSizeClass.Medium, AppWindowSizeClass.Expanded -> SignInSplitLayout(modifier) { paneModifier ->
-            WideSessionLimitPane(state, onCancel, onSeePlans, paneModifier)
+            WideSessionLimitPane(state, onCancel, paneModifier)
         }
     }
 }
@@ -141,7 +135,6 @@ private class SessionLimitState(
 private fun CompactSessionLimit(
     state: SessionLimitState,
     onCancel: () -> Unit,
-    onSeePlans: (() -> Unit)?,
     modifier: Modifier,
 ) {
     Box(
@@ -169,23 +162,13 @@ private fun CompactSessionLimit(
                 SessionLimitContent(state)
                 Spacer(Modifier.height(AppSpacing.space6))
             }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.space2),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            DisconnectButton(
+                state,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = AppSpacing.space6)
                     .padding(top = AppSpacing.space4, bottom = AppSpacing.space5),
-            ) {
-                DisconnectButton(state, modifier = Modifier.fillMaxWidth())
-                if (onSeePlans != null) {
-                    AppTextButton(
-                        text = stringResource(Res.string.session_limit_see_plans),
-                        onClick = onSeePlans,
-                        enabled = !state.isSubmitting,
-                    )
-                }
-            }
+            )
         }
     }
 }
@@ -193,13 +176,12 @@ private fun CompactSessionLimit(
 /**
  * DO5's pane: back at the top left, hidden while the vault opens (as on
  * DO2b), around the list centred in an [AppDimensions.authFormColumn]
- * column, with "See plans" beside the disconnect button.
+ * column, the disconnect button under it.
  */
 @Composable
 private fun WideSessionLimitPane(
     state: SessionLimitState,
     onCancel: () -> Unit,
-    onSeePlans: (() -> Unit)?,
     modifier: Modifier,
 ) {
     Box(modifier = modifier.background(AppColors.background).safeContentPadding()) {
@@ -216,26 +198,11 @@ private fun WideSessionLimitPane(
             ) {
                 SessionLimitContent(state)
                 Spacer(Modifier.height(AppSpacing.space6))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.space3),
-                    verticalAlignment = Alignment.CenterVertically,
+                DisconnectButton(
+                    state,
+                    loadingText = stringResource(Res.string.login_submitting),
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    if (onSeePlans != null) {
-                        AppTextButton(
-                            text = stringResource(Res.string.session_limit_see_plans),
-                            onClick = onSeePlans,
-                            enabled = !state.isSubmitting,
-                        )
-                    }
-                    // The rest of the row, not the mockup's fixed 2:1 split:
-                    // its label carries a device name of any length.
-                    DisconnectButton(
-                        state,
-                        loadingText = stringResource(Res.string.login_submitting),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                )
             }
         }
         if (!state.isSubmitting) {
@@ -249,7 +216,7 @@ private fun WideSessionLimitPane(
     }
 }
 
-/** The title, the plan's limit, the sessions to pick from and the notes under them — the same at every size. */
+/** The title, the user's limit, the sessions to pick from and the notes under them — the same at every size. */
 @Composable
 private fun SessionLimitContent(state: SessionLimitState) {
     Text(

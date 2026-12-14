@@ -226,8 +226,8 @@ actual object FydeSdk {
         client.isServerReachable()
     }
 
-    actual suspend fun getUsage(): Result<FydePlanUsage> = withClient("getUsage") { client ->
-        client.getUsage().toFydePlanUsage()
+    actual suspend fun getUsage(): Result<FydeUsage> = withClient("getUsage") { client ->
+        client.getUsage().toFydeUsage()
     }
 
     actual suspend fun listSessions(): Result<List<FydeOpenSession>> = withClient("listSessions") { client ->
@@ -638,8 +638,7 @@ private fun FfiLoginOutcome.toFydeLoginOutcome(): FydeLoginOutcome = when (this)
     )
 }
 
-private fun FfiUsage.toFydePlanUsage() = FydePlanUsage(
-    planId = planId,
+private fun FfiUsage.toFydeUsage() = FydeUsage(
     maxScripts = maxScripts.toInt(),
     maxSessions = maxSessions.toInt(),
     maxSize = maxSize.toLong(),
