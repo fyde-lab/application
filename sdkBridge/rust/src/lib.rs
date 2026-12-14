@@ -1938,18 +1938,19 @@ impl FydeClient {
         .await
     }
 
-    /// Deletes the signed-in account for good once `password` checks out
-    /// with the server, then wipes this device like `logout`. Fails with
-    /// `InvalidCredentials` for a wrong password and
-    /// `AccountDeletionRefused` for an administrator account, deleting
-    /// nothing. Mirrors [`fyde_sdk::UsersService::delete_account`].
-    pub async fn delete_account(&self, password: String) -> Result<(), FfiError> {
-        self.localized(self.inner.users().delete_account(&password))
+    /// Deletes the signed-in user for good (its vault, sources, sessions
+    /// and recovery key; never its account or plan, which admins manage)
+    /// once `password` checks out with the server, then wipes this device
+    /// like `logout`. Fails with `InvalidCredentials` for a wrong password
+    /// and `UserDeletionRefused` for an administrator, deleting nothing.
+    /// Mirrors [`fyde_sdk::UsersService::delete_user`].
+    pub async fn delete_user(&self, password: String) -> Result<(), FfiError> {
+        self.localized(self.inner.users().delete_user(&password))
             .await
     }
 
-    /// Whether the account signed in on this device is an administrator,
-    /// whom `delete_account` refuses: the role cached at its last
+    /// Whether the user signed in on this device is an administrator,
+    /// whom `delete_user` refuses: the role cached at its last
     /// `create_user`/`login`, `false` when none is. Local. Mirrors
     /// [`fyde_sdk::UsersService::role`].
     pub async fn is_admin(&self) -> Result<bool, FfiError> {

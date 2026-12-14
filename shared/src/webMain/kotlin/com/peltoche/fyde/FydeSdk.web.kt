@@ -52,7 +52,7 @@ actual object FydeSdk {
 
     actual suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> = unsupported()
 
-    actual suspend fun deleteAccount(password: String): Result<Unit> = unsupported()
+    actual suspend fun deleteUser(password: String): Result<Unit> = unsupported()
 
     actual suspend fun isAdmin(): Result<Boolean> = unsupported()
 

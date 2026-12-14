@@ -6,6 +6,15 @@ username"); Your folders' caption reads "Their names and what you filed in them"
 load; the welcome note says "this device" rather than "this phone" on phones and tablets alike;
 an administrator is told from the role the SDK cached at login, and also when the server refuses.
 
+> **Later change (user deletion):** a user may now only delete **its own user**, never its account:
+> accounts and their plans are managed outside the app and the SDK, by admins, and the server keeps
+> them. The SDK's `delete_account`/`AccountDeletionRefused` (`account_deletion.v1`) became
+> `delete_user`/`UserDeletionRefused` (`user_deletion.v1`, same code 3008), and the app followed:
+> the page is now **Delete my profile** (`settings-deleteuser`, `DeleteUserPage.kt`), its Your
+> account row became Your username, and the account with its plan moved to the top of What isn't
+> erased. The screens below, and the names in this proposal, are as first designed;
+> `../../current/` shows the page as built.
+
 ## Why
 
 There's no way to leave Fyde. Logging out (`../../current/screens/settings-menu-compact.png`'s

@@ -252,7 +252,7 @@ internal object ScreenshotFixtures {
     val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         shot("welcome") { WelcomeScreen(serverName = "doc.halium.fr", onCreateVault = {}, onOpenVault = {}) },
         shot("welcome-deleted") {
-            WelcomeScreen(serverName = "doc.halium.fr", onCreateVault = {}, onOpenVault = {}, accountDeleted = true)
+            WelcomeScreen(serverName = "doc.halium.fr", onCreateVault = {}, onOpenVault = {}, userDeleted = true)
         },
         shot("login") { LoginScreen(onLogIn = { _, _ -> }, onNavigateToRegister = {}, onBack = {}) },
         shot("login-error") {
@@ -437,21 +437,21 @@ internal object ScreenshotFixtures {
                 ),
             )
         },
-        // Delete my account (proposal 003): under way, refused, and for an administrator.
-        shot("settings-deleteaccount-deleting") {
-            settings(SettingsSection.DeleteAccount, deleteAccount = deleteAccountFigures.copy(isDeleting = true))
+        // Delete my profile (proposal 003): under way, refused, and for an administrator.
+        shot("settings-deleteuser-deleting") {
+            settings(SettingsSection.DeleteUser, deleteUser = deleteUserFigures.copy(isDeleting = true))
         },
-        shot("settings-deleteaccount-wrongpassword") {
-            settings(SettingsSection.DeleteAccount, deleteAccount = deleteAccountFigures.copy(wrongPasswordAttempt = 1))
+        shot("settings-deleteuser-wrongpassword") {
+            settings(SettingsSection.DeleteUser, deleteUser = deleteUserFigures.copy(wrongPasswordAttempt = 1))
         },
-        shot("settings-deleteaccount-failed") {
+        shot("settings-deleteuser-failed") {
             settings(
-                SettingsSection.DeleteAccount,
-                deleteAccount = deleteAccountFigures.copy(error = "Nothing was erased. The server can't be reached: check your connection."),
+                SettingsSection.DeleteUser,
+                deleteUser = deleteUserFigures.copy(error = "Nothing was erased. The server can't be reached: check your connection."),
             )
         },
-        shot("settings-deleteaccount-admin") {
-            settings(SettingsSection.DeleteAccount, deleteAccount = deleteAccountFigures.copy(isAdmin = true))
+        shot("settings-deleteuser-admin") {
+            settings(SettingsSection.DeleteUser, deleteUser = deleteUserFigures.copy(isAdmin = true))
         },
     ) + SettingsSection.entries.map { section -> shot("settings-${section.name.lowercase()}") { settings(section) } } +
         listOf(
@@ -667,7 +667,7 @@ internal object ScreenshotFixtures {
         recoveryKit: RecoveryKitUiState = RecoveryKitUiState.Idle,
         exportSources: ExportSourcesUiState = ExportSourcesUiState.Loaded(exportAccounts, folders),
         mcpServer: McpServerUiState = McpServerUiState.Loaded(null),
-        deleteAccount: DeleteAccountUiState = deleteAccountFigures,
+        deleteUser: DeleteUserUiState = deleteUserFigures,
     ) {
         SettingsScreen(
             openSection = section,
@@ -682,13 +682,13 @@ internal object ScreenshotFixtures {
             exportSourcesState = exportSources,
             mcpServer = mcpServer,
             mcpDefaultPort = 40052,
-            deleteAccount = deleteAccount,
+            deleteUser = deleteUser,
         )
     }
 
-    // Delete my account's own figures: the vault's documents, its top-level folders and its accounts.
-    private val deleteAccountFigures by lazy {
-        DeleteAccountUiState(
+    // Delete my profile's own figures: the vault's documents, its top-level folders and its accounts.
+    private val deleteUserFigures by lazy {
+        DeleteUserUiState(
             documentCount = 42,
             folderNames = folders.all.filter { it.parentId == null }.map { it.name }.sorted(),
             accountCount = exportAccounts.size,

@@ -28,9 +28,9 @@ import org.jetbrains.compose.resources.getString
  * refuses as such (`UnsupportedDocumentExtension`, `DocumentTooLarge`), which
  * retrying doesn't change. For [FydeSdk.enableMcpServer], [isPortUnavailable]
  * tells `McpServerPortUnavailable` apart: another app holds the port, so
- * another one is worth offering. For [FydeSdk.deleteAccount],
+ * another one is worth offering. For [FydeSdk.deleteUser],
  * [isInvalidCredentials] tells `InvalidCredentials` apart (a wrong password)
- * and [isAccountDeletionRefused] `AccountDeletionRefused` (an administrator):
+ * and [isUserDeletionRefused] `UserDeletionRefused` (an administrator):
  * both deleted nothing.
  */
 class FydeSdkException(
@@ -42,7 +42,7 @@ class FydeSdkException(
     val isFileRefused: Boolean = false,
     val isPortUnavailable: Boolean = false,
     val isInvalidCredentials: Boolean = false,
-    val isAccountDeletionRefused: Boolean = false,
+    val isUserDeletionRefused: Boolean = false,
 ) : Exception(userMessage, cause)
 
 /**

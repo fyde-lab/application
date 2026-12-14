@@ -974,19 +974,21 @@ expect object FydeSdk {
     suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit>
 
     /**
-     * Deletes the signed-in account for good once the server has checked
+     * Deletes the signed-in user for good once the server has checked
      * [password] (an OPAQUE exchange: it never leaves this device), then
      * wipes this device exactly as [logout] does. The server marks the
-     * account at once and erases it in the background; its other devices
-     * are refused at their next call. Fails, deleting nothing, with
+     * user at once and erases it (vault, sources, sessions, recovery key)
+     * in the background; its other devices are refused at their next call.
+     * Never the account it belongs to, nor that account's plan: accounts
+     * are managed outside the app, by administrators. Fails, deleting nothing, with
      * [FydeSdkException.isInvalidCredentials] for a wrong password and
-     * [FydeSdkException.isAccountDeletionRefused] for an administrator.
-     * Mirrors [`crate::UsersService::delete_account`].
+     * [FydeSdkException.isUserDeletionRefused] for an administrator.
+     * Mirrors [`crate::UsersService::delete_user`].
      */
-    suspend fun deleteAccount(password: String): Result<Unit>
+    suspend fun deleteUser(password: String): Result<Unit>
 
     /**
-     * Whether the signed-in account is an administrator, whom [deleteAccount]
+     * Whether the signed-in user is an administrator, whom [deleteUser]
      * refuses: the role cached at its last login. Local. Mirrors
      * [`crate::UsersService::role`].
      */

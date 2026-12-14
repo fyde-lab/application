@@ -125,7 +125,7 @@ private inline fun <T> sdkCall(operation: String, block: () -> T): Result<T> = t
             isFileRefused = e is FfiException.UnsupportedDocumentExtension || e is FfiException.DocumentTooLarge,
             isPortUnavailable = e is FfiException.McpServerPortUnavailable,
             isInvalidCredentials = e is FfiException.InvalidCredentials,
-            isAccountDeletionRefused = e is FfiException.AccountDeletionRefused,
+            isUserDeletionRefused = e is FfiException.UserDeletionRefused,
         ),
     )
 } catch (e: Throwable) {
@@ -245,8 +245,8 @@ actual object FydeSdk {
     actual suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> =
         withClient("changePassword") { client -> client.changePassword(currentPassword, newPassword) }
 
-    actual suspend fun deleteAccount(password: String): Result<Unit> =
-        withClient("deleteAccount") { client -> client.deleteAccount(password) }
+    actual suspend fun deleteUser(password: String): Result<Unit> =
+        withClient("deleteUser") { client -> client.deleteUser(password) }
 
     actual suspend fun isAdmin(): Result<Boolean> = withClient("isAdmin") { client -> client.isAdmin() }
 
