@@ -56,7 +56,6 @@ import com.peltoche.fyde.components.content.FolderFillTile
 import com.peltoche.fyde.components.feedback.AppErrorNote
 import com.peltoche.fyde.components.feedback.AppNote
 import com.peltoche.fyde.components.feedback.AppNoteKind
-import com.peltoche.fyde.components.feedback.AppQuota
 import com.peltoche.fyde.components.feedback.SourceStatus
 import com.peltoche.fyde.components.feedback.SourceStatusKind
 import com.peltoche.fyde.components.form.AppCheckbox
@@ -109,9 +108,6 @@ import com.peltoche.fyde.resources.import_unlock_password_help
 import com.peltoche.fyde.resources.import_unlock_submit
 import com.peltoche.fyde.resources.import_unlock_submitting
 import com.peltoche.fyde.resources.import_unlock_title
-import com.peltoche.fyde.resources.quota_description
-import com.peltoche.fyde.resources.quota_wide
-import com.peltoche.fyde.resources.quota_wide_full
 import com.peltoche.fyde.resources.retry
 import com.peltoche.fyde.resources.select_all
 import com.peltoche.fyde.resources.source_folder_automatic
@@ -127,7 +123,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The sources step's other way through (proposal 001's
- * `onboarding-sources`): a row outlined in `primary` above the quota counter,
+ * `onboarding-sources`): a row outlined in `primary` above the search,
  * opening the platform's file picker; [onPicked] gets the file chosen.
  */
 @Composable
@@ -161,15 +157,13 @@ internal fun importFileAt(path: String): SourcesImportFile =
  * [VaultCreationSplitLayout] beside a centred column (440dp to unlock, 600dp
  * after), the brand panel listing the imported accounts.
  *
- * [scripts] gives each source's icon (by script id), [quota] and
- * [enabledScriptIds] the quota's limit, [fetchStatus] each imported
- * account's run.
+ * [scripts] gives each source's icon (by script id), [fetchStatus] each
+ * imported account's run.
  */
 @Composable
 fun SourcesImportScreen(
     step: SourcesImportStep,
     scripts: Map<String, FydeScript>,
-    quota: SourceQuota?,
     fetchStatus: (installationId: String) -> SourceFetchStatus,
     onOpen: (password: String) -> Unit,
     onChangeFile: (SourcesImportFile) -> Unit,
@@ -181,7 +175,6 @@ fun SourcesImportScreen(
     onLater: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    enabledScriptIds: Set<String> = emptySet(),
 ) {
     val wide = LocalAppWindowSizeClass.current != AppWindowSizeClass.Compact
     val back = when (step) {
@@ -212,7 +205,7 @@ fun SourcesImportScreen(
             }
         }
         is SourcesImportStep.Review -> {
-            content = { ReviewContent(step, scripts, quota, enabledScriptIds, onToggle, onTickAll) }
+            content = { ReviewContent(step, scripts, onToggle, onTickAll) }
             actions = {
                 val submit: @Composable (Modifier) -> Unit = { buttonModifier ->
                     AppButton(
@@ -411,13 +404,11 @@ private fun UnlockContent(
     )
 }
 
-/** `onboarding-import-review`: the quota counter, a row per account, the folders to create. */
+/** `onboarding-import-review`: a row per account, the folders to create. */
 @Composable
 private fun ReviewContent(
     step: SourcesImportStep.Review,
     scripts: Map<String, FydeScript>,
-    quota: SourceQuota?,
-    enabledScriptIds: Set<String>,
     onToggle: (Int) -> Unit,
     onTickAll: (Boolean) -> Unit,
 ) {
@@ -426,20 +417,6 @@ private fun ReviewContent(
         stringResource(Res.string.import_review_title),
         pluralStringResource(Res.plurals.import_review_intro, accounts.size, accounts.size, step.file.name),
     )
-    quota?.let {
-        Spacer(Modifier.height(AppSpacing.space5))
-        val used = it.used(importSlotsTaken(accounts, step.ticked, enabledScriptIds))
-        AppQuota(
-            label = if (used >= it.max) {
-                stringResource(Res.string.quota_wide_full)
-            } else {
-                pluralStringResource(Res.plurals.quota_wide, it.max, it.max)
-            },
-            used = used,
-            max = it.max,
-            description = stringResource(Res.string.quota_description, used, it.max),
-        )
-    }
     step.error?.let {
         Spacer(Modifier.height(AppSpacing.space5))
         AppErrorNote(it)
@@ -461,7 +438,7 @@ private fun ReviewContent(
         accounts.forEachIndexed { index, account ->
             if (index > 0) AppDivider()
             val checked = index in step.ticked
-            val enabled = !step.isImporting && canTickImport(accounts, step.ticked, index, quota, enabledScriptIds)
+            val enabled = !step.isImporting && canTickImport(accounts, index)
             ImportAccountRow(
                 account = account,
                 name = account.displayName(accounts.sharesSource(account)),

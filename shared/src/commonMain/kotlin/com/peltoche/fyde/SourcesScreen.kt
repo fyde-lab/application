@@ -1,6 +1,5 @@
 package com.peltoche.fyde
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +35,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,27 +49,18 @@ import com.peltoche.fyde.components.action.AppTextButton
 import com.peltoche.fyde.components.content.AppDivider
 import com.peltoche.fyde.components.feedback.AppNote
 import com.peltoche.fyde.components.feedback.AppNoteKind
-import com.peltoche.fyde.components.feedback.AppQuota
 import com.peltoche.fyde.components.form.AppCheckbox
 import com.peltoche.fyde.components.form.AppSearchField
 import com.peltoche.fyde.icons.AlertGlyph
-import com.peltoche.fyde.icons.InfoGlyph
 import com.peltoche.fyde.icons.SearchGlyph
 import com.peltoche.fyde.layout.AppWindowSizeClass
 import com.peltoche.fyde.layout.CenteredScrollColumn
 import com.peltoche.fyde.layout.LocalAppWindowSizeClass
 import com.peltoche.fyde.resources.Res
-import com.peltoche.fyde.resources.quota_description
-import com.peltoche.fyde.resources.quota_short
-import com.peltoche.fyde.resources.quota_short_full
-import com.peltoche.fyde.resources.quota_wide
-import com.peltoche.fyde.resources.quota_wide_full
 import com.peltoche.fyde.resources.retry
 import com.peltoche.fyde.resources.sources_connect
 import com.peltoche.fyde.resources.sources_connect_none
 import com.peltoche.fyde.resources.sources_empty
-import com.peltoche.fyde.resources.sources_limit_compact
-import com.peltoche.fyde.resources.sources_limit_wide
 import com.peltoche.fyde.resources.sources_load_failed
 import com.peltoche.fyde.resources.sources_no_match
 import com.peltoche.fyde.resources.sources_search_clear
@@ -88,60 +77,32 @@ import com.peltoche.fyde.theme.AppTypography
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The user's source quota, as [SourcesScreen]'s counter reads it: the
- * [active] sources already enabled, out of [max]. `App.kt` builds it from
- * [FydeSdk.getUsage] ([sourceQuotaOf]).
- */
-data class SourceQuota(val active: Int, val max: Int) {
-    /** Sources used once [selected] more are added to the [active] ones. */
-    fun used(selected: Int): Int = active + selected
-
-    /** Whether one more source fits beside [selected] ticked ones. */
-    fun allowsAnother(selected: Int): Boolean = used(selected) < max
-}
-
-/**
- * The user's source quota, or `null` when there's no limit (`maxScripts` ≤ 0),
- * which hides the counter.
- */
-fun sourceQuotaOf(usage: FydeUsage): SourceQuota? =
-    if (usage.maxScripts <= 0) null else SourceQuota(usage.enabledScripts, usage.maxScripts)
-
 /** What [SourcesScreen] shows while `App.kt` lists the public scrapers. */
 sealed interface SourcesUiState {
     data object Loading : SourcesUiState
 
-    /**
-     * The scrapers on offer and the user's [quota] — `null` when there's
-     * no limit or [FydeSdk.getUsage] failed, which hides the counter (the
-     * server's own refusal then shows when the source is connected).
-     */
-    data class Loaded(val sources: List<FydeScript>, val quota: SourceQuota?) : SourcesUiState
+    /** The scrapers on offer. */
+    data class Loaded(val sources: List<FydeScript>) : SourcesUiState
 
     class Failed(val message: String, val onRetry: () -> Unit) : SourcesUiState
 }
 
 /**
  * Choisir ses sources, the vault-creation step after the account: the
- * public scrapers to tick, within the user's source quota, before each is
+ * public scrapers to tick, before each is
  * connected in turn. Pure presentation: `App.kt` lists the scrapers, holds
  * [selected] (in ticking order, the order they'll be connected in) and
  * [query], and moves on through [onConnect] or [onSkip].
  *
  * At Compact it's O7 (`design/proposals/000-original-design/assets/screens/O7-sources.png`): the step dots
- * and "Passer" on top, the quota counter, the search, the sources as rows of
+ * and "Passer" on top, the search, the sources as rows of
  * one card, the connect button pinned at the bottom. Once the title scrolls
- * away the bar names the step and the counter stays pinned under it (O7b).
+ * away the bar names the step (O7b).
  * At Medium and Expanded it's DO7
  * (`design/proposals/000-original-design/assets/screens/DO7-choisir-ses-sources.png`):
  * [VaultCreationSplitLayout] at its sources step beside the same content in
  * a 600dp column, the sources as two columns of cards scrolling in a
  * fixed-height box, so the connect button stays close under them.
- *
- * At the quota's limit (O7b, DO7h) the counter turns `warning`, unticked
- * sources dim and stop taking a tick, ticked ones stay editable so
- * unticking frees a slot at once, and a note says how to swap.
  *
  * Not drawn from the mockups: their back button (the account behind it is
  * already created) and their category chips (`fyde-sdk`'s scripts carry
@@ -180,18 +141,9 @@ private class SourcesContent(
     val onQueryChange: (String) -> Unit,
     /** Importing a sources file instead (proposal 001); `null` leaves the row out. */
     val onImportFile: ((SourcesImportFile) -> Unit)?,
-) {
-    val quota: SourceQuota? = (state as? SourcesUiState.Loaded)?.quota
-
-    /** Whether the selection fills the quota (O7b, DO7h). */
-    val atLimit: Boolean = quota != null && !quota.allowsAnother(selected.size)
-
-    /** Whether [script] can be ticked or unticked now: ticked ones always, unticked ones while the quota has room. */
-    fun canToggle(script: FydeScript): Boolean = script.id in selected || !atLimit
-}
+)
 
 /** O7 and O7b. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CompactSources(
     content: SourcesContent,
@@ -233,33 +185,6 @@ private fun CompactSources(
                             onPicked = onImportFile,
                             modifier = Modifier.padding(horizontal = AppSpacing.space6).padding(bottom = AppSpacing.space4),
                         )
-                    }
-                }
-                val quota = content.quota
-                if (quota != null) {
-                    stickyHeader(key = "quota") {
-                        // Opaque, so the rows scroll under it rather than through it.
-                        Box(
-                            modifier = Modifier
-                                .background(AppColors.background)
-                                .padding(horizontal = AppSpacing.space6, vertical = AppSpacing.space2),
-                        ) {
-                            SourcesQuota(quota, content.selected.size, wide = false)
-                        }
-                    }
-                    if (content.atLimit) {
-                        item(key = "limit") {
-                            Text(
-                                text = pluralStringResource(
-                                    Res.plurals.sources_limit_compact,
-                                    quota.max,
-                                    quota.max,
-                                ),
-                                style = AppTypography.body,
-                                color = AppColors.textMuted,
-                                modifier = Modifier.padding(horizontal = AppSpacing.space6, vertical = AppSpacing.space2),
-                            )
-                        }
                     }
                 }
                 item(key = "search") {
@@ -341,7 +266,6 @@ private fun LazyListScope.compactSourceList(content: SourcesContent) {
                         SourceRow(
                             script = script,
                             checked = script.id in content.selected,
-                            enabled = content.canToggle(script),
                             onToggle = { content.onToggle(script) },
                         )
                     }
@@ -376,21 +300,9 @@ private fun WideSourcesPane(
                     ImportSourcesFileRow(onPicked = onImportFile)
                     Spacer(Modifier.height(AppSpacing.space5))
                 }
-                content.quota?.let { quota ->
-                    SourcesQuota(quota, content.selected.size, wide = true)
-                    Spacer(Modifier.height(AppSpacing.space4))
-                }
                 SourcesSearch(content)
                 Spacer(Modifier.height(AppSpacing.space5))
                 WideSourceGrid(content)
-                if (content.atLimit) {
-                    Spacer(Modifier.height(AppSpacing.space5))
-                    AppNote(
-                        message = stringResource(Res.string.sources_limit_wide),
-                        kind = AppNoteKind.Warning,
-                        icon = { tint -> InfoGlyph(modifier = Modifier.size(AppIconSize.md), tint = tint) },
-                    )
-                }
                 Spacer(Modifier.height(AppSpacing.space6))
                 ConnectButton(content, onConnect)
             }
@@ -434,7 +346,6 @@ private fun WideSourceGrid(content: SourcesContent) {
                         SourceRow(
                             script = script,
                             checked = checked,
-                            enabled = content.canToggle(script),
                             onToggle = { content.onToggle(script) },
                             modifier = Modifier
                                 .clip(SourceCardShape)
@@ -477,28 +388,6 @@ private fun SourcesHeading() {
     )
 }
 
-/**
- * The quota counter: "Vos sources" / "Limite atteinte" on phones, "Vous
- * pouvez connecter jusqu'à 5 sources" / "Limite de sources atteinte" when
- * [wide].
- */
-@Composable
-private fun SourcesQuota(quota: SourceQuota, selected: Int, wide: Boolean) {
-    val used = quota.used(selected)
-    val label = when {
-        used >= quota.max && wide -> stringResource(Res.string.quota_wide_full)
-        used >= quota.max -> stringResource(Res.string.quota_short_full)
-        wide -> pluralStringResource(Res.plurals.quota_wide, quota.max, quota.max)
-        else -> stringResource(Res.string.quota_short)
-    }
-    AppQuota(
-        label = label,
-        used = used,
-        max = quota.max,
-        description = stringResource(Res.string.quota_description, used, quota.max),
-    )
-}
-
 @Composable
 private fun SourcesSearch(content: SourcesContent) {
     AppSearchField(
@@ -514,22 +403,19 @@ private fun SourcesSearch(content: SourcesContent) {
 
 /**
  * One source: its icon, name and what it fetches, and its checkbox. The
- * whole row toggles it and reads out as one checkbox; when it can't take a
- * tick (the quota is full) it dims to 45% and stays disabled.
+ * whole row toggles it and reads out as one checkbox.
  */
 @Composable
 private fun SourceRow(
     script: FydeScript,
     checked: Boolean,
-    enabled: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
-            .alpha(if (enabled) 1f else DISABLED_SOURCE_ALPHA)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
             // Inside the toggle, so its hover and press cover the whole card.
             .padding(horizontal = AppSpacing.space5, vertical = AppSpacing.space4),
     ) {
@@ -558,15 +444,11 @@ private fun SourceRow(
             AppCheckbox(
                 checked = checked,
                 onCheckedChange = { onToggle() },
-                enabled = enabled,
                 modifier = Modifier.clearAndSetSemantics {},
             )
         }
     }
 }
-
-/** How much an unticked source fades once the quota is full (the design system's 45%). */
-private const val DISABLED_SOURCE_ALPHA = 0.45f
 
 @Composable
 private fun SourcesLoading() {

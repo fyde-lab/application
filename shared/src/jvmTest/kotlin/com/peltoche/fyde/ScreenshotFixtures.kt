@@ -97,10 +97,8 @@ internal object ScreenshotFixtures {
         FydeOpenSession("s2", "Pixel 9", T0 - 10 * DAY),
     )
     private val usage = FydeUsage(
-        maxScripts = 3,
         maxSessions = 3,
         maxSize = 1_073_741_824,
-        enabledScripts = 2,
         openSessions = 2,
         totalSize = 314_572_800,
     )
@@ -239,7 +237,6 @@ internal object ScreenshotFixtures {
             FydeInstallation("ameli-pierre", ameli.id, "Pierre", emptyMap(), folderId = "health"),
             FydeInstallation("ameli-marie", ameli.id, "Marie", emptyMap()),
         ),
-        quota = SourceQuota(2, 3),
         folders = folders,
     )
     private val statuses = mapOf(
@@ -267,7 +264,7 @@ internal object ScreenshotFixtures {
         shot("register-error") { RegisterScreen(onRegister = { _, _ -> }, onNavigateToLogin = {}, onBack = {}, errorMessage = "This username is already taken.") },
         shot("onboarding-sources") {
             SourcesScreen(
-                state = SourcesUiState.Loaded(scripts, SourceQuota(0, 3)),
+                state = SourcesUiState.Loaded(scripts),
                 selected = setOf(edf.id),
                 onToggle = {},
                 query = "",
@@ -282,7 +279,7 @@ internal object ScreenshotFixtures {
             sourcesImport(SourcesImportStep.Unlock(importFile, error = "This password doesn’t open this file. Check it, or ask whoever exported it.", failures = 1))
         },
         shot("onboarding-import-review") {
-            sourcesImport(SourcesImportStep.Review(importFile, importAccounts, initialImportTicks(importAccounts, SourceQuota(0, 3))))
+            sourcesImport(SourcesImportStep.Review(importFile, importAccounts, initialImportTicks(importAccounts)))
         },
         shot("onboarding-import-done") { sourcesImport(SourcesImportStep.Done(importedRows, createdFolders = 5)) },
         shot("onboarding-import-fetching") { sourcesImport(SourcesImportStep.Fetching(importedRows)) },
@@ -565,7 +562,6 @@ internal object ScreenshotFixtures {
             onRun = {},
             onStop = {},
             onRemove = {},
-            onOpenUsage = {},
             navigation = navigation,
         )
     }
@@ -606,7 +602,7 @@ internal object ScreenshotFixtures {
     private val healthLook = FydeFolderAppearance(FydeFolderColor.ROSE, FydeFolderIcon.HEART)
     private val housingLook = FydeFolderAppearance(FydeFolderColor.SAND, FydeFolderIcon.HOME)
 
-    // A file exported from another vault: past the three-source quota, Impôts dims; Pajemploi is gone.
+    // A file exported from another vault: Pajemploi is gone.
     private val importAccounts = listOf(
         importAccount(ameli, "Marie", "marie.durand@example.com", FydeImportFolder(listOf("Health", "Marie"), healthLook, 0)),
         importAccount(ameli, "Pierre", "pierre.durand@example.com", FydeImportFolder(listOf("Health", "Pierre"), healthLook, 0)),
@@ -636,7 +632,6 @@ internal object ScreenshotFixtures {
         SourcesImportScreen(
             step = step,
             scripts = scripts.associateBy { it.id },
-            quota = SourceQuota(0, 3),
             fetchStatus = { id ->
                 when (id) {
                     "imported-0" -> SourceFetchStatus.Running(FydeScraperStep.DOWNLOADING_DOCUMENTS, FydeScraperProgress.Update(3, 10), 10)

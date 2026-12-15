@@ -25,19 +25,11 @@ class SourcesImportTest {
 
     private fun folder(vararg path: String, existing: Int = 0) = FydeImportFolder(path.toList(), housing, existing)
 
-    private val twoSources = SourceQuota(active = 0, max = 2)
-
     @Test
-    fun initialTicksFillTheQuotaInTheFilesOrderCountingSourcesNotAccounts() {
-        val accounts = listOf(
-            account("ameli"),
-            account("ameli"),
-            account("edf"),
-            account("free"),
-            account("impots"),
-        )
+    fun initialTicksAreEveryImportableAccount() {
+        val accounts = listOf(account("ameli"), account("ameli"), account("edf"), account("free"))
 
-        assertEquals(setOf(0, 1, 2), initialImportTicks(accounts, twoSources))
+        assertEquals(setOf(0, 1, 2, 3), initialImportTicks(accounts))
     }
 
     @Test
@@ -48,27 +40,9 @@ class SourcesImportTest {
             account("free", FydeImportAccountStatus.MISSING_PARAMETERS),
         )
 
-        assertEquals(setOf(2), initialImportTicks(accounts, quota = null))
-        assertFalse(canTickImport(accounts, emptySet(), 0, quota = null))
-    }
-
-    @Test
-    fun atTheLimitOnlyAnotherAccountOfATickedSourceCanBeTicked() {
-        val accounts = listOf(account("ameli"), account("edf"), account("free"), account("ameli"))
-        val ticked = setOf(0, 1)
-
-        assertFalse(canTickImport(accounts, ticked, 2, twoSources))
-        assertTrue(canTickImport(accounts, ticked, 3, twoSources))
-        assertTrue(canTickImport(accounts, ticked, 0, twoSources), "a ticked account can always be unticked")
-    }
-
-    @Test
-    fun aSourceAlreadyEnabledTakesNoSlot() {
-        val accounts = listOf(account("ameli"), account("edf"))
-        val quota = SourceQuota(active = 1, max = 2)
-
-        assertEquals(setOf(0, 1), initialImportTicks(accounts, quota, enabledScriptIds = setOf("ameli")))
-        assertEquals(1, importSlotsTaken(accounts, setOf(0, 1), enabledScriptIds = setOf("ameli")))
+        assertEquals(setOf(2), initialImportTicks(accounts))
+        assertFalse(canTickImport(accounts, 0))
+        assertTrue(canTickImport(accounts, 2))
     }
 
     @Test

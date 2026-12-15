@@ -4,7 +4,7 @@ package com.peltoche.fyde
  * Importing a sources file (proposal 001), as `App.kt` holds it: the file
  * picked, then each step of [SourcesImportScreen]. The SDK opens the file and
  * says what each account is ([FydeSdk.openSourcesFile]); the rules here only
- * decide what the review ticks and dims, under the user's source quota.
+ * decide what the review ticks and dims.
  */
 data class SourcesImportFile(val path: String, val name: String)
 
@@ -65,42 +65,13 @@ data class ImportedAccount(
 internal val FydeImportAccount.isImportable: Boolean
     get() = status == FydeImportAccountStatus.READY || status == FydeImportAccountStatus.MISSING_PARAMETERS
 
-/**
- * How many quota slots [ticked] take on top of those already used: one per
- * source among them not already enabled ([enabledScriptIds]), since the
- * quota counts sources, not accounts.
- */
-internal fun importSlotsTaken(accounts: List<FydeImportAccount>, ticked: Set<Int>, enabledScriptIds: Set<String>): Int =
-    ticked.mapNotNull { accounts.getOrNull(it)?.scriptId }.filter { it !in enabledScriptIds }.toSet().size
+/** Whether account [index] can be ticked: never one that can't be imported. */
+internal fun canTickImport(accounts: List<FydeImportAccount>, index: Int): Boolean =
+    accounts.getOrNull(index)?.isImportable == true
 
-/**
- * Whether account [index] can be ticked beside [ticked]: never one that
- * can't be imported; one whose source is already ticked or enabled always
- * (it takes no slot); another while [quota] has room for one more source.
- */
-internal fun canTickImport(
-    accounts: List<FydeImportAccount>,
-    ticked: Set<Int>,
-    index: Int,
-    quota: SourceQuota?,
-    enabledScriptIds: Set<String> = emptySet(),
-): Boolean {
-    val account = accounts.getOrNull(index) ?: return false
-    if (!account.isImportable) return false
-    if (index in ticked || quota == null) return true
-    val scriptId = account.scriptId
-    if (scriptId in enabledScriptIds || ticked.any { accounts.getOrNull(it)?.scriptId == scriptId }) return true
-    return quota.allowsAnother(importSlotsTaken(accounts, ticked, enabledScriptIds))
-}
-
-/** The review's first ticks: every importable account, in the file's order, while the quota has room. */
-internal fun initialImportTicks(
-    accounts: List<FydeImportAccount>,
-    quota: SourceQuota?,
-    enabledScriptIds: Set<String> = emptySet(),
-): Set<Int> = accounts.indices.fold(emptySet()) { ticked, index ->
-    if (canTickImport(accounts, ticked, index, quota, enabledScriptIds)) ticked + index else ticked
-}
+/** The review's first ticks: every importable account. */
+internal fun initialImportTicks(accounts: List<FydeImportAccount>): Set<Int> =
+    accounts.indices.filter { canTickImport(accounts, it) }.toSet()
 
 /**
  * The folders importing [ticked] creates, each as its path from the top

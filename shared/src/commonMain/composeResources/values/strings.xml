@@ -104,19 +104,6 @@
         <item quantity="other">Connect %1$d sources</item>
     </plurals>
     <string name="sources_connect_none">Pick a source</string>
-    <string name="quota_short">Your sources</string>
-    <string name="quota_short_full">Limit reached</string>
-    <plurals name="quota_wide">
-        <item quantity="one">You can connect %1$d source</item>
-        <item quantity="other">You can connect up to %1$d sources</item>
-    </plurals>
-    <string name="quota_wide_full">Source limit reached</string>
-    <string name="quota_description">%1$d sources chosen of %2$d</string>
-    <plurals name="sources_limit_compact">
-        <item quantity="one">You can connect %1$d source. Untick it to choose another.</item>
-        <item quantity="other">You can connect up to %1$d sources. Untick one to choose another.</item>
-    </plurals>
-    <string name="sources_limit_wide">Untick a source to choose another.</string>
 
     <!-- Connect a source (S3 in onboarding, DO7b) -->
     <string name="connect_source_position">Source %1$d of %2$d</string>
@@ -170,9 +157,6 @@
     <string name="sources_tab_add">Add a source</string>
     <string name="sources_tab_needs_you">Need you</string>
     <string name="sources_tab_connected">Connected</string>
-    <string name="sources_tab_quota">%1$d of %2$d sources</string>
-    <string name="sources_tab_quota_full">%1$d of %2$d sources: you’ve reached your limit.</string>
-    <string name="sources_tab_see_usage">See my usage</string>
     <string name="sources_tab_empty_title">No source yet</string>
     <string name="sources_tab_empty_description">Connect a supplier, bank or administration and Fyde fetches its documents for you.</string>
     <string name="sources_tab_pick_hint">Pick a source to see its details.</string>
@@ -192,7 +176,6 @@
     <string name="catalogue_own">Your scripts</string>
     <string name="catalogue_add">Add</string>
     <string name="catalogue_added">Already added</string>
-    <string name="catalogue_limit">You’ve reached your source limit: remove a source to add another.</string>
     <string name="source_fetching_title">Fetching in progress</string>
     <string name="source_fetching_background">Continue in background</string>
     <string name="source_fetching_stop">Stop fetching</string>
@@ -616,7 +599,6 @@
     <string name="appearance_dark">Dark</string>
     <string name="usage_storage_label">Storage</string>
     <string name="usage_devices_label">Connected devices</string>
-    <string name="usage_scripts_label">Active scripts</string>
     <string name="usage_of_limit">%1$s of %2$s</string>
     <string name="usage_at_limit">Limit reached</string>
     <string name="usage_over_limit">Over your limit</string>

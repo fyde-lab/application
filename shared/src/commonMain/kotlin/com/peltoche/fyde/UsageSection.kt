@@ -23,7 +23,6 @@ import com.peltoche.fyde.resources.usage_at_limit
 import com.peltoche.fyde.resources.usage_devices_label
 import com.peltoche.fyde.resources.usage_fraction
 import com.peltoche.fyde.resources.usage_over_limit
-import com.peltoche.fyde.resources.usage_scripts_label
 import com.peltoche.fyde.resources.usage_storage_label
 import com.peltoche.fyde.theme.AppColors
 import com.peltoche.fyde.theme.AppDimensions
@@ -94,23 +93,18 @@ internal fun UsageSection(state: UsageUiState) {
                         used = usage.openSessions.toLong(),
                         limit = usage.maxSessions.toLong(),
                     )
-                    UsageMeter(
-                        label = stringResource(Res.string.usage_scripts_label),
-                        used = usage.enabledScripts.toLong(),
-                        limit = usage.maxScripts.toLong(),
-                    )
                 }
             }
         }
     }
 }
 
-/** Shaped like the loaded page (three meters), so it doesn't jump on load. */
+/** Shaped like the loaded page (two meters), so it doesn't jump on load. */
 @Composable
 private fun UsageSkeleton() {
     AppGroupCard {
         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.space6)) {
-            repeat(3) {
+            repeat(2) {
                 Column {
                     AppSkeleton(Modifier.fillMaxWidth().height(16.dp))
                     Spacer(Modifier.height(AppSpacing.space3))

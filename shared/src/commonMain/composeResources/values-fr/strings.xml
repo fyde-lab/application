@@ -104,19 +104,6 @@
         <item quantity="other">Connecter %1$d sources</item>
     </plurals>
     <string name="sources_connect_none">Choisissez une source</string>
-    <string name="quota_short">Vos sources</string>
-    <string name="quota_short_full">Limite atteinte</string>
-    <plurals name="quota_wide">
-        <item quantity="one">Vous pouvez connecter %1$d source</item>
-        <item quantity="other">Vous pouvez connecter jusqu’à %1$d sources</item>
-    </plurals>
-    <string name="quota_wide_full">Limite de sources atteinte</string>
-    <string name="quota_description">%1$d sources choisies sur %2$d</string>
-    <plurals name="sources_limit_compact">
-        <item quantity="one">Vous pouvez connecter %1$d source. Décochez-la pour en choisir une autre.</item>
-        <item quantity="other">Vous pouvez connecter jusqu’à %1$d sources. Décochez-en une pour en choisir une autre.</item>
-    </plurals>
-    <string name="sources_limit_wide">Décochez une source pour en choisir une autre.</string>
 
     <!-- Connecter une source (S3 dans l’accueil, DO7b) -->
     <string name="connect_source_position">Source %1$d sur %2$d</string>
@@ -170,9 +157,6 @@
     <string name="sources_tab_add">Ajouter une source</string>
     <string name="sources_tab_needs_you">Ont besoin de vous</string>
     <string name="sources_tab_connected">Connectées</string>
-    <string name="sources_tab_quota">%1$d sources sur %2$d</string>
-    <string name="sources_tab_quota_full">%1$d sources sur %2$d : vous avez atteint votre limite.</string>
-    <string name="sources_tab_see_usage">Voir mon utilisation</string>
     <string name="sources_tab_empty_title">Aucune source</string>
     <string name="sources_tab_empty_description">Connectez un fournisseur, une banque ou une administration : Fyde récupère ses documents pour vous.</string>
     <string name="sources_tab_pick_hint">Choisissez une source pour voir son détail.</string>
@@ -192,7 +176,6 @@
     <string name="catalogue_own">Vos scripts</string>
     <string name="catalogue_add">Ajouter</string>
     <string name="catalogue_added">Déjà ajoutée</string>
-    <string name="catalogue_limit">Vous avez atteint votre limite de sources : retirez une source pour en ajouter une autre.</string>
     <string name="source_fetching_title">Récupération en cours</string>
     <string name="source_fetching_background">Continuer en arrière-plan</string>
     <string name="source_fetching_stop">Arrêter la récupération</string>
@@ -610,7 +593,6 @@
     <string name="appearance_dark">Sombre</string>
     <string name="usage_storage_label">Stockage</string>
     <string name="usage_devices_label">Appareils connectés</string>
-    <string name="usage_scripts_label">Scripts actifs</string>
     <string name="usage_of_limit">%1$s sur %2$s</string>
     <string name="usage_at_limit">Limite atteinte</string>
     <string name="usage_over_limit">Au-delà de votre limite</string>

@@ -356,7 +356,7 @@ All under `shared/src/commonMain/kotlin/com/peltoche/fyde/components/` unless no
 | `AppListSkeleton` | An `AppGroup` of skeleton rows (tile + two bars) | `rows`, `rowHeight`, `tileSize`, `tileShape`, line sizes | As `AppGroup` / `AppSkeleton` |
 | `AppProgressBar` | A 6dp bar with square ends | `progress` (determinate) or `null` (indeterminate); `color` (default `primary`) | `border` track, radius `xs`, `progressBarHeight` |
 | `AppSegmentedMeter` | N equal 4dp bars, the first `lit` coloured | `segments`, `lit`, `color` | `border` for unlit, radius `xs`, `space2` gaps |
-| `AppQuota` | One row: quota label, one 16×6dp segment per allowed source (3dp apart, up to 10), "n / max" | At the limit: `tintOf(warning)` fill without border, label SemiBold, segments and count in `warning` | `surface` + 1dp `border`, radius 16dp, `space5`×`space4`; label `body`, count `data` Medium |
+| `AppQuota` *(catalogue only)* | One row: quota label, one 16×6dp segment per allowed source (3dp apart, up to 10), "n / max" | At the limit: `tintOf(warning)` fill without border, label SemiBold, segments and count in `warning` | `surface` + 1dp `border`, radius 16dp, `space5`×`space4`; label `body`, count `data` Medium |
 | `AppSnackbarHost` | M3 snackbar | none | `surfaceElevated`, `text`, `primary` action, a muted close button on every snackbar, `AppShapes.dialog` (10dp) |
 | `ImportPanel` | The import panel (proposals 001, 002): an optional `source` line above the title (16dp `FolderGlyph`, "Housing folder", `caption` `textMuted`), title ("3 remaining · 5 of 8 processed", a polite live region), the counts "Added 3 · Duplicates 1 · Errors 1" (label and figure never split), an `AppProgressBar`, then the files needing a look in a `surface` group that scrolls past `importPanelListMaxHeight` (272dp, about four rows): a 20dp mark (spinner in progress, `AlertTriangleGlyph` for a duplicate, `AlertCircleGlyph` for a failure), name (one line, ellipsis), line, optional Retry (`RepeatGlyph`) and Dismiss (`CloseGlyph`) icon buttons. Header: an optional text action (Stop / Resume), Reduce (`MinimizeGlyph`), optional Close | `ImportPanelCount` tones `Success` / `Warning` / `Error` / `Neutral` (Left out, its figure in `text`); `ImportPanelRowKind` `InProgress` / `Duplicate` / `Failed` (its line in `error`) / `LeftOut` (`InfoGlyph` in `textMuted`); a row's `folder` ("Energy › ", `textMuted`, before its name), text `action` (Show / Hide) and `details` (listed under it in `caption`) | `surfaceElevated`, `AppShapes.dialog` (10dp), 6dp shadow, `space5` padding; title `bodyEmphasis`, counts `caption` `textMuted` with SemiBold figures in `success` / `warning` / `error`; rows `rowHeightCompact` min, `space4` gaps; the caller sizes it (`importPanelWidth`, 400dp) |
 | `ImportButton` | The import panel reduced: a 56dp (`importButton`) circle with `UploadGlyph` (24dp, `primary`), a 3dp ring filling at its progress, and a count disc on its top-left; one button for screen readers | `progress` (`null`: no ring), `isError` (the disc in `error` / `onError`, else `primary` / `onPrimary`) | `surfaceElevated`, 6dp shadow; ring `primary` on `border`; disc min 22dp, `micro` SemiBold, ringed 2dp in `background` |
@@ -485,13 +485,12 @@ runs and status (`SourceAccount`).
   with a plus) sits above the remove button on S5 / S5c / D4's panel. Both open S3b: "Another
   Ameli account", an info note "You already have: Marie, Pierre. This account gets its own
   credentials and its own fetching.", the fields, then **Account name** with its help line, and
-  "Connect this account". The quota counts sources, not accounts: "Another account" is never
-  disabled at the limit.
+  "Connect this account".
 - **Detail (S5c).** "Account name" is the first Settings row (Rename, reopening the credentials
   form); the source's other accounts are listed under "Other Ameli accounts", each opening its
   own page; the remove button reads "Remove this account".
 - **Removing.** One account among several: "Remove the Ameli account “Marie”?" (S7b). The last
-  one: "Remove Ameli?" (S7), which also disables the source and frees its quota slot. Both are
+  one: "Remove Ameli?" (S7). Both are
   destructive `AppDialog`s; a snackbar "<name> removed" follows.
 - The sidebar's Sources count is the number of accounts.
 - Files: `SourceAccounts.kt`, `SourcesTabScreen.kt`, `ConnectSourceScreen.kt`
@@ -546,29 +545,16 @@ destination, no deadline and no notification.
 - Files: `ScriptParameters.kt` (`ScraperQuestionDialog`), `ScraperRuns.kt`, `App.kt`.
 - Fixtures: none render the dialog.
 
-### Quota
+### Usage
 
-The user's own source limit (`getUsage`'s `maxScripts`, set by admins outside the app; hidden
-when there's no limit or the call fails) shows in three places:
+The user's own limits (`getUsage`, set by admins outside the app) show only in Settings (M6,
+see [Devices](#devices) for M5): meters for Storage and Connected devices, each "used / limit"
+over a bar (`primary`, `warning` near and at the limit with "Limit reached", `error` past it
+with "Over your limit"). There is no source limit: sources are never counted, dimmed or refused
+for being too many.
 
-- **Onboarding's source picker** (O7, DO7): `AppQuota`, one `surface` row with the quota in
-  words ("Your sources" on phones, "You can connect up to 3 sources" wider), one 16×6 segment per
-  allowed source and "1 / 3" in Plex Mono. The count is the sources already active plus the
-  ticked ones (a new vault has none active). At the limit the row
-  turns warning ("Limit reached" / "Source limit reached"), unticked sources dim and stop taking
-  a tick, ticked ones stay editable, and a note says how to swap ("…Untick one to choose
-  another.").
-- **Sources tab** (S1, D4): a caption "2 of 3 sources"; at the limit "2 of 3 sources: you've
-  reached your limit." with a **See my usage** text button opening Settings › Usage. In the
-  catalogue at the limit, a warning note "You've reached your source limit: remove a source to
-  add another." with See my usage, and Add disabled for sources not yet added.
-- **Settings** (M6, see [Devices](#devices) for M5): meters for Storage, Connected devices and
-  "Active scripts", each "used / limit" over a bar (`primary`, `warning` near and at the limit
-  with "Limit reached", `error` past it with "Over your limit").
-- Files: `components/feedback/AppQuota.kt`, `SourcesScreen.kt` (`SourcesQuota`,
-  `sourceQuotaOf`), `SourcesTabScreen.kt` (`QuotaLine`), `UsageSection.kt`.
-- Fixtures: `onboarding-sources` (1 / 3), `sources-tab`, `sources-tab-catalogue`,
-  `settings-usage`. None shows the limit reached.
+- Files: `UsageSection.kt`.
+- Fixtures: `settings-usage`.
 
 ### Document pass
 
@@ -744,13 +730,13 @@ The English words the UI uses today, per `strings.xml`:
 |---|---|---|
 | The encrypted store | vault ("Open the vault", "Whole vault", "Browse the vault") | |
 | The OS secret store | keychain (phones), keyring (desktop) | |
-| An installed scraper | source ("Add a source", "Remove the source") | Settings' usage meter still says "Active scripts" |
+| An installed scraper | source ("Add a source", "Remove the source") | |
 | One login on a source's site | account ("Another account", "Add another Ameli account", "Remove this account") | |
 | What tells accounts apart | Account name | |
 | Where a source's documents go | File into <folder>; Automatic filing | |
 | Documents with no folder | Unfiled | |
 | A document's place | folder › subfolder ("Housing › Energy") | "What the server sees" still says "categories" |
-| The user's limits | limit, usage ("Source limit reached", "See my usage", Settings › Usage) | |
+| The user's limits | limit, usage (Settings › Usage) | |
 | Adding a file by hand | Add to vault (phone circle), Import (button): Files… · A folder… | |
 | Where a picked folder's files go | Keep its folders · Let Fyde file them · All in one folder | |
 | A picked folder's files the SDK won't take | Left out ("11 files left out", "Only PDFs can be added") | |
@@ -1015,10 +1001,10 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `opening` | O9 · DO9 | "Opening your vault": the ring at "66%" over "142 of 214 items", the line naming this computer, "You can already browse…", "Browse the vault" | `OpeningScreen` (`OpeningScreen.kt`) |
 | `opening-uncounted` | O9 · DO9 | Before the server has counted: a turning arc, "12" and "items received" | `OpeningScreen` (`OpeningScreen.kt`) |
 | `opening-done` | O9 · DO9 | Caught up: 100%, "Everything has arrived: your vault is up to date here." | `OpeningScreen` (`OpeningScreen.kt`) |
-| `onboarding-sources` | O7 · DO7 | "Where do your documents come from?", the Import a sources file row outlined in `primary`, the quota counter at 1 / 3, search, four public sources with EDF ticked, "Connect 1 source", Skip; wider, 2-column cards in a fixed-height box | `SourcesScreen` (`SourcesScreen.kt`) |
+| `onboarding-sources` | O7 · DO7 | "Where do your documents come from?", the Import a sources file row outlined in `primary`, search, four public sources with EDF ticked, "Connect 1 source", Skip; wider, 2-column cards in a fixed-height box | `SourcesScreen` (`SourcesScreen.kt`) |
 | `onboarding-import-unlock` | 001 | "Open your sources file": the file with Change, the File password field and its help, the ok note that nothing leaves the device, "Open the file"; back to the sources step | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
 | `onboarding-import-unlock-error` | 001 | The same after a wrong password: the error note above the emptied field | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
-| `onboarding-import-review` | 001 | "Review the import": the quota counter at 3 / 3, six accounts (Ameli · Marie and · Pierre, EDF, Free ticked; Impôts dimmed past the quota; Pajemploi "No longer offered by Fyde"), New folder tags, the folders-to-create note, "Import 4 accounts" (Cancel beside it wider) | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
+| `onboarding-import-review` | 001 | "Review the import": six accounts (Ameli · Marie and · Pierre, EDF, Free, Impôts ticked; Pajemploi "No longer offered by Fyde"), New folder tags, the folders-to-create note, "Import 5 accounts" (Cancel beside it wider) | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
 | `onboarding-import-done` | 001 | "4 accounts imported", each Imported with its folder, the card "Fetch their documents now?", "Fetch from all 4 now" and Later | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
 | `onboarding-import-fetching` | 001 | "Fetching your documents": one status row per account (downloading 3 / 10, waiting for a code, up to date, signing in), the note on codes, "Continue to the vault" | `SourcesImportScreen` (`SourcesImportScreen.kt`) |
 | `onboarding-sources-loading` | O7 · DO7 | The sources step while the scrapers load: skeletons, no counter, "Pick a source" disabled | `SourcesScreen` (`SourcesScreen.kt`) |
@@ -1088,7 +1074,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 | `settings-serverview` | M3 | "What the server sees": the intro, the "Never sees" and "Sees" cards | `ServerViewPage` (`SettingsScreen.kt`) |
 | `settings-changepassword` | M11 | "Change password": the intro, Current, New and Confirm fields, the ok note "Your recovery kit stays valid.", the button (pinned at Compact) | `ChangePasswordPage` (`SettingsScreen.kt`) |
 | `settings-devices` | M5 | "2 of 3 devices connected…", Pierre's MacBook Pro (this device) and Pixel 9 with Disconnect, the lost-device note | `SessionsSection` (`SessionsSection.kt`) |
-| `settings-usage` | M6 | Meters Storage 300 MB / 1 GB, Connected devices 2 / 3, Active scripts 2 / 3 | `UsageSection` (`UsageSection.kt`) |
+| `settings-usage` | M6 | Meters Storage 300 MB / 1 GB, Connected devices 2 / 3 | `UsageSection` (`UsageSection.kt`) |
 | `settings-usage-loading` | M6 | The meters as skeletons | `UsageSection` (`UsageSection.kt`) |
 | `settings-usage-failed` | M6 | The error note "Couldn't load your usage." with Retry | `UsageSection` (`UsageSection.kt`) |
 | `settings-exportsources` | 001 | "Export my sources": the intro, Accounts (Ameli · Marie, Ameli · Pierre, EDF, Free, all ticked, with their folder; wider, their identifier and folder tile) with Deselect all, Include passwords on, the file password and its confirmation, the warning note, "Export 4 accounts" (pinned at Compact) | `ExportSourcesPage` (`ExportSourcesPage.kt`) |
@@ -1129,7 +1115,7 @@ loading states. "Design ID" is the previous target's screen ID the fixture imple
 
 Built states with no fixture: V4 (the search's type shortcuts), V7 (the full-screen viewer), V8
 (the document's actions sheet: Save, Move, Delete from all my devices), D2b (its "…" and
-right-click menu), O7b / DO7h (the source limit reached), DO2b (signing in), S4b (a stopped run),
+right-click menu), DO2b (signing in), S4b (a stopped run),
 S5b (Stop in Run now's place), S6 (a failed source with its update form), S7 and S7b (removing),
 M8 (the logout dialog), the source's question dialog, and the vault's offline note.
 
@@ -1326,8 +1312,7 @@ make here.
 - Folders have no right-click menu at Expanded; "…" opens the same actions panel as on phones.
 - The device glyph is guessed from names starting with Android, iOS or iPadOS, so a "Pixel 9"
   shows a laptop.
-- Wording: the usage meter says "Active scripts" rather than sources; "What the server sees"
-  still says categories rather than folders.
+- Wording: "What the server sees" still says categories rather than folders.
 - Several tokens and components are defined but unused on any screen (see § Colour and
   § Components, marked *catalogue only*); `DesignSystemScreen` is reachable only from the
   screenshot fixtures.
