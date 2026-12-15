@@ -741,11 +741,9 @@ data class FydeSyncProgress(
  * what the user stores is kept, only further writes are refused.
  */
 data class FydeUsage(
-    val maxScripts: Int,
     val maxSessions: Int,
     /** In bytes. */
     val maxSize: Long,
-    val enabledScripts: Int,
     /** This device's session included. */
     val openSessions: Int,
     /** In bytes. */
@@ -801,7 +799,8 @@ expect object FydeSdk {
     val showsThumbnails: Boolean
 
     /**
-     * Connects to a fyde server at [serverUrl], creating the SDK client the
+     * Connects to a fyde server at [serverUrl], listing and fetching scripts
+     * from the script store at [storeUrl], creating the SDK client the
      * first time it succeeds; every later call (from any screen) reuses that
      * one client, only replacing [onDocumentChange] when one is given.
      * Found via review: each call used to create another client, while the
@@ -816,6 +815,7 @@ expect object FydeSdk {
      */
     suspend fun initialize(
         serverUrl: String,
+        storeUrl: String,
         onDocumentChange: ((FydeChangelogEvent) -> Unit)? = null,
     ): Result<Unit>
 
@@ -1178,21 +1178,6 @@ expect object FydeSdk {
     suspend fun getSetting(key: String): Result<String?>
 
     /**
-     * Enables [scriptId] for the authenticated user, so it starts appearing
-     * in [listUserScripts]. Mirrors [`crate::ScriptsService::enable_script`];
-     * fails if [initialize] hasn't been called yet.
-     */
-    suspend fun enableScript(scriptId: String): Result<Unit>
-
-    /**
-     * Disables [scriptId] for the authenticated user, so it stops appearing
-     * in [listUserScripts]. Mirrors
-     * [`crate::ScriptsService::disable_script`]; fails if [initialize]
-     * hasn't been called yet.
-     */
-    suspend fun disableScript(scriptId: String): Result<Unit>
-
-    /**
      * Installs [scriptId] for the authenticated user, to be run with
      * [parameters] (keyed by parameter machine name, see
      * [FydeScript.parameters]): as a new installation (one more account on
@@ -1207,8 +1192,8 @@ expect object FydeSdk {
      * [FydeEventType.INSTALLATION_RENAMED]...), and returns its id.
      * Fails if a parameter the script marks required is missing, the label is
      * too long, or [folderId] isn't a folder synced here. Mirrors
-     * [`crate::ScriptsService::install_script`]; doesn't enable the script
-     * ([enableScript]); fails if [initialize] hasn't been called yet.
+     * [`crate::ScriptsService::install_script`]; fails if [initialize]
+     * hasn't been called yet.
      */
     suspend fun installScript(
         installationId: String?,
@@ -1221,22 +1206,14 @@ expect object FydeSdk {
     /**
      * Uninstalls [installationId]: publishes a
      * [FydeEventType.SCRIPT_UNINSTALLED] event, which erases its credentials
-     * and saved sign-in from every device once synced. Doesn't disable its
-     * script ([disableScript]): callers do once none of its installations
-     * remains. Mirrors [`crate::ScriptsService::uninstall_script`].
+     * and saved sign-in from every device once synced. Mirrors
+     * [`crate::ScriptsService::uninstall_script`].
      */
     suspend fun uninstallScript(installationId: String): Result<Unit>
 
     /**
-     * Lists the scripts currently enabled for the authenticated user.
-     * Mirrors [`crate::ScriptsService::list_user_scripts`]; fails if
-     * [initialize] hasn't been called yet.
-     */
-    suspend fun listUserScripts(): Result<List<FydeScript>>
-
-    /**
-     * Lists every script marked public, regardless of who owns it or
-     * whether the authenticated user has it enabled. Mirrors
+     * Lists every script the script store offers (its approved versions),
+     * read from the store at [initialize]'s `storeUrl`. Mirrors
      * [`crate::ScriptsService::list_public_scripts`]; fails if [initialize]
      * hasn't been called yet.
      */
@@ -1244,7 +1221,7 @@ expect object FydeSdk {
 
     /**
      * The icon [iconId] (an encoded image, e.g. a [FydeScript.iconId]), which
-     * [listUserScripts]/[listPublicScripts] leave out. Mirrors
+     * [listPublicScripts] leaves out. Mirrors
      * [`crate::IconsService::fetch_icon`], which caches icons on the device;
      * fails if [initialize] hasn't been called yet.
      */

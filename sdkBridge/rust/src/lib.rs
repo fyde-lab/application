@@ -767,10 +767,8 @@ impl From<FfiSearchOrder> for SearchOrder {
 /// across the FFI boundary.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiUsage {
-    pub max_scripts: u32,
     pub max_sessions: u32,
     pub max_size: u64,
-    pub enabled_scripts: u32,
     pub open_sessions: u32,
     pub total_size: u64,
 }
@@ -778,10 +776,8 @@ pub struct FfiUsage {
 impl From<Usage> for FfiUsage {
     fn from(usage: Usage) -> Self {
         Self {
-            max_scripts: usage.max_scripts(),
             max_sessions: usage.max_sessions(),
             max_size: usage.max_size(),
-            enabled_scripts: usage.enabled_scripts(),
             open_sessions: usage.open_sessions(),
             total_size: usage.total_size(),
         }
@@ -1538,6 +1534,9 @@ impl From<FfiBackgroundJobs> for fyde_sdk::BackgroundJobs {
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiClientConfig {
     pub url: String,
+    /// The script store's address (see [`ClientConfig::store_url`]): scripts
+    /// and their icons are listed and fetched from it, never the server.
+    pub store_url: String,
     pub client_name: String,
     pub storage: FfiStorage,
     /// See [`ClientConfig::models_dir`]: never inside `storage`'s client
@@ -1552,6 +1551,7 @@ impl From<FfiClientConfig> for ClientConfig {
     fn from(config: FfiClientConfig) -> Self {
         Self {
             url: config.url,
+            store_url: config.store_url,
             client_name: config.client_name,
             storage: config.storage.into(),
             models_dir: config.models_dir.into(),
@@ -2460,42 +2460,8 @@ impl FydeClient {
         .await
     }
 
-    /// Enables `script_id` for the authenticated user. Mirrors
-    /// [`fyde_sdk::ScriptsService::enable_script`].
-    pub async fn enable_script(&self, script_id: String) -> Result<(), FfiError> {
-        self.localized(async {
-            let script_id = parse_uuid(&script_id)?;
-            self.inner.scripts().enable_script(script_id).await?;
-            Ok(())
-        })
-        .await
-    }
-
-    /// Disables `script_id` for the authenticated user. Mirrors
-    /// [`fyde_sdk::ScriptsService::disable_script`].
-    pub async fn disable_script(&self, script_id: String) -> Result<(), FfiError> {
-        self.localized(async {
-            let script_id = parse_uuid(&script_id)?;
-            self.inner.scripts().disable_script(script_id).await?;
-            Ok(())
-        })
-        .await
-    }
-
-    /// Lists the metadata of the scripts currently enabled for the
-    /// authenticated user, without their content. Mirrors
-    /// [`fyde_sdk::ScriptsService::list_user_scripts`].
-    pub async fn list_user_scripts(&self) -> Result<Vec<FfiScriptMetadata>, FfiError> {
-        self.localized(async {
-            let scripts = self.inner.scripts().list_user_scripts().await?;
-            Ok(scripts.into_iter().map(FfiScriptMetadata::from).collect())
-        })
-        .await
-    }
-
-    /// Lists the metadata of every script marked public, regardless of who
-    /// owns it or whether the authenticated user has it enabled, without
-    /// their content. Mirrors [`fyde_sdk::ScriptsService::list_public_scripts`].
+    /// Lists the metadata of every script the store serves (its approved
+    /// versions), without their content. Mirrors [`fyde_sdk::ScriptsService::list_public_scripts`].
     pub async fn list_public_scripts(&self) -> Result<Vec<FfiScriptMetadata>, FfiError> {
         self.localized(async {
             let scripts = self.inner.scripts().list_public_scripts().await?;
@@ -2550,8 +2516,7 @@ impl FydeClient {
 
     /// Uninstalls installation `installation_id`: its credentials and
     /// scraper state go from every device once synced. Mirrors
-    /// [`fyde_sdk::ScriptsService::uninstall_script`]; doesn't disable the
-    /// script (see [`Self::disable_script`]).
+    /// [`fyde_sdk::ScriptsService::uninstall_script`].
     pub async fn uninstall_script(&self, installation_id: String) -> Result<(), FfiError> {
         self.localized(async {
             let installation_id = parse_uuid(&installation_id)?;
@@ -2774,6 +2739,7 @@ mod tests {
     fn client_config_conversion_preserves_every_field() {
         let ffi = FfiClientConfig {
             url: "https://fyde.example".into(),
+            store_url: "https://store.fyde.example".into(),
             client_name: "android".into(),
             storage: FfiStorage::Disk {
                 path: "/data/fyde".into(),
@@ -2790,6 +2756,7 @@ mod tests {
         let config = ClientConfig::from(ffi);
 
         assert_eq!(config.url, "https://fyde.example");
+        assert_eq!(config.store_url, "https://store.fyde.example");
         assert_eq!(config.client_name, "android");
         assert_eq!(config.storage, Storage::Disk("/data/fyde".into()));
         assert_eq!(

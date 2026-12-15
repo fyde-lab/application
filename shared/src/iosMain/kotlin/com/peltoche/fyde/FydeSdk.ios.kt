@@ -155,6 +155,7 @@ actual object FydeSdk {
 
     actual suspend fun initialize(
         serverUrl: String,
+        storeUrl: String,
         onDocumentChange: ((FydeChangelogEvent) -> Unit)?,
     ): Result<Unit> {
         onDocumentChange?.let { documentChangeCallback = it }
@@ -163,6 +164,7 @@ actual object FydeSdk {
             sdkCall("initialize") {
                 val config = FfiClientConfig(
                     url = serverUrl,
+                    storeUrl = storeUrl,
                     // The sdk keeps this client's database in its own
                     // "ios" subdirectory of the data directory.
                     clientName = "ios",
@@ -396,14 +398,6 @@ actual object FydeSdk {
         client.getSetting(key)
     }
 
-    actual suspend fun enableScript(scriptId: String): Result<Unit> = withClient("enableScript") { client ->
-        client.enableScript(scriptId)
-    }
-
-    actual suspend fun disableScript(scriptId: String): Result<Unit> = withClient("disableScript") { client ->
-        client.disableScript(scriptId)
-    }
-
     actual suspend fun installScript(
         installationId: String?,
         scriptId: String,
@@ -416,10 +410,6 @@ actual object FydeSdk {
 
     actual suspend fun uninstallScript(installationId: String): Result<Unit> = withClient("uninstallScript") { client ->
         client.uninstallScript(installationId)
-    }
-
-    actual suspend fun listUserScripts(): Result<List<FydeScript>> = withClient("listUserScripts") { client ->
-        client.listUserScripts().map(FfiScriptMetadata::toFydeScript)
     }
 
     actual suspend fun listPublicScripts(): Result<List<FydeScript>> = withClient("listPublicScripts") { client ->
@@ -639,10 +629,8 @@ private fun FfiLoginOutcome.toFydeLoginOutcome(): FydeLoginOutcome = when (this)
 }
 
 private fun FfiUsage.toFydeUsage() = FydeUsage(
-    maxScripts = maxScripts.toInt(),
     maxSessions = maxSessions.toInt(),
     maxSize = maxSize.toLong(),
-    enabledScripts = enabledScripts.toInt(),
     openSessions = openSessions.toInt(),
     totalSize = totalSize.toLong(),
 )

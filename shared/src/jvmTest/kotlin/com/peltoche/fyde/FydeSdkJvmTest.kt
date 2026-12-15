@@ -16,7 +16,7 @@ class FydeSdkJvmTest {
         // fyde-sdk (via :sdkBridge) end-to-end, and, since no server is
         // listening on this port, expects to fail with a connection error
         // rather than a linkage error.
-        FydeSdk.initialize("http://127.0.0.1:1").getOrThrow()
+        FydeSdk.initialize("http://127.0.0.1:1", "http://127.0.0.1:1").getOrThrow()
 
         val result = FydeSdk.login("username", "password")
 
@@ -35,7 +35,7 @@ class FydeSdkJvmTest {
         // fyde-sdk end-to-end. Doesn't assert an initial `null` value: the
         // default storage path is real, on-disk state shared across test
         // runs on this machine, so a prior run may already have set one.
-        FydeSdk.initialize("http://127.0.0.1:1").getOrThrow()
+        FydeSdk.initialize("http://127.0.0.1:1", "http://127.0.0.1:1").getOrThrow()
 
         FydeSdk.setLanguage("fr").getOrThrow()
         assertEquals("fr", FydeSdk.getLanguage().getOrThrow())
@@ -47,7 +47,7 @@ class FydeSdkJvmTest {
     @Test
     fun `setSetting persists and getSetting reads it back through the native fyde-sdk client`() = runBlocking {
         // Purely local, like setLanguage above.
-        FydeSdk.initialize("http://127.0.0.1:1").getOrThrow()
+        FydeSdk.initialize("http://127.0.0.1:1", "http://127.0.0.1:1").getOrThrow()
 
         FydeSdk.setSetting("appearance", "dark").getOrThrow()
         assertEquals("dark", FydeSdk.getSetting("appearance").getOrThrow())

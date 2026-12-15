@@ -87,7 +87,6 @@ import com.peltoche.fyde.resources.catalogue_add
 import com.peltoche.fyde.resources.catalogue_add_account
 import com.peltoche.fyde.resources.catalogue_added
 import com.peltoche.fyde.resources.catalogue_all
-import com.peltoche.fyde.resources.catalogue_limit
 import com.peltoche.fyde.resources.catalogue_own
 import com.peltoche.fyde.resources.catalogue_search_placeholder
 import com.peltoche.fyde.resources.connect_failed_title
@@ -151,9 +150,6 @@ import com.peltoche.fyde.resources.sources_tab_empty_description
 import com.peltoche.fyde.resources.sources_tab_empty_title
 import com.peltoche.fyde.resources.sources_tab_needs_you
 import com.peltoche.fyde.resources.sources_tab_pick_hint
-import com.peltoche.fyde.resources.sources_tab_quota
-import com.peltoche.fyde.resources.sources_tab_quota_full
-import com.peltoche.fyde.resources.sources_tab_see_usage
 import com.peltoche.fyde.resources.sources_tab_sort
 import com.peltoche.fyde.resources.sources_tab_title
 import com.peltoche.fyde.theme.AppColors
@@ -188,7 +184,6 @@ sealed interface SourcesTabUiState {
     data class Loaded(
         val scripts: List<FydeScript>?,
         val installations: List<FydeInstallation> = emptyList(),
-        val quota: SourceQuota? = null,
         val pendingIds: Set<String> = emptySet(),
         val errors: Map<String, String> = emptyMap(),
         val folders: VaultFolders = VaultFolders(),
@@ -198,9 +193,6 @@ sealed interface SourcesTabUiState {
 
         /** [scriptId]'s accounts, by name. */
         fun accountsOf(scriptId: String): List<SourceAccount> = accounts.filter { it.script.id == scriptId }
-
-        /** Whether the quota leaves no room for one more source (more accounts of a connected one always fit). */
-        val atLimit: Boolean get() = quota != null && !quota.allowsAnother(0)
     }
 }
 
@@ -261,7 +253,6 @@ fun SourcesTabScreen(
     onRun: (SourceAccount) -> Unit,
     onStop: (SourceAccount) -> Unit,
     onRemove: (SourceAccount) -> Unit,
-    onOpenUsage: () -> Unit,
     navigation: TopLevelNavigation,
     modifier: Modifier = Modifier,
 ) {
@@ -307,7 +298,6 @@ fun SourcesTabScreen(
                     onRun = onRun,
                     onStop = onStop,
                     onRemove = { removing = it },
-                    onOpenUsage = onOpenUsage,
                 )
                 CompositionLocalProvider(LocalVaultFolders provides state.folders) {
                     if (windowSizeClass == AppWindowSizeClass.Expanded) {
@@ -365,7 +355,6 @@ private class SourcesTab(
     val onRun: (SourceAccount) -> Unit,
     val onStop: (SourceAccount) -> Unit,
     val onRemove: (SourceAccount) -> Unit,
-    val onOpenUsage: () -> Unit,
 ) {
     fun script(id: String): FydeScript? = state.scripts?.find { it.id == id }
 
@@ -458,7 +447,7 @@ private fun WideSourcesTab(tab: SourcesTab, catalogueOpen: Boolean, modifier: Mo
 
 // S1 ------------------------------------------------------------------------------------------
 
-/** S1: the accounts that need the user first, then the others, and the quota's count. */
+/** S1: the accounts that need the user first, then the others. */
 @Composable
 private fun SourceListPage(tab: SourcesTab) {
     val installed = tab.state.accounts
@@ -495,7 +484,6 @@ private fun SourceListPage(tab: SourcesTab) {
                     AppSectionTitle(stringResource(Res.string.sources_tab_connected))
                     SourceRows(tab, others)
                 }
-                QuotaLine(tab, centered = true, modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.space5))
             }
         }
         Spacer(Modifier.height(AppSpacing.space7))
@@ -575,34 +563,13 @@ private fun EmptySources(tab: SourcesTab) {
     )
 }
 
-/** "6 of 8 sources", and the way to the usage page once it's full. Nothing without a limit. */
-@Composable
-private fun QuotaLine(tab: SourcesTab, centered: Boolean, modifier: Modifier = Modifier) {
-    val quota = tab.state.quota ?: return
-    Column(modifier = modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start) {
-        Text(
-            text = stringResource(
-                if (tab.state.atLimit) Res.string.sources_tab_quota_full else Res.string.sources_tab_quota,
-                quota.active,
-                quota.max,
-            ),
-            style = AppTypography.caption,
-            color = AppColors.textMuted,
-            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-        )
-        if (tab.state.atLimit) {
-            AppTextButton(text = stringResource(Res.string.sources_tab_see_usage), onClick = tab.onOpenUsage)
-        }
-    }
-}
-
 // D4's table ----------------------------------------------------------------------------------
 
 private enum class SourceColumn { Name, Status }
 
 private data class SourceSort(val column: SourceColumn, val ascending: Boolean)
 
-/** D4's main area: the title, the quota's count, Ajouter une source, and the sortable table. */
+/** D4's main area: the title, Ajouter une source, and the sortable table. */
 @Composable
 private fun SourceTablePage(tab: SourcesTab, selectedId: String?) {
     var sort by remember { mutableStateOf(SourceSort(SourceColumn.Name, ascending = true)) }
@@ -617,7 +584,6 @@ private fun SourceTablePage(tab: SourcesTab, selectedId: String?) {
                     color = AppColors.text,
                     modifier = Modifier.semantics { heading() },
                 )
-                QuotaLine(tab, centered = false)
             }
             AppButton(
                 text = stringResource(Res.string.sources_tab_add),
@@ -756,15 +722,6 @@ private fun CataloguePage(tab: SourcesTab, onBack: () -> Unit) {
             clearContentDescription = stringResource(Res.string.sources_search_clear),
             leadingIcon = { SearchGlyph(modifier = Modifier.size(AppIconSize.sm)) },
         )
-        if (tab.state.atLimit) {
-            Spacer(Modifier.height(AppSpacing.space5))
-            AppNote(
-                message = stringResource(Res.string.catalogue_limit),
-                kind = AppNoteKind.Warning,
-                icon = { tint -> AlertGlyph(modifier = Modifier.size(AppIconSize.sm), tint = tint) },
-            )
-            AppTextButton(text = stringResource(Res.string.sources_tab_see_usage), onClick = tab.onOpenUsage)
-        }
         when {
             scripts == null -> {
                 Spacer(Modifier.height(AppSpacing.space7))
@@ -834,13 +791,10 @@ private fun CatalogueRows(tab: SourcesTab, scripts: List<FydeScript>) {
                         else -> Summary(script, maxLines = 2)
                     }
                 }
-                // A source already added takes one more account (S3b), which
-                // the quota doesn't count: never dimmed at its limit.
                 AppButton(
                     text = stringResource(if (accounts > 0) Res.string.catalogue_add_account else Res.string.catalogue_add),
                     onClick = { tab.onFocusChange(SourceFocus.Connect(script.id)) },
                     variant = AppButtonVariant.Outlined,
-                    enabled = accounts > 0 || !tab.state.atLimit,
                 )
             }
         }

@@ -19,6 +19,7 @@ actual object FydeSdk {
 
     actual suspend fun initialize(
         serverUrl: String,
+        storeUrl: String,
         onDocumentChange: ((FydeChangelogEvent) -> Unit)?,
     ): Result<Unit> = unsupported()
 
@@ -137,10 +138,6 @@ actual object FydeSdk {
 
     actual suspend fun getSetting(key: String): Result<String?> = unsupported()
 
-    actual suspend fun enableScript(scriptId: String): Result<Unit> = unsupported()
-
-    actual suspend fun disableScript(scriptId: String): Result<Unit> = unsupported()
-
     actual suspend fun installScript(
         installationId: String?,
         scriptId: String,
@@ -150,8 +147,6 @@ actual object FydeSdk {
     ): Result<String> = unsupported()
 
     actual suspend fun uninstallScript(installationId: String): Result<Unit> = unsupported()
-
-    actual suspend fun listUserScripts(): Result<List<FydeScript>> = unsupported()
 
     actual suspend fun listPublicScripts(): Result<List<FydeScript>> = unsupported()
 

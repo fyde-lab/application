@@ -70,7 +70,10 @@ unset), the Rust toolchain `sdkBridge` needs to build `../sdk`, and desktop's na
   task naming `release`/`production`/`distribution`/`distributable` or starting with `package`,
   or Xcode Release) → `https://doc.halium.fr`. Override with `-Pfyde.serverUrl=<url>` (e.g.
   `http://10.0.2.2:40051` from the Android emulator). Abbreviated task names (`aR`) are not
-  detected as release — spell them out.
+  detected as release — spell them out. The script store (fyde-lab/store), where the SDK lists
+  and fetches scripts and icons, is chosen the same way as `BuildConfig.STORE_URL` (dev
+  `http://127.0.0.1:40060`, release `https://store.halium.fr`, `-Pfyde.storeUrl=<url>`) and
+  passed to `FydeSdk.initialize` with the server's.
 
 ## Architecture
 
@@ -79,7 +82,8 @@ unset), the Rust toolchain `sdkBridge` needs to build `../sdk`, and desktop's na
   `expect`/`actual` (template: `Platform.kt`). Android namespace `com.peltoche.fyde.shared`.
 - `sdkBridge/` — UniFFI bindings to `../sdk` (`ch.ubique.uniffi.plugin`), generated from
   `sdkBridge/rust/` (`fyde-sdk-bridge`): a `cdylib`/`staticlib` crate depending on `fyde-sdk`
-  from the remote `master` of `github.com/fyde-lab/sdk` (not the local `../sdk` checkout;
+  from the remote `master` of `github.com/fyde-lab/sdk` (for now its `scripts-from-store` branch,
+  until that lands; not the local `../sdk` checkout;
   `Cargo.lock` pins the commit, `cargo update -p fyde-sdk` bumps it), holding `FydeClient` and the `Ffi*` mirror types. Test it with `cargo test` from
   `sdkBridge/rust/` (it dev-depends on the SDK's `testing` feature for `Fake*` fixtures).
   `FydeSdk.kt` is an `expect object` with per-platform `actual`s; Web is stubbed (`fyde-sdk`
@@ -193,7 +197,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   sheet stays open on those refused. The starting document's row isn't refreshed after a
   move (the SDK has no metadata-only getter).
 - Sources: `SourcesTabScreen.kt` (the design's S1–S7, S3b, S5c, S7b, D4), backed by `App.kt`'s
-  `SourcesTabContainer` (scrapers only; quota from `getUsage`). A source can have several
+  `SourcesTabContainer` (the store's scrapers, `listPublicScripts`). A source can have several
   accounts (design-system.md § Accounts of a source): each is a `SourceAccount`
   (`SourceAccounts.kt`, one `FydeInstallation` of a script, its own installation id, label,
   credentials, runs and status), and every row, page, run and status is per account, keyed by
@@ -201,11 +205,10 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   container re-reads `FydeSdk.listInstallations` on every changelog event. S1–S6 are pages at
   Compact/Medium; Expanded is D4, a table sortable by source and status beside a detail panel.
   Which page is open is a `SourceFocus` held by the container (`Connect` by script id, the
-  others by installation id). Connect = install (a new installation) + enable, then
+  others by installation id). Connect = install (a new installation), then
   `ScraperRuns.runOnceInstalled` with the values just installed (it waits until they've synced)
   and S4; Ajouter un autre compte (S5/S5c/D4) and S2's Autre compte open the same form for one
-  more account (S3b, with Nom du compte; the quota counts sources, so it's never dimmed at the
-  limit). Editing credentials reinstalls the same installation, a blank secret keeping the
+  more account (S3b, with Nom du compte). There is no source quota. Editing credentials reinstalls the same installation, a blank secret keeping the
   installed one (`validatedCredentials`) and its folder. Each account files into a folder
   (design-system.md § A source's folder, `SourceFolders.kt`): the connect form's Ranger dans
   row (`SourceFolderField`; Rangement automatique by default, S3b starting from the source's
@@ -218,7 +221,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   folder it doesn't know), and a folder no longer in `listFolders` reads Rangement automatique.
   The container's folders come from `listFolders`, re-read on every changelog event, plus those
   created here until they sync. Remove uninstalls the account (`FydeSdk.uninstallScript`,
-  S7, or S7b for one among several) and disables the source with its last account. Statuses come from
+  S7, or S7b for one among several). Statuses come from
   `ScraperRuns` (this app session's runs), else from each account's last report on this device
   (`FydeSdk.lastScriptRuns`, the SDK's `last_runs`, re-read as the tab opens and on each
   changelog event; `sourceStatusOfReport`: a run cut short by the app closing reads as stopped,
@@ -296,17 +299,14 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   `VaultStepDots`: list only steps that have screens (notifications doesn't yet).
 - `SourcesScreen` (O7/O7b at Compact, DO7/DO7h at Medium/Expanded in `VaultCreationSplitLayout`):
   the public scrapers (`listPublicScripts`, `SCRAPER` only) to tick, searched with
-  `filterScripts`. `App.kt` holds the selection (in ticking order) and the quota counter
-  (`AppQuota`, from `getUsage` via `sourceQuotaOf`; hidden without a limit or if `getUsage`
-  fails): at the limit unticked sources dim and can't be ticked. On desktop the cards scroll inside a
+  `filterScripts`. `App.kt` holds the selection (in ticking order). On desktop the cards scroll inside a
   fixed-height grid so the connect button stays under them. No back button (the account
   behind it is already created) and no category chips (scripts have no category yet). Passer →
   Vault; Connecter → `ConnectSourceScreen`, keeping the ticks for its back button.
 - `SourcesImportScreen` (proposal 001's `onboarding-import-*`, `SourcesImport.kt` for its state and
   rules, tested in `SourcesImportTest`): `SourcesScreen`'s Import a sources file row picks a file,
   then `Screen.ImportSources` asks its password (`FydeSdk.openSourcesFile`; a refusal empties the
-  field under the SDK's wording), reviews its accounts (ticks start at what fits the quota, which
-  counts sources not accounts; those the SDK marks no longer offered or already installed dim;
+  field under the SDK's wording), reviews its accounts (ticks start at every importable one; those the SDK marks no longer offered or already installed dim;
   the New folder / In your vault tags and the folders-to-create note come from the SDK's
   `FydeImportFolder.existingLevels`), imports them (`FydeSdk.importSources`: the SDK creates the
   folders and installs), connects those the file had no password for one by one through
@@ -323,7 +323,7 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   of the queue included) it's the usual row with Changer (S9, D12). `App.kt` re-reads
   `listFolders` as the step opens and on each changelog event, keeping those created here until
   they sync, and going back to a connected source starts from the folder its account got.
-  Connecter installs it with that folder (waiting for a just-created one to sync) and enables it, then `ScraperRuns.runOnceInstalled` starts its first run
+  Connecter installs it with that folder (waiting for a just-created one to sync) then `ScraperRuns.runOnceInstalled` starts its first run
   once the installation has synced to this device (alongside any other source's: runs are
   parallel, one `ScraperRun` per account, keyed by the installation id the bridge's
   `ScraperListener` passes), and opens `SourceFetchingScreen`. Passer

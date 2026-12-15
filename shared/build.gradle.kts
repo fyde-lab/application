@@ -31,9 +31,13 @@ compose.resources {
 // reads the same variable). Everything else — `run`, `assembleDebug`,
 // tests, Xcode's Debug configuration — is a dev build. `-Pfyde.serverUrl=…`
 // overrides both, e.g. `http://10.0.2.2:40051` to reach a host's dev server
-// from the Android emulator.
+// from the Android emulator. The script store (fyde-lab/store), where the SDK
+// lists and fetches scripts and icons, is chosen the same way as
+// `BuildConfig.STORE_URL`, `-Pfyde.storeUrl=…` overriding it.
 val devServerUrl = "http://127.0.0.1:40051"
 val releaseServerUrl = "https://doc.halium.fr"
+val devStoreUrl = "http://127.0.0.1:40060"
+val releaseStoreUrl = "https://store.halium.fr"
 
 val isReleaseBuild: Boolean =
     gradle.startParameter.taskNames.any { requested ->
@@ -47,13 +51,19 @@ val isReleaseBuild: Boolean =
 val serverUrl: String = providers.gradleProperty("fyde.serverUrl").orNull
     ?: if (isReleaseBuild) releaseServerUrl else devServerUrl
 
+val storeUrl: String = providers.gradleProperty("fyde.storeUrl").orNull
+    ?: if (isReleaseBuild) releaseStoreUrl else devStoreUrl
+
 val generateBuildConfig by tasks.registering {
     val url = serverUrl
+    val store = storeUrl
     val outputDir = layout.buildDirectory.dir("generated/buildConfig/commonMain/kotlin")
     inputs.property("serverUrl", url)
+    inputs.property("storeUrl", store)
     outputs.dir(outputDir)
     doLast {
-        val literal = url.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+        fun literal(value: String) =
+            value.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
         outputDir.get().file("com/peltoche/fyde/BuildConfig.kt").asFile.apply {
             parentFile.mkdirs()
             writeText(
@@ -63,7 +73,10 @@ val generateBuildConfig by tasks.registering {
                 |
                 |internal object BuildConfig {
                 |    /** The fyde server this build connects to. */
-                |    const val SERVER_URL: String = "$literal"
+                |    const val SERVER_URL: String = "${literal(url)}"
+                |
+                |    /** The script store this build lists and fetches scripts from. */
+                |    const val STORE_URL: String = "${literal(store)}"
                 |}
                 |""".trimMargin()
             )

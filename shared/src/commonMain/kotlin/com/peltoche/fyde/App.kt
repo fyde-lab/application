@@ -169,7 +169,7 @@ private sealed interface Screen {
     /**
      * Vault creation's sources step, right after the account is created
      * (the vault starts with no folder):
-     * [SourcesScreen] picks the public scrapers to connect, within the user's source quota.
+     * [SourcesScreen] picks the public scrapers to connect.
      */
     data object Sources : Screen
 
@@ -394,7 +394,7 @@ private fun AppContent(
     // makes fyde-sdk refuse to start: AlreadyRunningScreen then replaces every
     // screen, saying so, until a retry (bumping startupAttempt) gets through.
     LaunchedEffect(startupAttempt) {
-        FydeSdk.initialize(BuildConfig.SERVER_URL)
+        FydeSdk.initialize(BuildConfig.SERVER_URL, BuildConfig.STORE_URL)
             .onSuccess {
                 alreadyRunningMessage = null
                 FydeSdk.getLanguage().getOrNull()?.let { savedLanguage ->
@@ -531,7 +531,7 @@ private fun AppContent(
         // leaving that form drops it, and the credentials it holds.
         storageConsent = null
         if (screen == Screen.Register || screen == Screen.Login) {
-            isSecureStorageAvailable = FydeSdk.initialize(BuildConfig.SERVER_URL)
+            isSecureStorageAvailable = FydeSdk.initialize(BuildConfig.SERVER_URL, BuildConfig.STORE_URL)
                 .mapCatching { FydeSdk.isSecureStorageAvailable().getOrThrow() }
                 .getOrDefault(true)
         }
@@ -763,10 +763,9 @@ private fun AppContent(
     }
 
     // Listed as the sources step opens (and on retry): the public scrapers
-    // (parsers never show in the UI), then the source quota. During
-    // onboarding nothing is ticked yet, so a fresh visit starts empty.
-    // Kept while a sources file is imported from there: its pages show the
-    // scrapers' icons and count against the same quota.
+    // (parsers never show in the UI). During onboarding nothing is ticked
+    // yet, so a fresh visit starts empty. Kept while a sources file is
+    // imported from there: its pages show the scrapers' icons.
     val onSourcesStep = screen == Screen.Sources || screen == Screen.ImportSources
     LaunchedEffect(onSourcesStep, sourcesAttempt) {
         if (!onSourcesStep) {
@@ -779,10 +778,7 @@ private fun AppContent(
             return@LaunchedEffect
         }
         val scrapers = listed.filter { it.type == FydeScriptType.SCRAPER }.sortedBy { it.name.lowercase() }
-        // Without the usage the counter is hidden; the server still refuses
-        // a source past the quota when it's connected.
-        val quota = FydeSdk.getUsage().getOrNull()?.let(::sourceQuotaOf)
-        sources = SourcesUiState.Loaded(scrapers, quota)
+        sources = SourcesUiState.Loaded(scrapers)
         fetchScriptIcons(scrapers) { scriptId, icon ->
             val latest = sources as? SourcesUiState.Loaded ?: return@fetchScriptIcons
             sources = latest.copy(sources = latest.sources.map { if (it.id == scriptId) it.copy(icon = icon) else it })
@@ -790,9 +786,6 @@ private fun AppContent(
     }
 
     val importScripts = (sources as? SourcesUiState.Loaded)?.sources.orEmpty().associateBy { it.id }
-    val importQuota = (sources as? SourcesUiState.Loaded)?.quota
-    // Sources connected earlier in this onboarding: already counted by the quota, so their accounts take no slot.
-    val importEnabledScriptIds = onboardingAccounts.keys
     // The folders the connect form for an imported account shows; those created from it are kept
     // until sync brings them back, as onboarding's are.
     var importFolders by remember { mutableStateOf<List<FydeFolder>>(emptyList()) }
@@ -822,7 +815,7 @@ private fun AppContent(
             if (sourcesImport !is SourcesImportStep.Unlock) return@launch
             sourcesImport = opened.fold(
                 onSuccess = { accounts ->
-                    SourcesImportStep.Review(step.file, accounts, initialImportTicks(accounts, importQuota, importEnabledScriptIds))
+                    SourcesImportStep.Review(step.file, accounts, initialImportTicks(accounts))
                 },
                 onFailure = { step.copy(isOpening = false, error = it.userMessage(), failures = step.failures + 1) },
             )
@@ -893,8 +886,7 @@ private fun AppContent(
         scope.launch {
             if (folderId != null) awaitFolderSynced(folderId)
             // Back to an account already connected here: replace that installation, never add a second.
-            val result = FydeSdk.enableScript(script.id)
-                .mapCatching { FydeSdk.installScript(row.installationId, script.id, row.account.label, parameters, folderId).getOrThrow() }
+            val result = FydeSdk.installScript(row.installationId, script.id, row.account.label, parameters, folderId)
             if (importConnect?.queue != connect.queue) return@launch
             result
                 .onSuccess { id ->
@@ -976,7 +968,7 @@ private fun AppContent(
 
     // Installs [script] with what was typed (publishing the values, encrypted,
     // to the account's devices), its documents filed in [folderId]
-    // (automatically when null), and enables it, then starts its first run in
+    // (automatically when null), then starts its first run in
     // the background once the installation has synced here, and follows it.
     fun connectSource(script: FydeScript, parameters: Map<String, FydeScriptParameterValue>, folderId: String?) {
         connectError = null
@@ -985,7 +977,6 @@ private fun AppContent(
             val previous = onboardingAccounts[script.id]
             if (folderId != null) awaitFolderSynced(folderId)
             val result = FydeSdk.installScript(previous?.installationId, script.id, label = "", parameters, folderId)
-                .mapCatching { id -> FydeSdk.enableScript(script.id).getOrThrow(); id }
             isConnectingSource = false
             // The session may have ended meanwhile, back to the login form.
             if (screen != Screen.ConnectSource) return@launch
@@ -1143,7 +1134,7 @@ private fun AppContent(
                     sourcesQuery = ""
                     screen = Screen.Vault
                 },
-                // Only once the scrapers are listed: the import's pages and runs need them, and the quota.
+                // Only once the scrapers are listed: the import's pages and runs need them.
                 onImportFile = if (sources is SourcesUiState.Loaded) ::startImport else null,
             )
             Screen.ImportSources -> {
@@ -1186,13 +1177,12 @@ private fun AppContent(
                     step != null -> SourcesImportScreen(
                         step = step,
                         scripts = importScripts,
-                        quota = importQuota,
                         fetchStatus = { sourceFetchStatusOf(it, scraperRuns) },
                         onOpen = ::openSourcesFile,
                         onChangeFile = { file -> sourcesImport = SourcesImportStep.Unlock(file) },
                         onToggle = { index ->
                             val review = sourcesImport as? SourcesImportStep.Review
-                            if (review != null && canTickImport(review.accounts, review.ticked, index, importQuota, importEnabledScriptIds)) {
+                            if (review != null && canTickImport(review.accounts, index)) {
                                 sourcesImport = review.copy(
                                     ticked = if (index in review.ticked) review.ticked - index else review.ticked + index,
                                 )
@@ -1201,14 +1191,13 @@ private fun AppContent(
                         onTickAll = { all ->
                             val review = sourcesImport as? SourcesImportStep.Review
                             if (review != null) {
-                                sourcesImport = review.copy(ticked = if (all) initialImportTicks(review.accounts, importQuota, importEnabledScriptIds) else emptySet())
+                                sourcesImport = review.copy(ticked = if (all) initialImportTicks(review.accounts) else emptySet())
                             }
                         },
                         onImport = ::importSources,
                         onRetry = ::retryImport,
                         onFetchNow = ::fetchImported,
                         onLater = ::finishImport,
-                        enabledScriptIds = importEnabledScriptIds,
                         onBack = {
                             when (step) {
                                 is SourcesImportStep.Review -> sourcesImport = SourcesImportStep.Unlock(step.file)
@@ -1453,10 +1442,6 @@ private fun AppContent(
                 changelogChanges = documentChanges,
                 onSourcesChange = { accountChanged++ },
                 navigation = navigation,
-                onOpenUsage = {
-                    settingsSection = SettingsSection.Usage
-                    screen = Screen.Settings
-                },
             )
         }
 
@@ -1516,7 +1501,7 @@ private suspend fun <T> authenticate(
     password: String,
     credentialCall: suspend (String, String) -> Result<T>,
 ): Result<T> =
-    FydeSdk.initialize(BuildConfig.SERVER_URL).fold(
+    FydeSdk.initialize(BuildConfig.SERVER_URL, BuildConfig.STORE_URL).fold(
         onSuccess = { credentialCall(username, password) },
         onFailure = { Result.failure(it) },
     )
@@ -1758,7 +1743,7 @@ private fun VaultContainer(
     LaunchedEffect(retryKey) {
         connected = false
         connectError = null
-        val initResult = FydeSdk.initialize(BuildConfig.SERVER_URL) { onDocumentChange() }
+        val initResult = FydeSdk.initialize(BuildConfig.SERVER_URL, BuildConfig.STORE_URL) { onDocumentChange() }
         if (initResult.isFailure) {
             connectError = initResult.exceptionOrNull()?.userMessage() ?: getString(Res.string.error_unknown)
             return@LaunchedEffect
@@ -2069,12 +2054,11 @@ private fun VaultContainer(
 
 /**
  * Owns the `fyde-sdk` calls backing [SourcesTabScreen]: every scraper on
- * offer ([FydeSdk.listPublicScripts] + [FydeSdk.listUserScripts], parsers
- * left out), the user's accounts ([FydeSdk.listInstallations], re-read on
+ * offer ([FydeSdk.listPublicScripts], from the script store, parsers left
+ * out) and the user's accounts ([FydeSdk.listInstallations], re-read on
  * every changelog event, [changelogChanges], so accounts added or removed
- * on another device show up), and the user's source quota
- * ([FydeSdk.getUsage]). Scripts and quota are fetched once per visit
- * (plus [retryKey] bumps).
+ * on another device show up). Scripts are fetched once per visit (plus
+ * [retryKey] bumps).
  */
 @Composable
 private fun SourcesTabContainer(
@@ -2082,7 +2066,6 @@ private fun SourcesTabContainer(
     changelogChanges: Int,
     onSourcesChange: () -> Unit,
     navigation: TopLevelNavigation,
-    onOpenUsage: () -> Unit,
 ) {
     var retryKey by remember { mutableStateOf(0) }
     var uiState by remember { mutableStateOf<SourcesTabUiState>(SourcesTabUiState.Connecting) }
@@ -2103,11 +2086,6 @@ private fun SourcesTabContainer(
         (uiState as? SourcesTabUiState.Loaded)?.let { uiState = transform(it) }
     }
 
-    suspend fun refreshQuota() {
-        val quota = FydeSdk.getUsage().getOrNull()?.let(::sourceQuotaOf)
-        update { it.copy(quota = quota) }
-    }
-
     fun showFolders() {
         createdFolders = createdFolders.filter { created -> syncedFolders.none { it.id == created.id } }
         update { it.copy(folders = VaultFolders(syncedFolders + createdFolders)) }
@@ -2126,7 +2104,7 @@ private fun SourcesTabContainer(
     LaunchedEffect(retryKey) {
         uiState = SourcesTabUiState.Connecting
 
-        val initResult = FydeSdk.initialize(BuildConfig.SERVER_URL)
+        val initResult = FydeSdk.initialize(BuildConfig.SERVER_URL, BuildConfig.STORE_URL)
         if (initResult.isFailure) {
             uiState = SourcesTabUiState.ConnectFailed(
                 message = initResult.exceptionOrNull()?.userMessage() ?: getString(Res.string.error_unknown),
@@ -2136,16 +2114,13 @@ private fun SourcesTabContainer(
         }
 
         uiState = SourcesTabUiState.Loaded(scripts = null)
-        val publicScripts = FydeSdk.listPublicScripts().getOrElse { emptyList() }
-        val userScripts = FydeSdk.listUserScripts().getOrElse { emptyList() }
-        val scripts = (userScripts + publicScripts).distinctBy { it.id }.filter { it.type == FydeScriptType.SCRAPER }
+        val scripts = FydeSdk.listPublicScripts().getOrElse { emptyList() }.filter { it.type == FydeScriptType.SCRAPER }
         uiState = SourcesTabUiState.Loaded(
             scripts = scripts,
             installations = FydeSdk.listInstallations().getOrElse { emptyList() },
         )
         refreshFolders()
         refreshLastRuns()
-        refreshQuota()
 
         fetchScriptIcons(scripts) { scriptId, icon ->
             update { latest -> latest.copy(scripts = latest.scripts?.map { if (it.id == scriptId) it.copy(icon = icon) else it }) }
@@ -2187,7 +2162,6 @@ private fun SourcesTabContainer(
         scope.launch {
             if (folderId != null) awaitFolderSynced(folderId)
             val result = FydeSdk.installScript(existing?.installationId, script.id, label, parameters, folderId)
-                .mapCatching { id -> FydeSdk.enableScript(script.id).getOrThrow(); id }
             val installed = result.getOrNull()?.let { id ->
                 FydeInstallation(id, script.id, label.trim().ifEmpty { provisionalLabel(script, parameters) }, parameters, folderId)
             }
@@ -2225,7 +2199,6 @@ private fun SourcesTabContainer(
         onConnect = { script, label, parameters, folderId ->
             install(script, existing = null, label, parameters, folderId) { account, error ->
                 if (account != null) {
-                    refreshQuota()
                     onSourcesChange()
                     scraperRuns.runOnceInstalled(account, parameters)
                     focus = SourceFocus.Fetching(account.installationId)
@@ -2279,8 +2252,7 @@ private fun SourcesTabContainer(
         onRun = { account -> scraperRuns.run(account) },
         onStop = { account -> scraperRuns.stop(account.installationId) },
         // Uninstalling erases the account's credentials and sign-in on every
-        // device; its source is disabled with its last account, freeing its
-        // place in the quota.
+        // device.
         onRemove = { account ->
             val current = uiState as? SourcesTabUiState.Loaded
             val id = account.installationId
@@ -2288,10 +2260,7 @@ private fun SourcesTabContainer(
                 uiState = current.copy(pendingIds = current.pendingIds + id)
                 scope.launch {
                     scraperRuns.stop(id)
-                    val last = current.accountsOf(account.script.id).none { it.installationId != id }
-                    val error = FydeSdk.uninstallScript(id)
-                        .mapCatching { if (last) FydeSdk.disableScript(account.script.id).getOrThrow() }
-                        .exceptionOrNull()
+                    val error = FydeSdk.uninstallScript(id).exceptionOrNull()
                     update { latest ->
                         latest.copy(
                             pendingIds = latest.pendingIds - id,
@@ -2302,7 +2271,6 @@ private fun SourcesTabContainer(
                         if (focus.let { it is SourceFocus.Detail && it.installationId == id || it is SourceFocus.Credentials && it.installationId == id }) {
                             focus = null
                         }
-                        refreshQuota()
                         onSourcesChange()
                         snackbarHostState.showSnackbar(getString(Res.string.source_removed, account.name))
                     } else {
@@ -2311,7 +2279,6 @@ private fun SourcesTabContainer(
                 }
             }
         },
-        onOpenUsage = onOpenUsage,
         navigation = navigation,
     )
 }
