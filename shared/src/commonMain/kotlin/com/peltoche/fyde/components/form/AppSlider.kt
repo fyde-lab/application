@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,15 +60,18 @@ fun AppSlider(
     val active = AppColors.primary
     val inactive = MaterialTheme.colorScheme.surfaceContainerHighest
     val ring = AppColors.surface
+    // material3 1.13 only takes a thumb and a track with a SliderState: kept
+    // across values and set to [value] on each composition, as its own
+    // value-based Slider does, so the caller's value stays the source of truth.
+    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    state.value = value
     Slider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier.semantics {
             contentDescription = label
             stateDescription = valueText
         },
-        valueRange = valueRange,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         interactionSource = interactionSource,
         thumb = {
@@ -84,9 +88,8 @@ fun AppSlider(
                 Box(Modifier.size(ThumbSize).background(active, CircleShape))
             }
         },
-        track = { state ->
-            val span = state.valueRange.endInclusive - state.valueRange.start
-            val fraction = if (span > 0f) ((state.value - state.valueRange.start) / span).coerceIn(0f, 1f) else 0f
+        track = { sliderState ->
+            val fraction = sliderState.coercedValueAsFraction
             Canvas(modifier = Modifier.fillMaxWidth().height(TrackHeight)) {
                 val y = size.height / 2
                 val stroke = size.height
