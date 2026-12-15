@@ -62,7 +62,6 @@ class FydeSdkJvmTest {
         // layout must never read one it doesn't define, or as another type.
         val defaults = FydeSdk.defaultAttributes().associateBy { it.name }
         val readAs = mapOf(
-            AttributeNames.ISSUED_ON to FydeAttributeType.DATE,
             AttributeNames.ISSUER to FydeAttributeType.STRING,
             AttributeNames.REFERENCE to FydeAttributeType.STRING,
             AttributeNames.PERIOD_START to FydeAttributeType.DATE,

@@ -12,7 +12,6 @@ package com.peltoche.fyde
  * every name here is one of them, with the type it's read as.
  */
 internal object AttributeNames {
-    const val ISSUED_ON = "issued_on"
     const val ISSUER = "issuer"
     const val REFERENCE = "reference"
     const val PERIOD_START = "period_start"
@@ -33,6 +32,10 @@ internal fun FydeDocument.amount(name: String): FydeAttribute.Amount? = attribut
 internal fun FydeDocument.date(name: String): CivilDate? = (attributes[name] as? FydeAttribute.Date)?.let { parseIsoDate(it.value) }
 
 internal fun FydeDocument.integer(name: String): Long? = (attributes[name] as? FydeAttribute.Integer)?.value
+
+/** The day the document was issued, its own field rather than an attribute; null when unknown or not a real day. */
+internal val FydeDocument.issuedOnDate: CivilDate?
+    get() = issuedOn?.let(::parseIsoDate)
 
 /** The document's issuer ("EDF"), shown atop its pass and in its rows. */
 internal val FydeDocument.issuer: String?
@@ -166,7 +169,7 @@ internal fun passLayout(document: FydeDocument): PassLayout {
     val period = document.period
     val line: PassLine? = when (template) {
         PassTemplate.BILL -> document.date(AttributeNames.DUE_ON)?.let { shown += AttributeNames.DUE_ON; PassLine.DueBy(it) }
-            ?: document.date(AttributeNames.ISSUED_ON)?.let { shown += AttributeNames.ISSUED_ON; PassLine.IssuedOn(it) }
+            ?: document.issuedOnDate?.let(PassLine::IssuedOn)
         PassTemplate.PAYSLIP -> {
             val month = period as? Period.Month
             if (month != null) shown += PERIOD_ATTRIBUTES
@@ -180,7 +183,7 @@ internal fun passLayout(document: FydeDocument): PassLayout {
         PassTemplate.STATEMENT -> period?.let { shown += PERIOD_ATTRIBUTES; PassLine.Covers(it) }
         PassTemplate.CERTIFICATE -> null
         PassTemplate.OTHER -> period?.let { shown += PERIOD_ATTRIBUTES; PassLine.Covers(it) }
-            ?: document.date(AttributeNames.ISSUED_ON)?.let { shown += AttributeNames.ISSUED_ON; PassLine.IssuedOn(it) }
+            ?: document.issuedOnDate?.let(PassLine::IssuedOn)
     }
 
     val cells = candidateCells(template).filter { cell ->
@@ -189,7 +192,7 @@ internal fun passLayout(document: FydeDocument): PassLayout {
             PassCell.REFERENCE -> document.text(AttributeNames.REFERENCE) != null
             PassCell.GROSS_PAY -> document.amount(AttributeNames.GROSS_PAY) != null
             PassCell.TAX_YEAR -> document.integer(AttributeNames.TAX_YEAR) != null
-            PassCell.ISSUED -> document.date(AttributeNames.ISSUED_ON) != null && AttributeNames.ISSUED_ON !in shown
+            PassCell.ISSUED -> document.issuedOnDate != null && line !is PassLine.IssuedOn
             PassCell.DUE -> document.date(AttributeNames.DUE_ON) != null && AttributeNames.DUE_ON !in shown
             PassCell.FORMAT -> true
         }
@@ -200,7 +203,7 @@ internal fun passLayout(document: FydeDocument): PassLayout {
             PassCell.REFERENCE -> shown += AttributeNames.REFERENCE
             PassCell.GROSS_PAY -> shown += AttributeNames.GROSS_PAY
             PassCell.TAX_YEAR -> shown += AttributeNames.TAX_YEAR
-            PassCell.ISSUED -> shown += AttributeNames.ISSUED_ON
+            PassCell.ISSUED -> Unit
             PassCell.DUE -> shown += AttributeNames.DUE_ON
             PassCell.FORMAT -> Unit
         }
@@ -210,6 +213,9 @@ internal fun passLayout(document: FydeDocument): PassLayout {
 
 /** One row of the Informations section. */
 internal sealed interface InformationRow {
+    /** The document's issue date ([FydeDocument.issuedOn]), always the first row when set. */
+    data class IssuedOn(val date: CivilDate) : InformationRow
+
     /** `period_start` and `period_end`, both set, read as one "Période" row. */
     data class Covers(val period: Period) : InformationRow
 
@@ -217,10 +223,10 @@ internal sealed interface InformationRow {
 }
 
 /**
- * Every attribute of [document], in Informations' order: the default
- * attributes first, in [defaultOrder] (the SDK's
- * [FydeSdk.defaultAttributes], by name), then the others by name. The pass
- * repeats some of them; Informations still lists them all.
+ * The document's issue date, then every attribute of [document], in
+ * Informations' order: the default attributes first, in [defaultOrder]
+ * (the SDK's [FydeSdk.defaultAttributes], by name), then the others by
+ * name. The pass repeats some of them; Informations still lists them all.
  */
 internal fun informationRows(document: FydeDocument, defaultOrder: List<String>): List<InformationRow> {
     val attributes = document.attributes
@@ -231,6 +237,7 @@ internal fun informationRows(document: FydeDocument, defaultOrder: List<String>)
     val end = document.date(AttributeNames.PERIOD_END)
     val period = if (start != null && end != null) periodOf(start, end) else null
     return buildList {
+        document.issuedOnDate?.let { add(InformationRow.IssuedOn(it)) }
         for (name in ordered) {
             if (period != null && name in PERIOD_ATTRIBUTES) {
                 if (name == AttributeNames.PERIOD_START) add(InformationRow.Covers(period))

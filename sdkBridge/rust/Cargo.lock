@@ -1984,7 +1984,7 @@ dependencies = [
 [[package]]
 name = "fyde-browser-wry"
 version = "0.1.0"
-source = "git+https://github.com/fyde-lab/sdk.git?branch=master#f0455c08a300091f0d6a4256a129f8062806bee7"
+source = "git+https://github.com/fyde-lab/sdk.git?branch=master#8f3e8e28f74ab85b83e9e39605d5e3244bc105d9"
 dependencies = [
  "cookie",
  "fyde-sdk",
@@ -1999,7 +1999,7 @@ dependencies = [
 [[package]]
 name = "fyde-sdk"
 version = "0.1.0"
-source = "git+https://github.com/fyde-lab/sdk.git?branch=master#f0455c08a300091f0d6a4256a129f8062806bee7"
+source = "git+https://github.com/fyde-lab/sdk.git?branch=master#8f3e8e28f74ab85b83e9e39605d5e3244bc105d9"
 dependencies = [
  "aes-gcm",
  "android-native-keyring-store",

@@ -123,7 +123,8 @@ Screens (all in `shared/src/commonMain/kotlin/com/peltoche/fyde/`):
   Expanded one page at a time; at Expanded D1's card grid, and an open document beside its
   folder's list or the search's results (D2). A folder page's search starts within it. Device counts come from `listSessions`. A document's
   pass template, its Informations rows and its rows' issuer and amount come from its attributes
-  (`FydeDocument.attributes`): the rules are pure functions in `DocumentAttributes.kt` (tested in
+  (`FydeDocument.attributes`) and its issue date (`FydeDocument.issuedOn`, a field of its own, not
+  an attribute): the rules are pure functions in `DocumentAttributes.kt` (tested in
   `DocumentAttributesTest`), their wording in `DocumentAttributesText.kt`. The default attributes
   come only from the SDK (`FydeSdk.defaultAttributes`, which orders Informations): `AttributeNames`
   holds just the names the layout reads, checked against the SDK's by `FydeSdkJvmTest`; never keep

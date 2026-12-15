@@ -450,6 +450,9 @@ pub struct FfiMetadata {
     /// The transcript's language as an ISO 639-1 code (`"fr"`, `"en"`...),
     /// `None` when there was too little text to tell.
     pub language: Option<String>,
+    /// The day the document was issued, as an ISO 8601 `YYYY-MM-DD` date,
+    /// `None` when unknown.
+    pub issued_on: Option<String>,
 }
 
 /// One typed value of a document's attributes, mirroring [`Attribute`]
@@ -605,6 +608,7 @@ impl From<Metadata> for FfiMetadata {
                 .map(|(name, attribute)| (name.clone(), attribute.clone().into()))
                 .collect(),
             language: metadata.language().map(str::to_string),
+            issued_on: metadata.issued_on().map(str::to_string),
         }
     }
 }
@@ -630,6 +634,7 @@ impl TryFrom<FfiMetadata> for Metadata {
                 .map(|(name, attribute)| (name, attribute.into()))
                 .collect(),
             language: metadata.language,
+            issued_on: metadata.issued_on,
         })
     }
 }
@@ -2985,6 +2990,18 @@ mod tests {
         let roundtripped = Metadata::try_from(FfiMetadata::from(metadata.clone())).unwrap();
 
         assert_eq!(roundtripped, metadata);
+    }
+
+    #[test]
+    fn metadata_conversion_roundtrips_an_issue_date() {
+        let metadata = FakeMetadata::new()
+            .with_issued_on(Some("2026-10-10"))
+            .build();
+
+        let ffi = FfiMetadata::from(metadata.clone());
+
+        assert_eq!(ffi.issued_on.as_deref(), Some("2026-10-10"));
+        assert_eq!(Metadata::try_from(ffi).unwrap(), metadata);
     }
 
     #[test]
