@@ -18,9 +18,6 @@ junit = "4.13.2"
 kotlin = "2.5.0"
 kotlin-wrappers = "2026.12.1"
 kotlinx-coroutines = "1.11.0"
-# The ONNX Runtime fyde-sdk loads on Android (see ../sdk/CLAUDE.md's "ONNX
-# Runtime" section): keep it on the release fyde-sdk links on other targets.
-onnxruntime = "1.28.0"
 material3 = "1.13.0"
 # The one Compose UI 1.12.0 depends on (SystemBackHandler calls it directly).
 navigationevent = "1.1.0"
@@ -51,7 +48,6 @@ navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:nav
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", version.ref = "kotlin-wrappers" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
-onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 # No version: sdkBridge/build.gradle.kts sets the one Cargo.lock pins.
 rustls-platform-verifier = { module = "org.rustls:rustls-platform-verifier" }
 

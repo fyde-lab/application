@@ -1550,8 +1550,6 @@ impl From<FfiClientConfig> for ClientConfig {
             client_name: config.client_name,
             storage: config.storage.into(),
             models_dir: config.models_dir.into(),
-            // The SDK's default: GLiNER unloaded after a minute unused.
-            attribute_model_idle_timeout: None,
             background_jobs: config.background_jobs.into(),
             log_level: config.log_level.into(),
             on_log: None,

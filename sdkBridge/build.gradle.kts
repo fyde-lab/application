@@ -69,10 +69,6 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            // fyde-sdk loads libonnxruntime.so at runtime on Android rather
-            // than linking it in: this ships it for every ABI. Only its native
-            // library is used, never its Java API.
-            runtimeOnly(libs.onnxruntime.android)
             // The Kotlin half of rustls-platform-verifier, which fyde-sdk's
             // HTTPS clients verify certificates through: Android's checks are
             // reached over JNI (rust/src/android.rs, called by shared's
@@ -161,7 +157,7 @@ tasks.withType<ch.ubique.uniffi.plugin.tasks.CargoBuildTask>().configureEach {
     }
 }
 
-// fyde-sdk's tokenizers (the embedding and GLiNER models' input) build
+// fyde-sdk's tokenizers (the embedding model's input) build
 // esaxx-rs, C++ that links the C++ runtime, which on Android is the NDK's
 // shared one: libfyde_sdk_bridge.so needs libc++_shared.so, which the NDK
 // ships but nothing puts in the APK, so the library fails to load on devices
