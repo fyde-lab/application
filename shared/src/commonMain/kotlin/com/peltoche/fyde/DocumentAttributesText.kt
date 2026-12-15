@@ -134,7 +134,6 @@ internal fun isFeminine(type: FydeDocumentType?): Boolean = when (type) {
 /** An attribute's label in Informations: its own wording for a default attribute, else its name. */
 @Composable
 internal fun attributeLabel(name: String, feminine: Boolean): String = when (name) {
-    AttributeNames.ISSUED_ON -> stringResource(if (feminine) Res.string.attribute_issued_on_f else Res.string.attribute_issued_on)
     AttributeNames.ISSUER -> stringResource(Res.string.attribute_issuer)
     AttributeNames.REFERENCE -> stringResource(Res.string.attribute_reference)
     AttributeNames.PERIOD_START -> stringResource(Res.string.attribute_period_start)
@@ -172,6 +171,10 @@ internal fun attributeValue(name: String, attribute: FydeAttribute): String = wh
 /** One Informations row, worded. */
 @Composable
 internal fun informationText(row: InformationRow, feminine: Boolean): DocumentAttributeRow = when (row) {
+    is InformationRow.IssuedOn -> DocumentAttributeRow(
+        stringResource(if (feminine) Res.string.attribute_issued_on_f else Res.string.attribute_issued_on),
+        localizedLongDate(row.date),
+    )
     is InformationRow.Covers -> DocumentAttributeRow(stringResource(Res.string.attribute_period), localizedPeriod(row.period))
     is InformationRow.Value -> DocumentAttributeRow(
         attributeLabel(row.name, feminine),
@@ -240,7 +243,7 @@ internal fun passText(document: FydeDocument, layout: PassLayout, fallbackIssuer
             )
             PassCell.ISSUED -> DocumentPassCell(
                 stringResource(if (feminine) Res.string.vault_pass_issued_f else Res.string.vault_pass_issued),
-                localizedShortDate(document.date(AttributeNames.ISSUED_ON)!!),
+                localizedShortDate(document.issuedOnDate!!),
             )
             PassCell.FORMAT -> DocumentPassCell(stringResource(Res.string.vault_pass_format), document.typeCode)
         }

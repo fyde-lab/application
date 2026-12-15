@@ -706,6 +706,7 @@ private fun FfiMetadata.toFydeDocument() = FydeDocument(
     documentType = type?.toFydeDocumentType(),
     folderId = folderId,
     attributes = attributes.mapValues { (_, attribute) -> attribute.toFydeAttribute() },
+    issuedOn = issuedOn,
 )
 
 private fun FfiAttribute.toFydeAttribute(): FydeAttribute = when (this) {

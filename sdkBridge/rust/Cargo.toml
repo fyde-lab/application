@@ -53,6 +53,30 @@ opt-level = 3
 [profile.dev.package.blake2]
 opt-level = 3
 
+# Same as the sdk's Cargo.toml: `tract` runs the embedding model, and
+# unoptimized one passage takes seconds. No debug info: optimized,
+# `tract-linalg`'s generated kernels take minutes to build with it.
+# `tract-core` only at level 1, which it takes minutes to build at 3.
+[profile.dev.package.tract-core]
+opt-level = 1
+debug = false
+
+[profile.dev.package.tract-data]
+opt-level = 3
+debug = false
+
+[profile.dev.package.tract-linalg]
+opt-level = 3
+debug = false
+
+[profile.dev.package.tract-onnx-opl]
+opt-level = 1
+debug = false
+
+[profile.dev.package.ndarray]
+opt-level = 3
+debug = false
+
 # Release libraries ship without DWARF debug info (a much smaller .deb/jar);
 # backtraces keep function names. Not "symbols": uniffi-bindgen reads the
 # UNIFFI_META_* symbols out of the release library (../build.gradle.kts).

@@ -11,7 +11,6 @@ import kotlin.test.assertNull
  * against the SDK's.
  */
 internal val SDK_DEFAULT_ORDER = listOf(
-    AttributeNames.ISSUED_ON,
     AttributeNames.ISSUER,
     AttributeNames.REFERENCE,
     AttributeNames.PERIOD_START,
@@ -26,7 +25,7 @@ internal val SDK_DEFAULT_ORDER = listOf(
 
 class DocumentAttributesTest {
 
-    private fun document(type: FydeDocumentType?, vararg attributes: Pair<String, FydeAttribute>) = FydeDocument(
+    private fun document(type: FydeDocumentType?, vararg attributes: Pair<String, FydeAttribute>, issuedOn: String? = null) = FydeDocument(
         id = "id",
         name = "Facture d'électricité",
         contentType = "application/pdf",
@@ -35,6 +34,7 @@ class DocumentAttributesTest {
         documentType = type,
         folderId = null,
         attributes = attributes.toMap(),
+        issuedOn = issuedOn,
     )
 
     private fun eur(cents: Long) = FydeAttribute.Amount(cents, "EUR")
@@ -48,11 +48,11 @@ class DocumentAttributesTest {
             AttributeNames.ISSUER to text("EDF"),
             AttributeNames.TOTAL_AMOUNT to eur(8420),
             AttributeNames.DUE_ON to date("2026-10-27"),
-            AttributeNames.ISSUED_ON to date("2026-10-10"),
             AttributeNames.PERIOD_START to date("2026-09-01"),
             AttributeNames.PERIOD_END to date("2026-10-31"),
             AttributeNames.REFERENCE to text("3001 4471"),
             "contract" to text("CTR 3001 4471 22"),
+            issuedOn = "2026-10-10",
         )
 
         val layout = passLayout(invoice)
@@ -62,7 +62,7 @@ class DocumentAttributesTest {
         assertEquals(listOf(PassCell.PERIOD, PassCell.REFERENCE), layout.cells)
         assertEquals(
             listOf(
-                InformationRow.Value(AttributeNames.ISSUED_ON, date("2026-10-10")),
+                InformationRow.IssuedOn(CivilDate(2026, 10, 10)),
                 InformationRow.Value(AttributeNames.ISSUER, text("EDF")),
                 InformationRow.Value(AttributeNames.REFERENCE, text("3001 4471")),
                 InformationRow.Covers(Period.Months(CivilDate(2026, 9, 1), CivilDate(2026, 10, 31))),
@@ -78,8 +78,8 @@ class DocumentAttributesTest {
     fun aTemplateWhoseHeadlineIsUnsetFallsBackToTheNameTemplate() {
         val invoice = document(
             FydeDocumentType.INVOICE,
-            AttributeNames.ISSUED_ON to date("2026-10-10"),
             AttributeNames.REFERENCE to text("A-1"),
+            issuedOn = "2026-10-10",
         )
 
         val layout = passLayout(invoice)
@@ -89,11 +89,28 @@ class DocumentAttributesTest {
         assertEquals(listOf(PassCell.REFERENCE, PassCell.FORMAT), layout.cells)
         assertEquals(
             listOf(
-                InformationRow.Value(AttributeNames.ISSUED_ON, date("2026-10-10")),
+                InformationRow.IssuedOn(CivilDate(2026, 10, 10)),
                 InformationRow.Value(AttributeNames.REFERENCE, text("A-1")),
             ),
             informationRows(invoice, SDK_DEFAULT_ORDER),
         )
+    }
+
+    @Test
+    fun aStatementShowsItsIssueDateInACellAndANonDateIssueDateIsIgnored() {
+        val statement = document(
+            FydeDocumentType.STATEMENT,
+            AttributeNames.TOTAL_AMOUNT to eur(4200),
+            AttributeNames.REFERENCE to text("R-12"),
+            issuedOn = "2026-11-02",
+        )
+
+        assertEquals(listOf(PassCell.REFERENCE, PassCell.ISSUED), passLayout(statement).cells)
+        assertEquals(InformationRow.IssuedOn(CivilDate(2026, 11, 2)), informationRows(statement, SDK_DEFAULT_ORDER).first())
+
+        val undated = statement.copy(issuedOn = "02/11/2026")
+        assertEquals(listOf(PassCell.REFERENCE), passLayout(undated).cells)
+        assertEquals(InformationRow.Value(AttributeNames.REFERENCE, text("R-12")), informationRows(undated, SDK_DEFAULT_ORDER).first())
     }
 
     @Test

@@ -523,10 +523,10 @@ Plex Mono. Screen readers hear "3 sources choisies sur 5"; the count is announce
 
 The detail of a document is a pass in its category colours: issuer and type, a headline value
 in `passAmount`, one line under it, a perforation, and up to three meta cells. Every slot is
-filled from the document's attributes (`Metadata::attributes`, the server's default
-definitions: `issuer`, `issued_on`, `reference`, `period_start`, `period_end`, `total_amount`,
-`due_on`, `gross_pay`, `net_pay`, `tax_year`, `tax_amount`), never parsed from its name or
-content. A template applies only when its headline attribute is set; otherwise the document
+filled from the document's issue date (`Metadata::issued_on`, a field of its own) and its
+attributes (`Metadata::attributes`, the SDK's default definitions: `issuer`, `reference`,
+`period_start`, `period_end`, `total_amount`, `due_on`, `gross_pay`, `net_pay`, `tax_year`,
+`tax_amount`), as the scripts that fetched it set them, never parsed from its name or content. A template applies only when its headline attribute is set; otherwise the document
 gets the "Autre" template. Cells are the first three set in the listed order; an unset one is
 skipped, never shown as "—".
 
@@ -558,9 +558,10 @@ skipped, never shown as "—".
 ### Informations
 
 Under the file row (V6) or the pass (D2), an "Informations" section lists, one `kv` row each,
-every attribute of the document, including those the pass already shows: it is the complete
-record, the pass a summary. `period_start` and `period_end`, when both are set, read as one
-"Période" row. The section is hidden when the document has no attribute.
+its issue date ("Émise le", first) and every attribute of the document, including those the
+pass already shows: it is the complete record, the pass a summary. `period_start` and
+`period_end`, when both are set, read as one "Période" row. The section is hidden when the
+document has neither.
 
 - Order: default attributes in the order above, then any other attribute (one a script or the
   user defined) by name.

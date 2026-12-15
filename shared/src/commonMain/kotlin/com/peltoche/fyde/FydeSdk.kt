@@ -18,6 +18,8 @@ data class FydeDocument(
     val folderId: String?,
     /** Typed values by attribute name (`issuer`, `total_amount`...), mirroring the SDK's `Metadata::attributes`. */
     val attributes: Map<String, FydeAttribute> = emptyMap(),
+    /** The day the document was issued (ISO 8601 `YYYY-MM-DD`), `null` when unknown: the SDK's `Metadata::issued_on`. */
+    val issuedOn: String? = null,
 )
 
 /**

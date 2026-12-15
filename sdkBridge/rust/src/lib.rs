@@ -450,7 +450,8 @@ pub struct FfiMetadata {
     /// The transcript's language as an ISO 639-1 code (`"fr"`, `"en"`...),
     /// `None` when there was too little text to tell.
     pub language: Option<String>,
-    /// The date the document was issued on, `YYYY-MM-DD`, if known.
+    /// The day the document was issued, as an ISO 8601 `YYYY-MM-DD` date,
+    /// `None` when unknown.
     pub issued_on: Option<String>,
 }
 
@@ -2956,6 +2957,18 @@ mod tests {
         let roundtripped = Metadata::try_from(FfiMetadata::from(metadata.clone())).unwrap();
 
         assert_eq!(roundtripped, metadata);
+    }
+
+    #[test]
+    fn metadata_conversion_roundtrips_an_issue_date() {
+        let metadata = FakeMetadata::new()
+            .with_issued_on(Some("2026-10-10"))
+            .build();
+
+        let ffi = FfiMetadata::from(metadata.clone());
+
+        assert_eq!(ffi.issued_on.as_deref(), Some("2026-10-10"));
+        assert_eq!(Metadata::try_from(ffi).unwrap(), metadata);
     }
 
     #[test]
