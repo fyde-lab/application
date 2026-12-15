@@ -13,10 +13,6 @@ updates:
       gradle-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Must stay on the ONNX Runtime release fyde-sdk links on other targets
-      # (../sdk/CLAUDE.md, "ONNX Runtime"): patch releases only.
-      - dependency-name: com.microsoft.onnxruntime:onnxruntime-android
-        update-types: [version-update:semver-major, version-update:semver-minor]
       # Generates the Kotlin side of the bindings: it must match the `uniffi`
       # crate pinned in sdkBridge/rust/Cargo.toml, so both move together by hand.
       - dependency-name: ch.ubique.uniffi.plugin*
