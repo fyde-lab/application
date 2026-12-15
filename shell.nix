@@ -28,13 +28,14 @@ let
     extensions = [ "rust-src" "clippy" "rustfmt" "rust-analyzer" ];
     targets = [ "x86_64-unknown-linux-gnu" ] ++ androidTargets;
   };
-  # Must match gradle/libs.versions.toml (android-compileSdk, android-ndk) and
+  # Must match gradle/libs.versions.toml (android-compileSdk + android-compileSdkMinor,
+  # android-ndk) and
   # AGP's default build-tools (36.0.0 for AGP 9.1.1): the nix store SDK is
   # read-only, so AGP can't download missing components into it.
   buildToolsVersion = "36.0.0";
   ndkVersion = "27.2.12479018";
   androidComposition = pkgs.androidenv.composeAndroidPackages {
-    platformVersions = [ "37.0" ];
+    platformVersions = [ "37.1" ];
     buildToolsVersions = [ buildToolsVersion ];
     includeNDK = true;
     ndkVersions = [ ndkVersion ];
